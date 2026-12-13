@@ -1,0 +1,102 @@
+@model VotingApp.ViewModels.UserAdminPage
+@using VotingApp.ViewModels
+@{
+    var u = Model.User;
+    ViewData["Title"] = u.Email;
+    var assigned = Model.MunicipalityIds.ToHashSet();
+}
+<nav class="breadcrumbs" aria-label="@T["Breadcrumb"]"><a asp-action="Users">@T["Users and roles"]</a> <span aria-hidden="true">›</span> <span>@u.Email</span></nav>
+<div class="page-header spread">
+    <div>
+        <div class="eyebrow">@T["User account"]</div>
+        <h1>@u.Email</h1>
+        @if (!string.IsNullOrWhiteSpace(u.FirstName + u.LastName)) { <p>@u.FirstName @u.LastName</p> }
+    </div>
+    <a class="btn btn-secondary" href="@Url.Action("Index", "AuditLog", new { id = u.Id })">@Icon.Render("history") @T["Changes to this account"]</a>
+</div>
+
+<div class="user-grid">
+    <section class="card" aria-labelledby="h-account">
+        <div class="card-header"><h2 id="h-account">@T["Account"]</h2></div>
+        <div class="card-body">
+            <dl class="dl">
+                <dt>@T["Status"]</dt>
+                <dd>
+                    @switch (Model.State)
+                    {
+                        case UserAccountState.Disabled: <span class="badge badge-bad">@T["Disabled"]</span> break;
+                        case UserAccountState.Locked: <span class="badge badge-warn">@T["Locked"]</span> <span class="small muted">@T["Too many wrong passwords; it unlocks by itself at {0} (Dili time).", AuditDisplay.ToDili(u.LockoutEnd.Value.UtcDateTime).ToString("HH:mm")]</span> break;
+                        default: <span class="badge badge-ok">@T["Active"]</span> break;
+                    }
+                </dd>
+                <dt>@T["Last sign-in"]</dt>
+                <dd>@(u.LastLoginDateUtc.HasValue ? AuditDisplay.ToDili(u.LastLoginDateUtc.Value).ToString("d MMM yyyy HH:mm") + " " + T["(Dili time)"] : T["Never"])</dd>
+                <dt>@T["Two-step sign-in"]</dt>
+                <dd>@(u.TwoFactorEnabled ? T["On"] : T["Off"])</dd>
+            </dl>
+            @if (Model.IsSelf)
+            {
+                <p class="small muted">@T["This is your own account: you cannot disable it or remove its Admin role."]</p>
+            }
+            else
+            {
+                <form asp-action="SetAccess" method="post" class="cluster" data-confirm="@(Model.State == UserAccountState.Active ? T["Disable {0}? They are signed out and cannot sign in until enabled again.", u.Email] : null)">
+                    <input type="hidden" name="userId" value="@u.Id" />
+                    @if (Model.State == UserAccountState.Active)
+                    {
+                        <input type="hidden" name="enabled" value="false" />
+                        <button type="submit" class="btn btn-danger">@T["Disable account"]</button>
+                    }
+                    else
+                    {
+                        <input type="hidden" name="enabled" value="true" />
+                        <button type="submit" class="btn btn-secondary">@(Model.State == UserAccountState.Locked ? T["Unlock now"] : T["Enable account"])</button>
+                    }
+                </form>
+            }
+        </div>
+    </section>
+
+    <section class="card" aria-labelledby="h-roles">
+        <div class="card-header"><h2 id="h-roles">@T["Roles"]</h2></div>
+        <form asp-action="SetUserRoles" method="post" class="card-body">
+            <input type="hidden" name="userId" value="@u.Id" />
+            <fieldset class="plain">
+                <legend class="visually-hidden">@T["Roles for {0}", u.Email]</legend>
+                @foreach (var role in Model.AllRoles)
+                {
+                    <label class="check"><input type="checkbox" name="roleNames" value="@role" checked="@Model.Roles.Contains(role)" /> @role</label>
+                }
+            </fieldset>
+            <p class="small muted">@T["Role changes apply at the user's next sign-in."] <a asp-action="Roles">@T["What each role may do"]</a></p>
+            <button type="submit" class="btn btn-primary">@T["Save roles"]</button>
+        </form>
+    </section>
+
+    <section class="card user-municipalities" aria-labelledby="h-mun">
+        <div class="card-header"><h2 id="h-mun">@T["Municipalities"]</h2></div>
+        <form asp-action="SetMunicipalities" method="post" class="card-body">
+            <input type="hidden" name="userId" value="@u.Id" />
+            <p class="small muted">@T["The municipalities whose result sheets this user may enter, verify or approve. Administrators always see every municipality."]</p>
+            <fieldset class="plain check-columns">
+                <legend class="visually-hidden">@T["Municipalities for {0}", u.Email]</legend>
+                @foreach (var m in Model.Municipalities.OrderBy(m => m.Name))
+                {
+                    <label class="check"><input type="checkbox" name="municipalityIds" value="@m.Id" checked="@assigned.Contains(m.Id)" /> @m.Name</label>
+                }
+            </fieldset>
+            <button type="submit" class="btn btn-primary">@T["Save municipalities"]</button>
+        </form>
+    </section>
+
+    <section class="card" aria-labelledby="h-pw">
+        <div class="card-header"><h2 id="h-pw">@T["Temporary password"]</h2></div>
+        <form asp-action="ResetPassword" method="post" class="card-body">
+            <input type="hidden" name="userId" value="@u.Id" />
+            <p class="small muted">@T["For a user who has forgotten their password. Give it to them in person or by phone, never by e-mail, and ask them to change it under My account."]</p>
+            <div class="field"><label for="password">@T["New password"]</label><input id="password" name="password" type="password" autocomplete="new-password" required /></div>
+            <div class="field"><label for="confirm">@T["Confirm password"]</label><input id="confirm" name="confirm" type="password" autocomplete="new-password" required /></div>
+            <button type="submit" class="btn btn-secondary">@T["Set password"]</button>
+        </form>
+    </section>
+</div>

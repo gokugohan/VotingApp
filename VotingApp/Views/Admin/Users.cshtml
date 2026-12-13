@@ -1,49 +1,98 @@
-@model List<VotingApp.Controllers.UserRolesRow>
+@model VotingApp.ViewModels.UserListPage
+@using VotingApp.ViewModels
 @{
     ViewData["Title"] = T["Users and roles"];
-    var allRoles = (List<string>)ViewData["AllRoles"];
+    string Link(int? page = null) => Url.Action("Users", new { q = Model.Query, role = Model.Role, municipality = Model.Municipality, status = Model.Status, page = page > 1 ? page : null });
+    string StateCss(UserAccountState s) => s == UserAccountState.Disabled ? "badge-bad" : s == UserAccountState.Locked ? "badge-warn" : "badge-ok";
+    string StateText(UserAccountState s) => s == UserAccountState.Disabled ? T["Disabled"] : s == UserAccountState.Locked ? T["Locked"] : T["Active"];
 }
 <div class="page-header spread">
     <div>
+        <div class="eyebrow">@T["Administration"]</div>
         <h1>@T["Users and roles"]</h1>
-        <p>@T["Accounts are created by administrators; there is no public registration."]</p>
+        <p>@T["Accounts are created by administrators; there is no public registration. Open an account to change its roles, municipalities, access or password."]</p>
     </div>
     <div class="cluster">
         <a asp-action="Roles" class="btn btn-secondary">@Icon.Render("shield") @T["Roles and permissions"]</a>
-        <a asp-controller="Elections" asp-action="Scopes" class="btn btn-secondary">@Icon.Render("map") @T["Municipalities"]</a>
         <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary">@Icon.Render("plus") @T["New user"]</a>
     </div>
 </div>
 
-<div class="card">
+<form method="get" class="card queue-toolbar" role="search" aria-label="@T["Find users"]">
+    <div class="card-body filter-grid">
+        <div class="field"><label for="q">@T["Search"]</label><input id="q" name="q" type="search" value="@Model.Query" placeholder="@T["E-mail or name"]" /></div>
+        <div class="field">
+            <label for="role">@T["Role"]</label>
+            <select id="role" name="role" data-autosubmit>
+                <option value="">@T["Any"]</option>
+                @foreach (var r in Model.AllRoles) { <option value="@r" selected="@(r == Model.Role)">@r</option> }
+                <option value="-" selected="@(Model.Role == "-")">@T["No role"]</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="municipality">@T["Municipality"]</label>
+            <select id="municipality" name="municipality" data-autosubmit>
+                <option value="">@T["Any"]</option>
+                @foreach (var m in Model.Municipalities.OrderBy(m => m.Value)) { <option value="@m.Key" selected="@(m.Key == Model.Municipality)">@m.Value</option> }
+                <option value="-" selected="@(Model.Municipality == "-")">@T["None assigned"]</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="status">@T["Status"]</label>
+            <select id="status" name="status" data-autosubmit>
+                <option value="">@T["Any"]</option>
+                @foreach (var s in Enum.GetValues<UserAccountState>()) { <option value="@s" selected="@(s.ToString() == Model.Status)">@StateText(s)</option> }
+            </select>
+        </div>
+    </div>
+    <div class="card-body cluster" style="padding-top:0">
+        <button type="submit" class="btn btn-primary">@Icon.Render("search") @T["Apply"]</button>
+        @if (Model.IsFiltered) { <a class="btn btn-ghost" asp-action="Users">@T["Clear"]</a> }
+    </div>
+</form>
+
+<section class="card" aria-labelledby="accounts">
+    <div class="card-header">
+        <h2 id="accounts">@T["Accounts"]</h2>
+        <span class="muted small">@(Model.IsFiltered ? T["{0} of {1} accounts", Model.Total.ToString("N0"), Model.All.ToString("N0")] : T["{0} accounts", Model.All.ToString("N0")])</span>
+    </div>
     <div class="table-wrap">
-        <table class="table">
-            <thead><tr><th scope="col">@T["User"]</th><th scope="col">@T["Last sign-in"]</th><th scope="col">@T["Roles"]</th><th scope="col"><span class="visually-hidden">@T["Save"]</span></th></tr></thead>
+        <table class="table user-table">
+            <thead><tr><th scope="col">@T["User"]</th><th scope="col">@T["Roles"]</th><th scope="col" class="hide-narrow">@T["Municipalities"]</th><th scope="col" class="hide-narrow">@T["Last sign-in"]</th><th scope="col">@T["Status"]</th></tr></thead>
             <tbody>
-                @foreach (var row in Model)
+                @foreach (var row in Model.Rows)
                 {
-                    var formId = "roles-" + row.User.Id;
                     <tr>
-                        <th scope="row">@row.User.Email<div class="muted small" style="font-weight:400">@row.User.FirstName @row.User.LastName</div></th>
-                        <td class="small">@(row.User.LastLoginDateUtc.HasValue ? row.User.LastLoginDateUtc.Value.ToString("yyyy-MM-dd HH:mm") + " UTC" : T["Never"])</td>
-                        <td>
-                            <form id="@formId" asp-action="SetUserRoles" method="post">
-                                <input type="hidden" name="userId" value="@row.User.Id" />
-                                <fieldset style="border:0;margin:0;padding:0">
-                                    <legend class="visually-hidden">@T["Roles for {0}", row.User.Email]</legend>
-                                    <div class="cluster" style="gap:.25rem 1rem">
-                                        @foreach (var role in allRoles)
-                                        {
-                                            <label class="check"><input type="checkbox" name="roleNames" value="@role" checked="@row.Roles.Contains(role)" /> @role</label>
-                                        }
-                                    </div>
-                                </fieldset>
-                            </form>
+                        <th scope="row"><a asp-action="User" asp-route-id="@row.User.Id">@row.User.Email</a>@if (!string.IsNullOrWhiteSpace(row.User.FirstName + row.User.LastName)) { <div class="muted small" style="font-weight:400">@row.User.FirstName @row.User.LastName</div> }</th>
+                        <td>@(row.Roles.Count == 0 ? T["None"] : string.Join(", ", row.Roles))</td>
+                        <td class="hide-narrow small">
+                            @if (row.MunicipalityIds.Count == 0) { <span class="muted">@T["None assigned"]</span> }
+                            else if (row.MunicipalityIds.Count == Model.Municipalities.Count) { @T["All municipalities"] }
+                            else { @string.Join(", ", row.MunicipalityIds.Select(id => Model.Municipalities.TryGetValue(id, out var n) ? n : id).OrderBy(n => n)) }
                         </td>
-                        <td class="actions-cell"><button type="submit" form="@formId" class="btn btn-secondary btn-sm">@T["Save"]</button></td>
+                        <td class="hide-narrow small nowrap">@(row.User.LastLoginDateUtc.HasValue ? AuditDisplay.ToDili(row.User.LastLoginDateUtc.Value).ToString("d MMM yyyy HH:mm") : T["Never"])</td>
+                        <td><span class="badge @StateCss(row.State)">@StateText(row.State)</span></td>
                     </tr>
+                }
+                @if (Model.Total == 0)
+                {
+                    <tr><td colspan="5" class="empty">@T["No accounts match the filter."]</td></tr>
                 }
             </tbody>
         </table>
     </div>
-</div>
+    @if (Model.Pages > 1)
+    {
+        <nav class="pager" aria-label="@T["Pages"]">
+            <span class="muted small">@T["Page {0} of {1}", Model.Page, Model.Pages]</span>
+            <span class="cluster" style="gap:.25rem">
+                @if (Model.Page > 1) { <a class="btn btn-ghost btn-sm" href="@Link(Model.Page - 1)" rel="prev">@T["Previous"]</a> }
+                @for (var i = 1; i <= Model.Pages; i++)
+                {
+                    <a class="btn btn-sm @(i == Model.Page ? "btn-secondary" : "btn-ghost")" href="@Link(i)" aria-current="@(i == Model.Page ? "page" : null)">@i</a>
+                }
+                @if (Model.Page < Model.Pages) { <a class="btn btn-ghost btn-sm" href="@Link(Model.Page + 1)" rel="next">@T["Next"]</a> }
+            </span>
+        </nav>
+    }
+</section>

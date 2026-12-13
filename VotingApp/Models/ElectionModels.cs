@@ -163,12 +163,6 @@ namespace VotingApp.Models
         public bool IsVerification { get; set; }
     }
 
-    public class UserScopeRow
-    {
-        public AppUser User { get; set; }
-        public IReadOnlyCollection<string> MunicipalityIds { get; set; }
-    }
-
     public class RoundResultsPage
     {
         public RoundSummary Summary { get; set; }

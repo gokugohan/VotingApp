@@ -84,14 +84,16 @@ namespace VotingApp.Web.Ui
                 .ToList();
         }
 
-        private static readonly HashSet<string> SignInFields = new() { "LastLoginDateUtc", "LastLoginIPAddress", "AccessFailedCount", "LockoutEnd" };
+        private static readonly HashSet<string> SignInFields = new() { "LastLoginDateUtc", "LastLoginIPAddress", "AccessFailedCount", "LockoutEnd", "LockoutEnabled" };
 
-        /// <summary>For a user account changed only by signing in: "Signed in", "Failed sign-in" or "Locked out"; otherwise null.</summary>
+        /// <summary>For a user account changed only by signing in: "Signed in", "Failed sign-in", "Locked out", "Disabled" or "Enabled"; otherwise null.</summary>
         public static string SignIn(Audit a, IReadOnlyList<AuditChange> changes)
         {
             if (a.TableName != "AppUser" || a.Type != "Update" || changes.Count == 0 || !changes.All(c => SignInFields.Contains(c.Field))) return null;
             if (changes.Any(c => c.Field == "LastLoginDateUtc")) return "Signed in";
-            if (changes.Any(c => c.Field == "LockoutEnd" && c.After != null)) return "Locked out";
+            var lockout = changes.FirstOrDefault(c => c.Field == "LockoutEnd");
+            if (lockout?.After != null) return lockout.After.StartsWith("9999") ? "Disabled" : "Locked out";
+            if (lockout != null) return "Enabled";
             return "Failed sign-in";
         }
 

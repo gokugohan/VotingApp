@@ -105,7 +105,7 @@
             <div class="container nav">
                 <a asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(controller == "Results" || (controller == "Home" && action == "Index") ? "page" : null)">@T["Results"]</a>
                 <a asp-area="" asp-controller="Live" asp-action="Index" aria-current="@Current("Live")">@T["Live dashboard"]</a>
-                <a asp-area="" asp-controller="Elections" asp-action="Index" aria-current="@(controller == "Elections" && action != "Scopes" ? "page" : null)">@T["Elections"]</a>
+                <a asp-area="" asp-controller="Elections" asp-action="Index" aria-current="@(controller == "Elections" ? "page" : null)">@T["Elections"]</a>
                 <a asp-area="" asp-controller="Parties" asp-action="Index" aria-current="@Current("Parties", "PartyLists")">@T["Parties and coalitions"]</a>
                 <a asp-area="" asp-controller="Candidates" asp-action="Index" aria-current="@Current("Candidates")">@T["Candidates"]</a>
                 <a asp-area="" asp-controller="PollingStationAreas" asp-action="Index" aria-current="@Current("PollingStationAreas", "PollingStations", "Areas")">@T["Polling stations"]</a>
@@ -133,7 +133,6 @@
                                 @if (isAdmin)
                                 {
                                     <a asp-area="" asp-controller="Admin" asp-action="Users">@Icon.Render("users") @T["Users and roles"]</a>
-                                    <a asp-area="" asp-controller="Elections" asp-action="Scopes">@Icon.Render("shield") @T["User municipalities"]</a>
                                 }
                                 @if (canAudit)
                                 {

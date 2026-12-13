@@ -18,29 +18,23 @@ using VotingApp.Models;
 
 namespace VotingApp.Controllers
 {
-    /// <summary>Election set-up (managers) and user municipality scopes (admins).</summary>
+    /// <summary>Election set-up (managers).</summary>
     public class ElectionsController : BaseController
     {
         private readonly ElectionAdminService elections;
         private readonly CandidateService candidates;
-        private readonly UserScopeService scopes;
-        private readonly AreaService areas;
-        private readonly UserManager<AppUser> users;
         private readonly PartyListService lists;
         private readonly StationRosterService rosters;
         private readonly PartyService parties;
 
-        public ElectionsController(ElectionAdminService elections, CandidateService candidates, UserScopeService scopes,
-            AreaService areas, UserManager<AppUser> users, PartyListService lists, StationRosterService rosters, PartyService parties)
+        public ElectionsController(ElectionAdminService elections, CandidateService candidates,
+            PartyListService lists, StationRosterService rosters, PartyService parties)
         {
             this.parties = parties;
             this.lists = lists;
             this.rosters = rosters;
             this.elections = elections;
             this.candidates = candidates;
-            this.scopes = scopes;
-            this.areas = areas;
-            this.users = users;
         }
 
         /// <summary>Public list of elections with links to their results.</summary>
@@ -177,32 +171,8 @@ namespace VotingApp.Controllers
             return RedirectToAction(nameof(Details), new { id });
         }
 
-        // ---- User municipality scopes ----
-
+        /// <summary>Old address of the user municipality page: municipalities are now set on each user's page.</summary>
         [Authorize(Roles = Permissions.AdminRole)]
-        public async Task<IActionResult> Scopes()
-        {
-            var assignments = await scopes.GetAllAssignmentsAsync(HttpContext.RequestAborted);
-            var rows = (await users.Users.AsNoTracking().OrderBy(u => u.Email).ToListAsync(HttpContext.RequestAborted))
-                .Select(u => new UserScopeRow
-                {
-                    User = u,
-                    MunicipalityIds = assignments.TryGetValue(u.Id, out var ids) ? ids : new List<string>(),
-                })
-                .ToList();
-            ViewData["Municipalities"] = await areas.GetMunicipalitiesAsync(HttpContext.RequestAborted);
-            return View(rows);
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        [Authorize(Roles = Permissions.AdminRole)]
-        public async Task<IActionResult> Scopes(string userId, List<string> municipalityIds)
-        {
-            if (await users.FindByIdAsync(userId) == null) return NotFound();
-            await scopes.SetAssignmentsAsync(userId, municipalityIds, HttpContext.RequestAborted);
-            Flash("Assignments saved.");
-            return RedirectToAction(nameof(Scopes));
-        }
+        public IActionResult Scopes() => RedirectToAction("Users", "Admin");
     }
 }

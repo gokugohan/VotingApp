@@ -99,8 +99,8 @@ namespace VotingApp.Areas.Identity.Pages.Account
                     }
                     else
                     {
-                        // An admin is creating the account: stay signed in as the admin.
-                        return LocalRedirect(returnUrl);
+                        // An admin is creating the account: stay signed in as the admin and open the new account to give it roles and municipalities.
+                        return RedirectToAction("User", "Admin", new { area = "", id = user.Id });
                     }
                 }
                 foreach (var error in result.Errors)

@@ -73,7 +73,7 @@ Only approved and locked sheets are published; stations still being checked show
 
 **Audit log** (`/AuditLog`, permission *View the audit log*): every change saved through the application, newest first, 50 a page. Filter by days (Dili time), user (or *System*), action, kind of record and record ID; each entry shows only the fields that changed, before and after, and sign-ins are named as such. *Download CSV* exports what the filter matches (up to 100,000 entries, one line per changed field). Passwords and security stamps are never recorded.
 
-Admins configure roles under *Elections → Users and roles* (suggested: Clerk = enter, Verifier = verify, Municipal supervisor = verify + approve, National tabulation = approve + lock + correct) and limit staff to municipalities under *User municipalities*.
+Admins configure roles under *Elections → Users and roles* (suggested: Clerk = enter, Verifier = verify, Municipal supervisor = verify + approve, National tabulation = approve + lock + correct) and limit staff to municipalities on each user's page. *Users and roles* lists the accounts 50 a page, searchable by e-mail or name and filtered by role, municipality and status; a user's page sets their roles and municipalities, disables or re-enables the account (it is signed out at once) and sets a temporary password. A new account opens on its page so roles and municipalities are set straight away.
 
 ### Administrative areas
 

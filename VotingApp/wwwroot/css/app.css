@@ -464,6 +464,13 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 /* Secondary table columns left out on phones, where the table would otherwise scroll sideways. */
 @media (max-width: 599px) { .hide-narrow { display: none; } }
 
+/* ---- Users ---- */
+.user-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: start; }
+.user-municipalities { grid-row: span 2; }
+.user-grid dl + form, .user-grid dl + p { margin-top: 1rem; }
+fieldset.plain { border: 0; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; }
+.check-columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0 1rem; }
+
 /* ---- Audit log ---- */
 .audit-filters { margin-bottom: 1.5rem; }
 .audit-filters > summary { cursor: pointer; list-style: none; justify-content: flex-start; gap: .75rem; }
