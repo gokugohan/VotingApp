@@ -33,14 +33,19 @@ namespace VotingApp.Controllers
 
         /// <summary>Progress board for a round: every station in the user's scope with its sheet status.</summary>
         [Authorize(Policy = AnyResultsRole)]
-        public async Task<IActionResult> Index(Guid roundId, string municipalityId = null)
+        public async Task<IActionResult> Index(Guid roundId, string municipalityId = null, string show = null, string post = null, string q = null, int page = 1)
         {
+            ViewData["Show"] = show;
+            ViewData["Post"] = post;
+            ViewData["Query"] = q?.Trim();
+            ViewData["Page"] = Math.Max(1, page);
             var round = await elections.GetRoundAsync(roundId, HttpContext.RequestAborted);
             if (round == null) return NotFound();
             ViewData["Round"] = round;
             ViewData["MunicipalityId"] = municipalityId;
             ViewData["Summary"] = await results.GetSummaryAsync(roundId, Domain.Elections.ResultSheetStatus.Entered, HttpContext.RequestAborted);
-            return View(await sheets.ListStationsAsync(roundId, municipalityId, HttpContext.RequestAborted));
+            // The page narrows to the municipality itself, so its list of municipalities stays complete.
+            return View(await sheets.ListStationsAsync(roundId, null, HttpContext.RequestAborted));
         }
 
         [Authorize(Policy = Permissions.EnterResults)]

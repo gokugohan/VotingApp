@@ -36,7 +36,12 @@ namespace VotingApp.Application.Elections
         int VerificationMismatches,
         string LastMismatchFields,
         bool IsAnnulled = false,
-        bool IsCorrected = false);
+        bool IsCorrected = false,
+        string AdministrativePostId = null,
+        string AdministrativePostName = null)
+    {
+        public bool HasProblem => ErrorCount > 0 || !string.IsNullOrEmpty(LastMismatchFields);
+    }
 
     public sealed record EntryForm(
         ElectionRound Round,
@@ -105,9 +110,9 @@ namespace VotingApp.Application.Elections
                     validation?.Issues.Count(i => i.Severity == IssueSeverity.Error) ?? 0,
                     validation?.Issues.Count(i => i.Severity == IssueSeverity.Warning) ?? 0,
                     sheet?.VerificationMismatches ?? 0, sheet?.LastMismatchFields,
-                    sheet?.IsAnnulled ?? false, sheet?.LastCorrectedAt != null));
+                    sheet?.IsAnnulled ?? false, sheet?.LastCorrectedAt != null, st.AdministrativePostId, st.AdministrativePostName));
             }
-            return list.OrderBy(s => s.MunicipalityName).ThenBy(s => s.VillageName).ThenBy(s => s.StationName).ToList();
+            return list.OrderBy(s => s.MunicipalityName).ThenBy(s => s.AdministrativePostName).ThenBy(s => s.VillageName).ThenBy(s => s.StationName).ToList();
         }
 
         public async Task<OperationResult<EntryForm>> GetEntryFormAsync(Guid roundId, Guid pollingStationAreaId, CancellationToken ct = default)

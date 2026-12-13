@@ -12,21 +12,54 @@
     var canLock = (await Authz.AuthorizeAsync(User, Permissions.LockResults)).Succeeded;
     var canCorrect = (await Authz.AuthorizeAsync(User, Permissions.CorrectResults)).Succeeded;
     var entryOpen = round.Status == ElectionStatus.Counting || round.Status == ElectionStatus.Provisional;
-    var municipalities = Model.Select(s => new { s.MunicipalityId, s.MunicipalityName }).Distinct().OrderBy(m => m.MunicipalityName).ToList();
-    var selectedMunicipality = (string)ViewData["MunicipalityId"];
-    var filter = Context.Request.Query["show"].ToString();
-    int Count(ResultSheetStatus? st) => Model.Count(s => s.Status == st);
-    var rows = filter switch
+
+    // Three levels, as in a tabulation centre: the overview by municipality, then a work queue (one stage, one
+    // municipality, or a search), grouped by administrative post and shown 50 stations at a time.
+    var municipality = (string)ViewData["MunicipalityId"];
+    var filter = (string)ViewData["Show"] ?? "";
+    var post = (string)ViewData["Post"];
+    var query = (string)ViewData["Query"];
+    var page = (int)ViewData["Page"];
+    const int PageSize = 50;
+    var overview = string.IsNullOrEmpty(municipality) && string.IsNullOrEmpty(filter) && string.IsNullOrEmpty(query) && Model.Count > PageSize;
+    var municipalities = Model.GroupBy(s => new { s.MunicipalityId, s.MunicipalityName }).OrderBy(g => g.Key.MunicipalityName).ToList();
+    var municipalityName = municipalities.FirstOrDefault(m => m.Key.MunicipalityId == municipality)?.Key.MunicipalityName;
+    // Every station in the user's scope comes in; this page narrows it to one municipality.
+    var inMunicipality = string.IsNullOrEmpty(municipality) ? Model : Model.Where(s => s.MunicipalityId == municipality).ToList();
+    var statSet = inMunicipality;
+    var posts = string.IsNullOrEmpty(municipality) ? new List<(string Id, string Name)>()
+        : inMunicipality.Select(s => (Id: s.AdministrativePostId, Name: s.AdministrativePostName)).Where(p => p.Id != null).Distinct().OrderBy(p => p.Name).ToList();
+
+    bool InStage(StationProgress s, string key) => key switch
     {
-        "todo" => Model.Where(s => s.Status == null).ToList(),
-        "verify" => Model.Where(s => s.Status == ResultSheetStatus.Entered).ToList(),
-        "approve" => Model.Where(s => s.Status == ResultSheetStatus.Verified).ToList(),
-        "problems" => Model.Where(s => s.ErrorCount > 0 || !string.IsNullOrEmpty(s.LastMismatchFields)).ToList(),
-        _ => Model,
+        "todo" => s.Status == null,
+        "verify" => s.Status == ResultSheetStatus.Entered,
+        "approve" => s.Status == ResultSheetStatus.Verified,
+        "done" => s.Status >= ResultSheetStatus.Approved,
+        "problems" => s.HasProblem,
+        _ => true,
     };
+    var scoped = inMunicipality.Where(s => string.IsNullOrEmpty(post) || s.AdministrativePostId == post)
+        .Where(s => string.IsNullOrEmpty(query)
+            || (s.StationName ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase)
+            || (s.VillageName ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase)
+            || (s.AdministrativePostName ?? "").Contains(query, StringComparison.CurrentCultureIgnoreCase))
+        .ToList();
+    var rows = scoped.Where(s => InStage(s, filter)).ToList();
+    var pages = Math.Max(1, (rows.Count + PageSize - 1) / PageSize);
+    page = Math.Min(page, pages);
+    var shown = rows.Skip((page - 1) * PageSize).Take(PageSize).ToList();
+    // Within a municipality, rows are grouped by administrative post; across the country, by municipality.
+    var groupByPost = !string.IsNullOrEmpty(municipality);
+    string Group(StationProgress s) => groupByPost ? s.AdministrativePostName : s.MunicipalityName;
+
+    int Count(IEnumerable<StationProgress> set, string key) => set.Count(s => InStage(s, key));
+    string Link(string show = null, string muni = "\0", string postId = null, string q = null, int? pageNo = null) =>
+        Url.Action("Index", new { roundId = round.Id, municipalityId = muni == "\0" ? municipality : muni, show = string.IsNullOrEmpty(show) ? null : show, post = postId, q, page = pageNo > 1 ? pageNo : null });
+    string Tab(string key) => filter == key ? "page" : null;
+
     // Mismatched fields are stored in English (field names and contestant names); translate the field names.
     string Fields(string list) => string.Join(", ", list.Split(", ").Select(f => T[f]));
-    string Tab(string key) => filter == key || (key == "" && string.IsNullOrEmpty(filter)) ? "page" : null;
     (string Css, string Text) Stage(ResultSheetStatus? st) => st switch
     {
         null => ("", T["Not received"]),
@@ -36,17 +69,77 @@
         ResultSheetStatus.Locked => ("badge-ok", T["Locked"]),
         _ => ("", st.ToString()),
     };
+
+    async Task Row(StationProgress s)
+    {
+        var stage = s.IsAnnulled ? ("badge-bad", T["Annulled"]) : Stage(s.Status);
+        <tr>
+            <th scope="row">@s.StationName<div class="muted small" style="font-weight:400">@s.VillageName@(groupByPost ? "" : " · " + s.AdministrativePostName)</div></th>
+            <td><span class="badge @stage.Item1">@stage.Item2</span>@if (s.IsCorrected) { <span class="badge badge-info">@T["Corrected"]</span> }</td>
+            <td>
+                <div class="cluster" style="gap:.3rem">
+                    @if (s.ErrorCount > 0) { <span class="badge badge-bad">@Icon.Render("x-circle") @(s.ErrorCount == 1 ? T["1 error"] : T["{0} errors", s.ErrorCount])</span> }
+                    @if (s.WarningCount > 0) { <span class="badge badge-warn">@Icon.Render("alert") @(s.WarningCount == 1 ? T["1 warning"] : T["{0} warnings", s.WarningCount])</span> }
+                    @if (!string.IsNullOrEmpty(s.LastMismatchFields)) { <span class="badge badge-bad" title="@T["Second entry differed in: {0}", Fields(s.LastMismatchFields)]">@Icon.Render("alert") @T["Entries differ: {0}", Fields(s.LastMismatchFields)]</span> }
+                    @if (s.Status != null && s.ErrorCount == 0 && s.WarningCount == 0 && string.IsNullOrEmpty(s.LastMismatchFields)) { <span class="badge badge-ok">@Icon.Render("check") @T["OK"]</span> }
+                </div>
+            </td>
+            <td class="actions-cell">
+                <div class="cluster" style="justify-content:flex-end">
+                    @if (entryOpen && canEnter && (s.Status == null || s.Status == ResultSheetStatus.Entered))
+                    {
+                        <a class="btn btn-sm @(s.Status == null ? "btn-primary" : "btn-ghost")" asp-action="Enter" asp-route-roundId="@round.Id" asp-route-stationId="@s.PollingStationAreaId">@(s.Status == null ? T["Enter"] : T["Correct"])</a>
+                    }
+                    @if (entryOpen && canVerify && s.Status == ResultSheetStatus.Entered)
+                    {
+                        <a class="btn btn-sm btn-secondary" asp-action="Verify" asp-route-roundId="@round.Id" asp-route-stationId="@s.PollingStationAreaId">@T["Verify"]</a>
+                    }
+                    @if (canApprove && s.Status == ResultSheetStatus.Verified && s.SheetId.HasValue)
+                    {
+                        <form asp-action="Approve" method="post" class="inline">
+                            <input type="hidden" name="roundId" value="@round.Id" />
+                            <input type="hidden" name="sheetId" value="@s.SheetId" />
+                            <button type="submit" class="btn btn-sm btn-primary" disabled="@(s.ErrorCount > 0)" title="@(s.ErrorCount > 0 ? T["Fix arithmetic errors first"] : null)">@T["Approve"]</button>
+                        </form>
+                    }
+                    @if (canCorrect && s.Status == ResultSheetStatus.Locked && s.SheetId.HasValue)
+                    {
+                        <a class="btn btn-sm btn-ghost" asp-action="Correct" asp-route-roundId="@round.Id" asp-route-sheetId="@s.SheetId">@(s.IsCorrected ? T["Corrections"] : T["Formal correction"])</a>
+                    }
+                    @if (canApprove && (s.Status == ResultSheetStatus.Verified || s.Status == ResultSheetStatus.Approved) && s.SheetId.HasValue)
+                    {
+                        <form asp-action="Reopen" method="post" class="inline" data-prompt="@T["Why is this sheet being reopened? This is recorded in the sheet notes and the audit log."]">
+                            <input type="hidden" name="roundId" value="@round.Id" />
+                            <input type="hidden" name="sheetId" value="@s.SheetId" />
+                            <input type="hidden" name="reason" />
+                            <button type="submit" class="btn btn-sm btn-ghost">@T["Reopen"]</button>
+                        </form>
+                    }
+                </div>
+            </td>
+        </tr>
+    }
 }
 
 <nav class="breadcrumbs" aria-label="@T["Breadcrumb"]">
-    <a asp-controller="Elections" asp-action="Index">@T["Elections"]</a><span aria-hidden="true">/</span><span>@round.Election.Name</span>
+    <a asp-controller="Elections" asp-action="Index">@T["Elections"]</a><span aria-hidden="true">/</span>
+    @if (overview)
+    {
+        <span>@round.Election.Name</span>
+    }
+    else
+    {
+        <a href="@Link(muni: null)">@round.Election.Name</a>
+        @if (municipalityName != null) { <span aria-hidden="true">/</span><span>@municipalityName</span> }
+    }
 </nav>
 <div class="page-header spread">
     <div>
         <div class="eyebrow">@T["Result sheets"]@(round.Number > 1 ? " · " + T["Runoff"] : "")</div>
-        <h1>@round.Election.Name</h1>
+        <h1>@(municipalityName ?? round.Election.Name)</h1>
         <div class="cluster small">
             <span class="badge @(entryOpen ? "badge-ok" : "")">@(entryOpen ? T["Entry open"] : T["Entry closed"]) · @T[round.Status.ToString()]</span>
+            @if (municipalityName != null) { <span class="muted">@round.Election.Name</span> }
             @if (!entryOpen)
             {
                 <span class="muted">@T["Entry opens when the election is moved to Counting."]</span>
@@ -69,110 +162,179 @@
     </div>
 </div>
 
-<section class="grid grid-4" aria-label="@T["Progress in your municipalities"]" style="margin-bottom:1.5rem">
-    <div class="card stat"><div class="label">@T["Not received"]</div><div class="value">@Count(null)</div><div class="sub">@T["of {0} stations", Model.Count]</div></div>
-    <div class="card stat"><div class="label">@T["Awaiting verification"]</div><div class="value">@Count(ResultSheetStatus.Entered)</div></div>
-    <div class="card stat"><div class="label">@T["Awaiting approval"]</div><div class="value">@Count(ResultSheetStatus.Verified)</div></div>
-    <div class="card stat"><div class="label">@T["Approved or locked"]</div><div class="value">@(Count(ResultSheetStatus.Approved) + Count(ResultSheetStatus.Locked))</div>
+<section class="grid grid-4 sheet-stats" aria-label="@T["Progress in your municipalities"]">
+    <a class="card stat" href="@Link("todo")"><div class="label">@T["Not received"]</div><div class="value">@Count(statSet, "todo").ToString("N0")</div><div class="sub">@T["of {0} stations", statSet.Count.ToString("N0")]</div></a>
+    <a class="card stat" href="@Link("verify")"><div class="label">@T["Awaiting verification"]</div><div class="value">@Count(statSet, "verify").ToString("N0")</div></a>
+    <a class="card stat" href="@Link("approve")"><div class="label">@T["Awaiting approval"]</div><div class="value">@Count(statSet, "approve").ToString("N0")</div></a>
+    <a class="card stat" href="@Link("done")"><div class="label">@T["Approved or locked"]</div><div class="value">@Count(statSet, "done").ToString("N0")</div>
         @if (Model.Any(s => s.ErrorCount > 0))
         {
             <div class="sub" style="color:var(--bad-text)">@Icon.Render("alert") @T["{0} with arithmetic errors", Model.Count(s => s.ErrorCount > 0)]</div>
         }
-    </div>
+    </a>
 </section>
 
-<section class="card">
-    <div class="card-header">
-        <nav class="tabs" aria-label="@T["Filter stations"]" style="border:0;margin:0">
-            <a href="?roundId=@round.Id&municipalityId=@selectedMunicipality" aria-current="@Tab("")">@T["All"]</a>
-            <a href="?roundId=@round.Id&municipalityId=@selectedMunicipality&show=todo" aria-current="@Tab("todo")">@T["To enter ({0})", Count(null)]</a>
-            <a href="?roundId=@round.Id&municipalityId=@selectedMunicipality&show=verify" aria-current="@Tab("verify")">@T["To verify ({0})", Count(ResultSheetStatus.Entered)]</a>
-            <a href="?roundId=@round.Id&municipalityId=@selectedMunicipality&show=approve" aria-current="@Tab("approve")">@T["To approve ({0})", Count(ResultSheetStatus.Verified)]</a>
-            <a href="?roundId=@round.Id&municipalityId=@selectedMunicipality&show=problems" aria-current="@Tab("problems")">@T["Problems ({0})", Model.Count(s => s.ErrorCount > 0 || !string.IsNullOrEmpty(s.LastMismatchFields))]</a>
-        </nav>
-        <form method="get" class="cluster">
-            <input type="hidden" name="roundId" value="@round.Id" />
-            <input type="hidden" name="show" value="@filter" />
-            <label for="muni" class="visually-hidden">@T["Municipality"]</label>
-            <select id="muni" name="municipalityId" data-autosubmit style="width:auto;min-height:36px;padding:.25rem .5rem">
-                <option value="">@T["All my municipalities"]</option>
-                @foreach (var m in municipalities)
-                {
-                    <option value="@m.MunicipalityId" selected="@(m.MunicipalityId == selectedMunicipality)">@m.MunicipalityName</option>
-                }
-            </select>
-            <noscript><button class="btn btn-secondary btn-sm">@T["Filter"]</button></noscript>
-        </form>
-    </div>
-    <div class="table-wrap">
-        <table class="table">
-            <caption class="visually-hidden">@T["Polling stations and the state of their result sheet"]</caption>
-            <thead>
-                <tr><th scope="col">@T["Polling station"]</th><th scope="col">@T["Village"]</th><th scope="col">@T["Stage"]</th><th scope="col">@T["Checks"]</th><th scope="col" class="actions-cell">@T["Next step"]</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var s in rows)
-                {
-                    var stage = s.IsAnnulled ? ("badge-bad", T["Annulled"]) : Stage(s.Status);
+@if (overview)
+{
+    @* ---------- Level 1: progress by municipality ---------- *@
+    <section class="card" aria-labelledby="by-municipality">
+        <div class="card-header">
+            <h2 id="by-municipality">@T["Progress by municipality"]</h2>
+            <form method="get" class="cluster" role="search">
+                <input type="hidden" name="roundId" value="@round.Id" />
+                <label for="sheet-search" class="visually-hidden">@T["Find a polling station or village"]</label>
+                <input id="sheet-search" name="q" type="search" placeholder="@T["Find a station or village…"]" style="width:16rem" />
+                <button class="btn btn-secondary btn-sm" type="submit">@Icon.Render("search") @T["Find"]</button>
+            </form>
+        </div>
+        <div class="table-wrap">
+            <table class="table progress-table">
+                <caption class="visually-hidden">@T["Result sheets by municipality and stage. Each number opens that list."]</caption>
+                <thead>
                     <tr>
-                        <th scope="row">@s.StationName<div class="muted small" style="font-weight:400">@s.MunicipalityName</div></th>
-                        <td>@s.VillageName</td>
-                        <td><span class="badge @stage.Item1">@stage.Item2</span>@if (s.IsCorrected) { <span class="badge badge-info">@T["Corrected"]</span> }</td>
-                        <td>
-                            <div class="cluster" style="gap:.3rem">
-                                @if (s.ErrorCount > 0) { <span class="badge badge-bad">@Icon.Render("x-circle") @(s.ErrorCount == 1 ? T["1 error"] : T["{0} errors", s.ErrorCount])</span> }
-                                @if (s.WarningCount > 0) { <span class="badge badge-warn">@Icon.Render("alert") @(s.WarningCount == 1 ? T["1 warning"] : T["{0} warnings", s.WarningCount])</span> }
-                                @if (!string.IsNullOrEmpty(s.LastMismatchFields)) { <span class="badge badge-bad" title="@T["Second entry differed in: {0}", Fields(s.LastMismatchFields)]">@Icon.Render("alert") @T["Entries differ: {0}", Fields(s.LastMismatchFields)]</span> }
-                                @if (s.Status != null && s.ErrorCount == 0 && s.WarningCount == 0 && string.IsNullOrEmpty(s.LastMismatchFields)) { <span class="badge badge-ok">@Icon.Render("check") @T["OK"]</span> }
-                            </div>
-                        </td>
-                        <td class="actions-cell">
-                            <div class="cluster" style="justify-content:flex-end">
-                                @if (entryOpen && canEnter && (s.Status == null || s.Status == ResultSheetStatus.Entered))
-                                {
-                                    <a class="btn btn-sm @(s.Status == null ? "btn-primary" : "btn-ghost")" asp-action="Enter" asp-route-roundId="@round.Id" asp-route-stationId="@s.PollingStationAreaId">@(s.Status == null ? T["Enter"] : T["Correct"])</a>
-                                }
-                                @if (entryOpen && canVerify && s.Status == ResultSheetStatus.Entered)
-                                {
-                                    <a class="btn btn-sm btn-secondary" asp-action="Verify" asp-route-roundId="@round.Id" asp-route-stationId="@s.PollingStationAreaId">@T["Verify"]</a>
-                                }
-                                @if (canApprove && s.Status == ResultSheetStatus.Verified && s.SheetId.HasValue)
-                                {
-                                    <form asp-action="Approve" method="post" class="inline">
-                                        <input type="hidden" name="roundId" value="@round.Id" />
-                                        <input type="hidden" name="sheetId" value="@s.SheetId" />
-                                        <button type="submit" class="btn btn-sm btn-primary" disabled="@(s.ErrorCount > 0)" title="@(s.ErrorCount > 0 ? T["Fix arithmetic errors first"] : null)">@T["Approve"]</button>
-                                    </form>
-                                }
-                                @if (canCorrect && s.Status == ResultSheetStatus.Locked && s.SheetId.HasValue)
-                                {
-                                    <a class="btn btn-sm btn-ghost" asp-action="Correct" asp-route-roundId="@round.Id" asp-route-sheetId="@s.SheetId">@(s.IsCorrected ? T["Corrections"] : T["Formal correction"])</a>
-                                }
-                                @if (canApprove && (s.Status == ResultSheetStatus.Verified || s.Status == ResultSheetStatus.Approved) && s.SheetId.HasValue)
-                                {
-                                    <form asp-action="Reopen" method="post" class="inline" data-prompt="@T["Why is this sheet being reopened? This is recorded in the sheet notes and the audit log."]">
-                                        <input type="hidden" name="roundId" value="@round.Id" />
-                                        <input type="hidden" name="sheetId" value="@s.SheetId" />
-                                        <input type="hidden" name="reason" />
-                                        <button type="submit" class="btn btn-sm btn-ghost">@T["Reopen"]</button>
-                                    </form>
-                                }
-                            </div>
-                        </td>
+                        <th scope="col">@T["Municipality"]</th>
+                        <th scope="col" class="num">@T["Stations"]</th>
+                        <th scope="col" class="num">@T["Not received"]</th>
+                        <th scope="col" class="num">@T["To verify"]</th>
+                        <th scope="col" class="num">@T["To approve"]</th>
+                        <th scope="col" class="num">@T["Approved or locked"]</th>
+                        <th scope="col" class="num">@T["Problems"]</th>
+                        <th scope="col" class="progress-col">@T["Progress"]</th>
                     </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in municipalities)
+                    {
+                        var set = m.ToList();
+                        var done = Count(set, "done");
+                        var pct = set.Count == 0 ? 0 : done * 100m / set.Count;
+                        <tr>
+                            <th scope="row"><a href="@Link(muni: m.Key.MunicipalityId)">@m.Key.MunicipalityName</a></th>
+                            <td class="num">@set.Count.ToString("N0")</td>
+                            @foreach (var key in new[] { "todo", "verify", "approve", "done", "problems" })
+                            {
+                                var n = Count(set, key);
+                                <td class="num">@if (n == 0) { <span class="muted">0</span> } else { <a class="@(key == "problems" ? "count-bad" : null)" href="@Link(key, m.Key.MunicipalityId)">@n.ToString("N0")</a> }</td>
+                            }
+                            <td class="progress-col">
+                                <div class="cluster" style="gap:.5rem;flex-wrap:nowrap">
+                                    <div class="meter" style="flex:1;min-width:5rem" role="img" aria-label="@T["{0}% approved", pct.ToString("0")]"><span style="width:@pct.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)%"></span></div>
+                                    <span class="small muted" style="min-width:2.75rem;text-align:right">@pct.ToString("0")%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">@T["Total"]</th>
+                        <td class="num">@Model.Count.ToString("N0")</td>
+                        @foreach (var key in new[] { "todo", "verify", "approve", "done", "problems" })
+                        {
+                            var n = Count(Model, key);
+                            <td class="num">@if (n == 0) { <span class="muted">0</span> } else { <a href="@Link(key)">@n.ToString("N0")</a> }</td>
+                        }
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+}
+else
+{
+    @* ---------- Level 2: the work queue ---------- *@
+    <section class="card">
+        <div class="card-header queue-toolbar">
+            <nav class="tabs" aria-label="@T["Filter stations"]" style="border:0;margin:0">
+                <a href="@Link(postId: post, q: query)" aria-current="@Tab("")">@T["All ({0})", scoped.Count]</a>
+                <a href="@Link("todo", postId: post, q: query)" aria-current="@Tab("todo")">@T["To enter ({0})", Count(scoped, "todo")]</a>
+                <a href="@Link("verify", postId: post, q: query)" aria-current="@Tab("verify")">@T["To verify ({0})", Count(scoped, "verify")]</a>
+                <a href="@Link("approve", postId: post, q: query)" aria-current="@Tab("approve")">@T["To approve ({0})", Count(scoped, "approve")]</a>
+                <a href="@Link("done", postId: post, q: query)" aria-current="@Tab("done")">@T["Done ({0})", Count(scoped, "done")]</a>
+                <a href="@Link("problems", postId: post, q: query)" aria-current="@Tab("problems")">@T["Problems ({0})", Count(scoped, "problems")]</a>
+            </nav>
+            <form method="get" class="cluster queue-filters" role="search">
+                <input type="hidden" name="roundId" value="@round.Id" />
+                <input type="hidden" name="show" value="@filter" />
+                <label for="muni" class="visually-hidden">@T["Municipality"]</label>
+                <select id="muni" name="municipalityId" data-autosubmit>
+                    <option value="">@T["All my municipalities"]</option>
+                    @foreach (var m in municipalities)
+                    {
+                        <option value="@m.Key.MunicipalityId" selected="@(m.Key.MunicipalityId == municipality)">@m.Key.MunicipalityName</option>
+                    }
+                </select>
+                @if (posts.Count > 0)
+                {
+                    <label for="post" class="visually-hidden">@T["Administrative post"]</label>
+                    <select id="post" name="post" data-autosubmit>
+                        <option value="">@T["All administrative posts"]</option>
+                        @foreach (var p in posts)
+                        {
+                            <option value="@p.Id" selected="@(p.Id == post)">@p.Name</option>
+                        }
+                    </select>
+                }
+                <label for="sheet-search" class="visually-hidden">@T["Find a polling station or village"]</label>
+                <input id="sheet-search" name="q" type="search" value="@query" placeholder="@T["Find a station or village…"]" />
+                <button class="btn btn-secondary btn-sm" type="submit">@Icon.Render("search") @T["Find"]</button>
+                @if (!string.IsNullOrEmpty(query) || !string.IsNullOrEmpty(post))
+                {
+                    <a class="btn btn-ghost btn-sm" href="@Link(filter)">@T["Clear"]</a>
+                }
+            </form>
+        </div>
+        <div class="table-wrap">
+            <table class="table queue-table">
+                <caption class="visually-hidden">@T["Polling stations and the state of their result sheet"]</caption>
+                <thead>
+                    <tr><th scope="col">@T["Polling station"]</th><th scope="col">@T["Stage"]</th><th scope="col">@T["Checks"]</th><th scope="col" class="actions-cell">@T["Next step"]</th></tr>
+                </thead>
+                @foreach (var group in shown.GroupBy(Group))
+                {
+                    var total = rows.Count(r => Group(r) == group.Key);
+                    <tbody>
+                        <tr class="group-row"><th colspan="4" scope="rowgroup">@group.Key <span class="muted small">· @(total == 1 ? T["1 station"] : T["{0} stations", total])</span></th></tr>
+                        @foreach (var s in group)
+                        {
+                            await Row(s);
+                        }
+                    </tbody>
                 }
                 @if (Model.Count == 0)
                 {
-                    <tr><td colspan="5" class="empty">@T["No polling stations in your scope. Ask an administrator to assign your municipalities."]</td></tr>
+                    <tbody><tr><td colspan="4" class="empty">@T["No polling stations in your scope. Ask an administrator to assign your municipalities."]</td></tr></tbody>
                 }
                 else if (rows.Count == 0)
                 {
-                    <tr><td colspan="5" class="empty">@T["Nothing here."]</td></tr>
+                    <tbody><tr><td colspan="4" class="empty">@T["Nothing here."]</td></tr></tbody>
                 }
-            </tbody>
-        </table>
-    </div>
-</section>
+            </table>
+        </div>
+        @if (pages > 1)
+        {
+            <nav class="pager" aria-label="@T["Pages"]">
+                <span class="muted small">@T["{0}–{1} of {2} stations", (page - 1) * PageSize + 1, (page - 1) * PageSize + shown.Count, rows.Count]</span>
+                <span class="cluster" style="gap:.25rem">
+                    @if (page > 1) { <a class="btn btn-ghost btn-sm" href="@Link(filter, postId: post, q: query, pageNo: page - 1)" rel="prev">@T["Previous"]</a> }
+                    @for (var i = 1; i <= pages; i++)
+                    {
+                        if (i == 1 || i == pages || Math.Abs(i - page) <= 2)
+                        {
+                            <a class="btn btn-sm @(i == page ? "btn-secondary" : "btn-ghost")" href="@Link(filter, postId: post, q: query, pageNo: i)" aria-current="@(i == page ? "page" : null)">@i</a>
+                        }
+                        else if (Math.Abs(i - page) == 3)
+                        {
+                            <span class="muted" aria-hidden="true">…</span>
+                        }
+                    }
+                    @if (page < pages) { <a class="btn btn-ghost btn-sm" href="@Link(filter, postId: post, q: query, pageNo: page + 1)" rel="next">@T["Next"]</a> }
+                </span>
+            </nav>
+        }
+    </section>
+}
 
 @if (summary != null)
 {
