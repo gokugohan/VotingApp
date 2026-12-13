@@ -1104,5 +1104,7 @@
   "{0} on the ballot": "{0} iha boletin",
   "The ballot has not been set yet.": "Seidauk define boletin.",
   "Version {0}": "Versaun {0}",
-  "build {0}": "kompilasaun {0}"
+  "build {0}": "kompilasaun {0}",
+  "Expand all": "Loke hotu",
+  "Collapse all": "Taka hotu"
 }

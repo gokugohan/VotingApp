@@ -233,6 +233,40 @@
         if (el && el.matches && el.matches("[data-autosubmit]") && el.form) el.form.submit();
     });
 
+    // Grouped tables marked data-collapsible: each group heading (one <tbody> per group) becomes a button
+    // that folds the group's rows; "Expand all / Collapse all" above the table. Without script, all stay open.
+    document.querySelectorAll("table[data-collapsible]").forEach(function (table) {
+        var groups = Array.prototype.slice.call(table.tBodies).filter(function (b) { return b.querySelector("tr.group-row > th"); });
+        if (groups.length < 2) return;
+        function setOpen(body, open) {
+            body.classList.toggle("is-collapsed", !open);
+            body.querySelector(".group-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+        }
+        var startOpen = table.getAttribute("data-collapsible") !== "collapsed";
+        groups.forEach(function (body) {
+            var th = body.querySelector("tr.group-row > th");
+            var button = document.createElement("button");
+            button.type = "button";
+            button.className = "group-toggle";
+            while (th.firstChild) button.appendChild(th.firstChild);
+            th.appendChild(button);
+            button.addEventListener("click", function () { setOpen(body, body.classList.contains("is-collapsed")); });
+            setOpen(body, startOpen);
+        });
+        var bar = document.createElement("div");
+        bar.className = "group-controls";
+        [["data-expand-all", true], ["data-collapse-all", false]].forEach(function (pair) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn btn-ghost btn-sm";
+            b.textContent = table.getAttribute(pair[0]);
+            b.addEventListener("click", function () { groups.forEach(function (g) { setOpen(g, pair[1]); }); });
+            bar.appendChild(b);
+        });
+        var wrap = table.closest(".table-wrap") || table;
+        wrap.parentNode.insertBefore(bar, wrap);
+    });
+
     // Panels marked data-open-wide start open on wide screens; on phones they stay folded unless already open.
     if (window.matchMedia && window.matchMedia("(min-width: 700px)").matches) {
         document.querySelectorAll("details[data-open-wide]").forEach(function (d) { d.open = true; });

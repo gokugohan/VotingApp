@@ -1104,5 +1104,7 @@
   "{0} on the ballot": "{0} no boletim",
   "The ballot has not been set yet.": "O boletim ainda não foi definido.",
   "Version {0}": "Versão {0}",
-  "build {0}": "compilação {0}"
+  "build {0}": "compilação {0}",
+  "Expand all": "Expandir tudo",
+  "Collapse all": "Recolher tudo"
 }

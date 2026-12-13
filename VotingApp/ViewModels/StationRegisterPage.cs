@@ -11,11 +11,13 @@ namespace VotingApp.ViewModels
 
     /// <summary>
     /// The register of polling stations: an overview by municipality, then one municipality with its stations
-    /// under administrative post and suco, or the stations that match a search; 100 stations a page.
+    /// under administrative post and suco (one page: the posts fold), or the stations that match a search across the country, 100 a page.
     /// </summary>
     public sealed class StationRegisterPage
     {
-        public const int PageSize = 100;
+        /// <summary>Stations a page: a municipality fits on one page because its administrative posts fold; a country-wide search shows 100.</summary>
+        public static int SizeFor(string municipalityId) => string.IsNullOrEmpty(municipalityId) ? 100 : 2000;
+        public int PageSize => SizeFor(MunicipalityId);
         public IReadOnlyList<MunicipalityCoverage> Municipalities { get; init; }
         public string MunicipalityId { get; init; }
         public string MunicipalityName { get; init; }

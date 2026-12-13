@@ -20,8 +20,10 @@
     var post = (string)ViewData["Post"];
     var query = (string)ViewData["Query"];
     var page = (int)ViewData["Page"];
-    const int PageSize = 50;
-    var overview = string.IsNullOrEmpty(municipality) && string.IsNullOrEmpty(filter) && string.IsNullOrEmpty(query) && Model.Count > PageSize;
+    const int QueuePageSize = 50;
+    // A municipality fits on one page: its administrative posts fold to one line each.
+    var PageSize = string.IsNullOrEmpty(municipality) ? QueuePageSize : 2000;
+    var overview = string.IsNullOrEmpty(municipality) && string.IsNullOrEmpty(filter) && string.IsNullOrEmpty(query) && Model.Count > QueuePageSize;
     var municipalities = Model.GroupBy(s => new { s.MunicipalityId, s.MunicipalityName }).OrderBy(g => g.Key.MunicipalityName).ToList();
     var municipalityName = municipalities.FirstOrDefault(m => m.Key.MunicipalityId == municipality)?.Key.MunicipalityName;
     // Every station in the user's scope comes in; this page narrows it to one municipality.
@@ -284,7 +286,9 @@ else
             </form>
         </div>
         <div class="table-wrap">
-            <table class="table queue-table @(groupByPost ? "nested" : "")">
+            @* In a municipality, administrative posts fold to one line each; open when searching, showing one post or a short list. *@
+            @{ var fold = groupByPost && string.IsNullOrEmpty(query) && string.IsNullOrEmpty(post) && rows.Count > 30; }
+            <table class="table queue-table @(groupByPost ? "nested" : "")" data-collapsible="@(groupByPost ? (fold ? "collapsed" : "expanded") : null)" data-expand-all="@T["Expand all"]" data-collapse-all="@T["Collapse all"]">
                 <caption class="visually-hidden">@T["Polling stations and the state of their result sheet"]</caption>
                 <thead>
                     <tr><th scope="col">@T["Polling station"]</th><th scope="col">@T["Stage"]</th><th scope="col">@T["Checks"]</th><th scope="col" class="actions-cell">@T["Next step"]</th></tr>

@@ -133,7 +133,9 @@ else
             </form>
         </div>
         <div class="table-wrap">
-            <table class="table queue-table nested">
+            @* Administrative posts fold to one line each (open one to see its sucos and stations); open when searching, showing one post or a short list. *@
+            @{ var fold = nested && string.IsNullOrEmpty(Model.Query) && string.IsNullOrEmpty(Model.PostId) && Model.Matches.Count > 30; }
+            <table class="table queue-table nested" data-collapsible="@(fold ? "collapsed" : "expanded")" data-expand-all="@T["Expand all"]" data-collapse-all="@T["Collapse all"]">
                 <caption class="visually-hidden">@T["Polling stations by administrative post and suco"]</caption>
                 <thead>
                     <tr><th scope="col">@T["Polling station"]</th>@if (canManage) { <th scope="col" class="actions-cell"><span class="visually-hidden">@T["Actions"]</span></th> }</tr>
@@ -169,7 +171,7 @@ else
         </div>
         @if (Model.Pages > 1)
         {
-            var first = (Model.Page - 1) * StationRegisterPage.PageSize + 1;
+            var first = (Model.Page - 1) * Model.PageSize + 1;
             <nav class="pager" aria-label="@T["Pages"]">
                 <span class="muted small">@T["{0}–{1} of {2} stations", first, first + Model.Shown.Count - 1, Model.Matches.Count]</span>
                 <span class="cluster" style="gap:.25rem">

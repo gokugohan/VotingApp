@@ -16,6 +16,9 @@ How to release (see *Versions and releases* in the README):
 
 ## [Unreleased]
 
+### Changed
+- In a municipality, the polling stations and result sheets pages fold each administrative post to one line; open one, or *Expand all*. The whole municipality is on one page. Posts stay open when searching, when one post is chosen, or when the list is short.
+
 ## [0.9.0] - not yet released (pilot)
 
 The first numbered release. It covers everything built since the move to .NET 8, from November to December 2026.

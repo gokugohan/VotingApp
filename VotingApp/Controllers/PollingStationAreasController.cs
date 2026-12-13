@@ -67,7 +67,8 @@ namespace VotingApp.Controllers
                     || r.Village.Contains(query, StringComparison.CurrentCultureIgnoreCase)
                     || r.Post.Contains(query, StringComparison.CurrentCultureIgnoreCase))
                 .ToList();
-            var pages = Math.Max(1, (matches.Count + StationRegisterPage.PageSize - 1) / StationRegisterPage.PageSize);
+            var size = StationRegisterPage.SizeFor(municipalityId);
+            var pages = Math.Max(1, (matches.Count + size - 1) / size);
             page = Math.Clamp(page, 1, pages);
 
             var muniPosts = string.IsNullOrEmpty(municipalityId) ? new List<(string, string)>()
@@ -87,7 +88,7 @@ namespace VotingApp.Controllers
                 PostId = post,
                 Query = query,
                 Matches = matches,
-                Shown = matches.Skip((page - 1) * StationRegisterPage.PageSize).Take(StationRegisterPage.PageSize).ToList(),
+                Shown = matches.Skip((page - 1) * size).Take(size).ToList(),
                 Page = page,
                 SucosWithoutStation = gaps,
             });
