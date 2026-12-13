@@ -33,7 +33,7 @@ Package versions are managed centrally in `Directory.Packages.props`.
    Parliamentary elections need each party's closed list first (*Edit list* on the election page; paste one person per line as `Name, F` or `Name, M`). Lists must have at least one woman in every three effective positions; drafts can be saved, but the election cannot open until every list passes. Lists are fixed once voting starts and are public from then on.
 2. **Enter**: a clerk types a polling station's paper sheet (ballot reconciliation, blank/invalid, votes per contestant). Arithmetic errors are flagged and block approval.
 3. **Verify**: a *different* person re-types the sheet blind. Matching entries mark it Verified; differences are named for a supervisor.
-4. **Approve**: municipal supervisor. Only approved/locked sheets count in the public results (`/Results/Round/{roundId}`, JSON at `/Results/Summary/{roundId}`).
+4. **Approve**: municipal supervisor, on a review page that shows the entered figures beside the photo or scan of the signed paper sheet. A sheet cannot be approved without its scan (`ResultSheets:RequireScanForApproval`, default `true`); the scan can be attached on the review page without typing the figures again. Only approved/locked sheets count in the public results (`/Results/Round/{roundId}`, JSON at `/Results/Summary/{roundId}`).
 5. **Lock**: national tabulation. Presidential runoffs are created from approved first-round results.
    A locked sheet is never reopened. If a recount, the CNE or a court changes a station's result, a user with *Correct locked result sheets* records a **formal correction** (*Result sheets → Formal correction*): new figures (which must add up), an annulment (the station stops counting) or a reinstatement. Each one needs its legal basis (recount, CNE decision, court ruling, transcription error), the reference of the decision and a reason; the figures before and after are kept and cannot be deleted. Only national-scope users can correct, and only until the round is certified. Public pages and the results record mark such stations as *Corrected* or *Annulled*.
 6. **Elected members** (parliamentary): each party's projected seats are filled from the top of its effective list and shown on the public results; a party that wins more seats than it has candidates is flagged.
@@ -56,7 +56,8 @@ Package versions are managed centrally in `Directory.Packages.props`.
 | Page / endpoint | Content |
 |---|---|
 | `/Results/Round/{roundId}` | National provisional results, outcome (majority/runoff or seat projection), reporting %, table by municipality |
-| `/Results/Municipality?roundId=…&id=TLS001` | Every polling station in a municipality with its published figures and a link to the photo/scan of the signed sheet |
+| `/Results/Municipality?roundId=…&id=TLS001` | Every polling station in a municipality with its published figures and a link to its result sheet |
+| `/Results/Station?roundId=…&id={station}` | One polling station's published result sheet: every figure in the order of the paper sheet, beside the scan of the signed sheet, so candidate agents can check the copy they received. Nothing is shown until the sheet is approved |
 | `/Results/Summary/{roundId}` | National summary (JSON) |
 | `/Results/Municipalities/{roundId}` | Per-municipality results (JSON) |
 | `/Results/Csv/{roundId}` | One row per counted station sheet (CSV, UTF-8); `status` is `Approved`, `Locked`, `Corrected` (changed by a formal correction) or `Annulled` (listed without figures) |
@@ -68,7 +69,7 @@ The home page shows the same approved figures for the most recent round in count
 
 The original quick vote entry (one total per candidate per station) has been removed in favour of result sheets. Its data remains in the `Votes` table and was copied into the "Imported results" election by the `AddElectionModel` migration.
 
-Only approved and locked sheets are published; stations still being checked show their status only. Sheet scans (JPEG/PNG/PDF, checked by file signature, max 8 MB) are stored under `wwwroot/uploads/sheets`.
+Only approved and locked sheets are published; stations still being checked show their status only. Sheet scans (JPEG/PNG/PDF, checked by file signature, max 8 MB) are stored under `wwwroot/uploads/sheets` (not in git; back this folder up with the database).
 
 Admins configure roles under *Elections → Users and roles* (suggested: Clerk = enter, Verifier = verify, Municipal supervisor = verify + approve, National tabulation = approve + lock + correct) and limit staff to municipalities under *User municipalities*.
 

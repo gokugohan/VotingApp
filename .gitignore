@@ -364,3 +364,6 @@ FodyWeavers.xsd
 # Local secrets for docker compose
 .env
 backups/
+
+# Files uploaded through the app (scans of result sheets and the like): data, not source.
+VotingApp/wwwroot/uploads/

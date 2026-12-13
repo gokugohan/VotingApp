@@ -1,0 +1,122 @@
+@model EntryForm
+@using VotingApp.ViewModels
+@using VotingApp.Application.Security
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService Authz
+@inject ResultSheetRules Rules
+@{
+    var station = Model.Station;
+    var sheet = Model.Sheet;
+    ViewData["Title"] = T["Review result sheet"] + " · " + station.StationName;
+    var hasScan = !string.IsNullOrEmpty(sheet.ScanPath);
+    var hasErrors = Model.Validation?.HasErrors == true;
+    var scanMissing = Rules.RequireScanForApproval && !hasScan;
+    var canApprove = sheet.Status == ResultSheetStatus.Verified && !hasErrors && !scanMissing;
+    var canReopen = sheet.Status == ResultSheetStatus.Verified || sheet.Status == ResultSheetStatus.Approved;
+    var queue = Url.Action("Index", new { roundId = Model.Round.Id, municipalityId = station.MunicipalityId, show = "approve" });
+    (string Css, string Text) stage = sheet.IsAnnulled ? ("badge-bad", T["Annulled"]) : sheet.Status switch
+    {
+        ResultSheetStatus.Entered => ("badge-info", T["Awaiting verification"]),
+        ResultSheetStatus.Verified => ("badge-warn", T["Awaiting approval"]),
+        ResultSheetStatus.Approved => ("badge-ok", T["Approved"]),
+        ResultSheetStatus.Locked => ("badge-ok", T["Locked"]),
+        _ => ("", sheet.Status.ToString()),
+    };
+}
+
+<nav class="breadcrumbs" aria-label="@T["Breadcrumb"]">
+    <a asp-controller="Elections" asp-action="Index">@T["Elections"]</a><span aria-hidden="true">/</span>
+    <a asp-action="Index" asp-route-roundId="@Model.Round.Id">@Model.Round.Election.Name</a><span aria-hidden="true">/</span>
+    <a href="@queue">@station.MunicipalityName</a><span aria-hidden="true">/</span>
+    <span>@station.StationName</span>
+</nav>
+<div class="page-header">
+    <div class="eyebrow">@T["Review before approval"] · @Model.Round.Election.Name</div>
+    <h1>@station.StationName</h1>
+    <p>@station.VillageName · @station.AdministrativePostName · @station.MunicipalityName</p>
+    <div class="cluster small"><span class="badge @stage.Css">@stage.Text</span></div>
+</div>
+
+<div class="alert alert-info" style="margin-bottom:1.5rem">@Icon.Render("info")
+    <div>@T["Compare every figure with the signed paper sheet. Approve only if they all match; otherwise reopen the sheet with the reason."]</div>
+</div>
+
+@if (Model.Validation != null && Model.Validation.Issues.Count > 0)
+{
+    <div class="alert @(hasErrors ? "alert-bad" : "alert-warn")" style="margin-bottom:1.5rem">@Icon.Render("alert")
+        <div>
+            <strong>@T["Checks on the saved sheet"]</strong>
+            <ul style="margin:.25rem 0 0 1.1rem;padding:0">
+                @foreach (var issue in Model.Validation.Issues)
+                {
+                    <li>@(issue.Severity == IssueSeverity.Error ? T["Error"] : T["Warning"]): @T.Message(issue.Message)</li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+<div class="review-grid">
+    <section class="card" aria-labelledby="typed">
+        <div class="card-header"><h2 id="typed">@T["Figures entered"]</h2></div>
+        <partial name="_ProtocolFigures" model="ProtocolFigures.From(sheet, Model.Ballot)" />
+    </section>
+
+    <section class="card" aria-labelledby="scan">
+        <div class="card-header"><h2 id="scan">@T["Signed sheet"]</h2></div>
+        <div class="card-body stack">
+            <partial name="_SheetScan" model="sheet.ScanPath" />
+            @if (sheet.Status != ResultSheetStatus.Locked)
+            {
+                <form asp-action="AttachScan" method="post" enctype="multipart/form-data" class="stack">
+                    <input type="hidden" name="roundId" value="@Model.Round.Id" />
+                    <input type="hidden" name="stationId" value="@station.PollingStationAreaId" />
+                    <div class="field" style="margin:0">
+                        <label for="scan-file">@(hasScan ? T["Replace the scan"] : T["Attach the scan"])</label>
+                        <input id="scan-file" name="scan" type="file" accept="image/jpeg,image/png,application/pdf" capture="environment" required />
+                        <span class="hint">@T["JPEG, PNG or PDF, up to 8 MB. Published with the results once approved, so anyone can compare it with the typed figures."]</span>
+                    </div>
+                    <div><button type="submit" class="btn btn-secondary">@Icon.Render("upload") @T["Upload"]</button></div>
+                </form>
+            }
+        </div>
+    </section>
+</div>
+
+<div class="card review-actions">
+    <div class="card-body cluster" style="justify-content:space-between">
+        <a class="btn btn-ghost" href="@queue">@Icon.Render("arrow-left") @T["Back to the queue"]</a>
+        <div class="cluster">
+            @if (sheet.Status == ResultSheetStatus.Verified)
+            {
+                @if (scanMissing)
+                {
+                    <span class="small" style="color:var(--bad-text)">@T["Attach the scan of the signed sheet before approving."]</span>
+                }
+                else if (hasErrors)
+                {
+                    <span class="small" style="color:var(--bad-text)">@T["Fix arithmetic errors first"]</span>
+                }
+            }
+            @if (canReopen)
+            {
+                <form asp-action="Reopen" method="post" class="inline" data-prompt="@T["Why is this sheet being reopened? This is recorded in the sheet notes and the audit log."]">
+                    <input type="hidden" name="roundId" value="@Model.Round.Id" />
+                    <input type="hidden" name="sheetId" value="@sheet.Id" />
+                    <input type="hidden" name="reason" />
+                    <button type="submit" class="btn btn-secondary">@T["Reopen"]</button>
+                </form>
+            }
+            @if (sheet.Status == ResultSheetStatus.Verified)
+            {
+                <form asp-action="Approve" method="post" class="inline">
+                    <input type="hidden" name="roundId" value="@Model.Round.Id" />
+                    <input type="hidden" name="sheetId" value="@sheet.Id" />
+                    <input type="hidden" name="stationId" value="@station.PollingStationAreaId" />
+                    <input type="hidden" name="municipalityId" value="@station.MunicipalityId" />
+                    <button type="submit" class="btn btn-primary" disabled="@(!canApprove)">@Icon.Render("check") @T["Figures match the sheet: approve"]</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

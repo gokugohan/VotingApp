@@ -53,7 +53,9 @@ namespace VotingApp.Tests
             Comparisons = new ResultsComparisonService(Db, Results, Cache);
             Admin = new ElectionAdminService(Db, Results, Lists, Rosters, Parties);
             Scopes = new UserScopeService(Db, User);
-            Sheets = new ResultSheetService(Db, User, Scopes, new ResultSheetValidator(), Results, Rosters);
+            // Most tests are about figures, not scans; ScanRuleTests covers the rule that is on in production.
+            Sheets = new ResultSheetService(Db, User, Scopes, new ResultSheetValidator(), Results, Rosters,
+                new ResultSheetRules { RequireScanForApproval = false });
             Public = new PublicResultsService(Db, Cache, Rosters);
 
             Db.Areas.AddRange(

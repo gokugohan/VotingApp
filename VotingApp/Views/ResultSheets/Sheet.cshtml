@@ -1,4 +1,5 @@
 @model SheetPageModel
+@inject ResultSheetRules Rules
 @using System.Text.Json
 @{
     var ctx = Model.Context;
@@ -94,7 +95,7 @@ else if (ctx.Validation != null && ctx.Validation.Issues.Count > 0)
     @if (!verify)
     {
         <section class="card">
-            <div class="card-header"><h2>3. @T["Signed sheet"] <span class="muted small" style="font-weight:400">@T["(optional)"]</span></h2></div>
+            <div class="card-header"><h2>3. @T["Signed sheet"] <span class="muted small" style="font-weight:400">@(Rules.RequireScanForApproval ? T["(needed before approval)"] : T["(optional)"])</span></h2></div>
             <div class="card-body">
                 <div class="field" style="margin:0">
                     <label asp-for="Form.Scan">@T["Photo or scan"]</label>

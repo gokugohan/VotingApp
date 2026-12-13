@@ -238,14 +238,7 @@
                                                     {
                                                         <span class="badge badge-info" title="@T["Figures changed after national tabulation by a recount or a formal decision."]">@T["Corrected"]</span>
                                                     }
-                                                    @if (!string.IsNullOrEmpty(st.ScanPath))
-                                                    {
-                                                        <a href="@st.ScanPath" target="_blank" rel="noopener">@T["View"] @Icon.Render("external")<span class="visually-hidden"> @T["signed sheet for {0} (opens in a new tab)", st.Station]</span></a>
-                                                    }
-                                                    else
-                                                    {
-                                                        <span class="muted">@T["Not uploaded"]</span>
-                                                    }
+                                                    <a asp-action="Station" asp-route-roundId="@Model.Summary.RoundId" asp-route-id="@st.PollingStationAreaId">@(string.IsNullOrEmpty(st.ScanPath) ? T["Figures"] : T["Sheet and scan"])<span class="visually-hidden"> @T["of {0}", st.Station]</span></a>
                                                 </td>
                                             }
                                             else

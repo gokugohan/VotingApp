@@ -81,6 +81,7 @@
                     @if (s.ErrorCount > 0) { <span class="badge badge-bad">@Icon.Render("x-circle") @(s.ErrorCount == 1 ? T["1 error"] : T["{0} errors", s.ErrorCount])</span> }
                     @if (s.WarningCount > 0) { <span class="badge badge-warn">@Icon.Render("alert") @(s.WarningCount == 1 ? T["1 warning"] : T["{0} warnings", s.WarningCount])</span> }
                     @if (!string.IsNullOrEmpty(s.LastMismatchFields)) { <span class="badge badge-bad" title="@T["Second entry differed in: {0}", Fields(s.LastMismatchFields)]">@Icon.Render("alert") @T["Entries differ: {0}", Fields(s.LastMismatchFields)]</span> }
+                    @if ((s.Status == ResultSheetStatus.Entered || s.Status == ResultSheetStatus.Verified) && !s.HasScan && !s.IsAnnulled) { <span class="badge badge-warn" title="@T["The scan of the signed sheet is needed before approval."]">@Icon.Render("alert") @T["No scan"]</span> }
                     @if (s.Status != null && s.ErrorCount == 0 && s.WarningCount == 0 && string.IsNullOrEmpty(s.LastMismatchFields)) { <span class="badge badge-ok">@Icon.Render("check") @T["OK"]</span> }
                 </div>
             </td>
@@ -96,11 +97,8 @@
                     }
                     @if (canApprove && s.Status == ResultSheetStatus.Verified && s.SheetId.HasValue)
                     {
-                        <form asp-action="Approve" method="post" class="inline">
-                            <input type="hidden" name="roundId" value="@round.Id" />
-                            <input type="hidden" name="sheetId" value="@s.SheetId" />
-                            <button type="submit" class="btn btn-sm btn-primary" disabled="@(s.ErrorCount > 0)" title="@(s.ErrorCount > 0 ? T["Fix arithmetic errors first"] : null)">@T["Approve"]</button>
-                        </form>
+                        @* Approval happens on the review page, beside the scan of the signed sheet. *@
+                        <a class="btn btn-sm btn-primary" asp-action="Review" asp-route-roundId="@round.Id" asp-route-stationId="@s.PollingStationAreaId">@T["Review"]</a>
                     }
                     @if (canCorrect && s.Status == ResultSheetStatus.Locked && s.SheetId.HasValue)
                     {

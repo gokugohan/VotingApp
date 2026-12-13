@@ -480,6 +480,24 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 .queue-table.nested tbody th[scope=row] { padding-left: 2.75rem; }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding: .75rem 1.25rem; border-top: 1px solid var(--border); }
 
+/* ---- Result sheet figures beside the scan (approval review, public station page) ---- */
+.review-grid { display: grid; gap: 1.5rem; align-items: start; }
+@media (min-width: 900px) {
+  .review-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  /* The scan stays in view while the approver goes down a long list of figures. */
+  .review-grid > section:last-child { position: sticky; top: 1rem; }
+  .review-grid .scan-frame img { max-height: calc(100vh - 14rem); }
+}
+.protocol-table th[scope=row] { font-weight: 400; }
+.protocol-table td.num { font-weight: 700; width: 8rem; }
+.protocol-table .group-row th { background: var(--surface-2); font-weight: 700; }
+.protocol-table .subtotal th, .protocol-table .subtotal td { border-top: 1px solid var(--border-strong); }
+.protocol-table .total th, .protocol-table .total td { border-top: 2px solid var(--border-strong); font-weight: 700; }
+.scan-frame { display: block; border: 1px solid var(--border); border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.scan-frame img { display: block; width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
+.scan-missing { display: flex; gap: .5rem; align-items: center; padding: 1rem; border: 2px dashed var(--border-strong); border-radius: 4px; color: var(--bad-text); }
+.review-actions { position: sticky; bottom: 0; z-index: 5; margin-top: 1.5rem; }
+
 /* ---- Public live dashboard (its own layout: a display screen, see _LiveLayout) ---- */
 .live-page { background: var(--bg); }
 .live-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding: .4rem clamp(1rem, 2.5vw, 2rem); background: var(--brand-deep); color: #fff; font-size: .875rem; }

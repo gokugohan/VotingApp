@@ -38,7 +38,8 @@ namespace VotingApp.Application.Elections
         bool IsAnnulled = false,
         bool IsCorrected = false,
         string AdministrativePostId = null,
-        string AdministrativePostName = null)
+        string AdministrativePostName = null,
+        bool HasScan = false)
     {
         public bool HasProblem => ErrorCount > 0 || !string.IsNullOrEmpty(LastMismatchFields);
     }
@@ -71,10 +72,12 @@ namespace VotingApp.Application.Elections
         private readonly ResultSheetValidator validator;
         private readonly ElectionResultsService results;
         private readonly StationRosterService rosters;
+        private readonly ResultSheetRules rules;
 
         public ResultSheetService(IAppDbContext db, ICurrentUser currentUser, UserScopeService scopes,
-            ResultSheetValidator validator, ElectionResultsService results, StationRosterService rosters)
+            ResultSheetValidator validator, ElectionResultsService results, StationRosterService rosters, ResultSheetRules rules)
         {
+            this.rules = rules;
             this.rosters = rosters;
             this.db = db;
             this.currentUser = currentUser;
@@ -110,7 +113,8 @@ namespace VotingApp.Application.Elections
                     validation?.Issues.Count(i => i.Severity == IssueSeverity.Error) ?? 0,
                     validation?.Issues.Count(i => i.Severity == IssueSeverity.Warning) ?? 0,
                     sheet?.VerificationMismatches ?? 0, sheet?.LastMismatchFields,
-                    sheet?.IsAnnulled ?? false, sheet?.LastCorrectedAt != null, st.AdministrativePostId, st.AdministrativePostName));
+                    sheet?.IsAnnulled ?? false, sheet?.LastCorrectedAt != null, st.AdministrativePostId, st.AdministrativePostName,
+                    !string.IsNullOrEmpty(sheet?.ScanPath)));
             }
             return list.OrderBy(s => s.MunicipalityName).ThenBy(s => s.AdministrativePostName).ThenBy(s => s.VillageName).ThenBy(s => s.StationName).ToList();
         }
@@ -224,6 +228,9 @@ namespace VotingApp.Application.Elections
             if (validation.HasErrors)
                 return OperationResult.Fail(FailureKind.Validation,
                     validation.Issues.Where(i => i.Severity == IssueSeverity.Error).Select(i => i.Message).ToArray());
+            // The approver compares the figures with the signed paper sheet, and the scan is published with them.
+            if (rules.RequireScanForApproval && string.IsNullOrEmpty(s.ScanPath))
+                return OperationResult.Fail(FailureKind.Validation, "Attach the scan of the signed sheet before approving.");
 
             s.Status = ResultSheetStatus.Approved;
             s.ApprovedByUserId = currentUser.UserId;

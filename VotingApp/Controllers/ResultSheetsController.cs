@@ -130,11 +130,48 @@ namespace VotingApp.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Policy = Permissions.ApproveResults)]
-        public async Task<IActionResult> Approve(Guid roundId, Guid sheetId)
+        public async Task<IActionResult> Approve(Guid roundId, Guid sheetId, Guid? stationId = null, string municipalityId = null)
         {
             var result = await sheets.ApproveAsync(sheetId, HttpContext.RequestAborted);
             Flash(result.Succeeded ? "Sheet approved and counted." : string.Join(" ", result.Errors), error: !result.Succeeded);
-            return RedirectToAction(nameof(Index), new { roundId });
+            // From the review page: back to it on failure, otherwise on to the rest of the approval queue.
+            if (!result.Succeeded && stationId.HasValue) return RedirectToAction(nameof(Review), new { roundId, stationId });
+            return RedirectToAction(nameof(Index), new { roundId, municipalityId, show = stationId.HasValue ? "approve" : null });
+        }
+
+        /// <summary>
+        /// Approval review: the entered figures beside the scan of the signed paper sheet, which the approver
+        /// compares before approving. A missing scan can be attached here without entering the figures again.
+        /// </summary>
+        [Authorize(Policy = Permissions.ApproveResults)]
+        public async Task<IActionResult> Review(Guid roundId, Guid stationId)
+        {
+            var form = await sheets.GetEntryFormAsync(roundId, stationId, HttpContext.RequestAborted);
+            if (!form.Succeeded) return FailurePage(form, roundId);
+            if (form.Value.Sheet == null) return NotFound();
+            return View(form.Value);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = Permissions.ApproveResults)]
+        [RequestSizeLimit(SheetScanStorage.MaxBytes + 1024 * 1024)]
+        public async Task<IActionResult> AttachScan(Guid roundId, Guid stationId, Microsoft.AspNetCore.Http.IFormFile scan)
+        {
+            var sheetId = await sheets.FindSheetIdAsync(roundId, stationId, HttpContext.RequestAborted);
+            if (sheetId == null) return NotFound();
+            var extension = await SheetScanStorage.DetectAsync(scan, HttpContext.RequestAborted);
+            if (extension == null)
+            {
+                Flash("The scan must be a JPEG, PNG or PDF file under 8 MB.", error: true);
+            }
+            else
+            {
+                var path = await scans.SaveAsync(scan, extension, HttpContext.RequestAborted);
+                var result = await sheets.AttachScanAsync(sheetId.Value, path, HttpContext.RequestAborted);
+                Flash(result.Succeeded ? "Scan attached." : result.Error, error: !result.Succeeded);
+            }
+            return RedirectToAction(nameof(Review), new { roundId, stationId });
         }
 
         [HttpPost]

@@ -55,6 +55,8 @@ namespace VotingApp.Web
             services.AddScoped<SheetScanStorage>();
             services.AddSingleton<VotingApp.Web.Ui.TimorMap>();
             services.Configure<VotingApp.Web.Ui.BrandingOptions>(configuration.GetSection(VotingApp.Web.Ui.BrandingOptions.Section));
+            services.AddSingleton(configuration.GetSection(VotingApp.Application.Elections.ResultSheetRules.Section).Get<VotingApp.Application.Elections.ResultSheetRules>()
+                ?? new VotingApp.Application.Elections.ResultSheetRules());
             services.Configure<VotingApp.Web.Ui.LiveDashboardOptions>(configuration.GetSection(VotingApp.Web.Ui.LiveDashboardOptions.Section));
             services.AddSingleton<VotingApp.Web.Localization.TranslationCatalog>();
             services.AddScoped<VotingApp.Web.Localization.Texts>();

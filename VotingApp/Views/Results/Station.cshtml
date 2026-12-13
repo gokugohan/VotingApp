@@ -1,0 +1,65 @@
+@model StationProtocol
+@using VotingApp.ViewModels
+@{
+    var s = (RoundSummary)ViewData["Summary"];
+    ViewData["Title"] = Model.Station + " · " + s.ElectionName;
+    var dili = TimeSpan.FromHours(9); // Timor-Leste time, UTC+9 all year
+    string When(DateTime? utc) => utc.HasValue ? (utc.Value + dili).ToString("d MMM yyyy, HH:mm") : null;
+}
+
+<nav class="breadcrumbs" aria-label="@T["Breadcrumb"]">
+    <a asp-controller="Elections" asp-action="Index">@T["Elections"]</a><span aria-hidden="true">/</span>
+    <a asp-action="Round" asp-route-id="@Model.RoundId">@s.ElectionName</a><span aria-hidden="true">/</span>
+    <a asp-action="Municipality" asp-route-roundId="@Model.RoundId" asp-route-id="@Model.MunicipalityId">@Model.Municipality</a><span aria-hidden="true">/</span>
+    <span>@Model.Station</span>
+</nav>
+<div class="page-header">
+    <div class="eyebrow">@T["Polling station result sheet"]@(s.RoundNumber > 1 ? " · " + T["Runoff"] : "")</div>
+    <h1>@Model.Station</h1>
+    <p>@T["Village"] @Model.Village · @T["Administrative post"] @Model.AdministrativePost · @Model.Municipality</p>
+    <div class="cluster small">
+        @if (Model.IsAnnulled)
+        {
+            <span class="badge badge-bad">@T["Annulled"]</span>
+        }
+        else if (Model.IsPublished)
+        {
+            <span class="badge badge-ok">@(Model.Status == ResultSheetStatus.Locked ? T["Locked"] : T["Approved"])</span>
+            @if (Model.ApprovedAtUtc.HasValue) { <span class="muted">@T["Approved {0} (Dili time)", When(Model.ApprovedAtUtc)]</span> }
+            @if (Model.IsCorrected)
+            {
+                <span class="badge badge-info" title="@T["Figures changed after national tabulation by a recount or a formal decision."]">@T["Corrected"]</span>
+                <span class="muted">@T["Last corrected {0} (Dili time)", When(Model.CorrectedAtUtc)]</span>
+            }
+        }
+        else
+        {
+            <span class="badge">@T["Not yet published"]</span>
+        }
+    </div>
+</div>
+
+@if (Model.IsAnnulled)
+{
+    <div class="alert alert-bad">@Icon.Render("alert") <div>@T["The result of this polling station was annulled. Its votes are not counted."]</div></div>
+}
+else if (!Model.IsPublished)
+{
+    <div class="alert alert-info">@Icon.Render("info") <div>@T["This result sheet has not been approved yet. Its figures and scan are published here once it is."]</div></div>
+}
+else
+{
+    <div class="review-grid">
+        <section class="card" aria-labelledby="figures">
+            <div class="card-header"><h2 id="figures">@T["Figures"]</h2></div>
+            <partial name="_ProtocolFigures" model="ProtocolFigures.From(Model)" />
+        </section>
+        <section class="card" aria-labelledby="scan">
+            <div class="card-header"><h2 id="scan">@T["Signed sheet"]</h2></div>
+            <div class="card-body stack">
+                <partial name="_SheetScan" model="Model.ScanPath" />
+            </div>
+        </section>
+    </div>
+    <p class="muted small" style="margin-top:1rem">@T["Provisional until certified. Candidate agents can compare this with the copy they received at the polling station."] <a asp-action="Csv" asp-route-id="@Model.RoundId">@T["Every station as open data (CSV)"]</a></p>
+}

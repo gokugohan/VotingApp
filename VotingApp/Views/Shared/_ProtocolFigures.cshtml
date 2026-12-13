@@ -1,0 +1,26 @@
+@model VotingApp.ViewModels.ProtocolFigures
+@{
+    string N(int? v) => v?.ToString("N0") ?? "–";
+}
+<table class="table protocol-table">
+    <caption class="visually-hidden">@T["Figures of the result sheet"]</caption>
+    <tbody>
+        <tr class="group-row"><th colspan="2" scope="rowgroup">1. @T["Ballots"]</th></tr>
+        <tr><th scope="row">@T["Registered voters"]</th><td class="num">@N(Model.RegisteredVoters)</td></tr>
+        <tr><th scope="row">@T["Ballots received"]</th><td class="num">@N(Model.BallotsReceived)</td></tr>
+        <tr><th scope="row">@T["Ballots used (in the box)"]</th><td class="num">@N(Model.BallotsUsed)</td></tr>
+        <tr><th scope="row">@T["Spoiled ballots"]</th><td class="num">@N(Model.BallotsSpoiled)</td></tr>
+        <tr><th scope="row">@T["Unused ballots"]</th><td class="num">@N(Model.BallotsUnused)</td></tr>
+    </tbody>
+    <tbody>
+        <tr class="group-row"><th colspan="2" scope="rowgroup">2. @T["Votes"]</th></tr>
+        @foreach (var v in Model.Votes)
+        {
+            <tr><th scope="row">@v.Name@if (!string.IsNullOrEmpty(v.Acronym) && v.Acronym != v.Name) { <span class="muted small"> · @v.Acronym</span> }</th><td class="num">@v.Votes.ToString("N0")</td></tr>
+        }
+        <tr class="subtotal"><th scope="row">@T["Valid votes"]</th><td class="num">@Model.ValidVotes.ToString("N0")</td></tr>
+        <tr><th scope="row">@T["Blank votes"]</th><td class="num">@Model.BlankVotes.ToString("N0")</td></tr>
+        <tr><th scope="row">@T["Invalid votes"]</th><td class="num">@Model.InvalidVotes.ToString("N0")</td></tr>
+        <tr class="total"><th scope="row">@T["Total votes"]</th><td class="num">@Model.TotalVotes.ToString("N0")</td></tr>
+    </tbody>
+</table>

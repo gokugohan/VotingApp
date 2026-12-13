@@ -88,6 +88,21 @@ namespace VotingApp.Controllers
             });
         }
 
+        /// <summary>
+        /// The published protocol of one polling station: every figure of its approved sheet and the scan of
+        /// the signed paper sheet, so candidate agents can check their copy against the official figures.
+        /// </summary>
+        public async Task<IActionResult> Station(Guid roundId, Guid id)
+        {
+            var ct = HttpContext.RequestAborted;
+            var summary = await results.GetSummaryAsync(roundId, ResultSheetStatus.Approved, ct);
+            if (summary == null || summary.IsImported) return NotFound();
+            var protocol = await publicResults.GetStationProtocolAsync(roundId, id, ct);
+            if (protocol == null) return NotFound();
+            ViewData["Summary"] = summary;
+            return View(protocol);
+        }
+
         /// <summary>Live-refresh fingerprint polled by results pages (a few bytes).</summary>
         [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> Signature(Guid id) =>

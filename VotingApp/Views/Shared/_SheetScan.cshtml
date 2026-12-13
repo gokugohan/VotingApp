@@ -1,0 +1,17 @@
+@model string
+@* The photo or scan of a signed paper sheet: shown inline when it is an image; a PDF opens in a new tab. *@
+@if (string.IsNullOrEmpty(Model))
+{
+    <div class="scan-missing">@Icon.Render("alert") <span>@T["No scan of the signed sheet."]</span></div>
+}
+else if (Model.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase))
+{
+    <p><a class="btn btn-secondary" href="@Model" target="_blank" rel="noopener">@Icon.Render("external") @T["Open the scanned sheet (PDF)"]</a></p>
+}
+else
+{
+    <a class="scan-frame" href="@Model" target="_blank" rel="noopener" title="@T["Open full size in a new tab"]">
+        <img src="@Model" alt="@T["Scan of the signed result sheet"]" loading="lazy" />
+    </a>
+    <p class="small"><a href="@Model" target="_blank" rel="noopener">@T["Open full size"] @Icon.Render("external")</a></p>
+}

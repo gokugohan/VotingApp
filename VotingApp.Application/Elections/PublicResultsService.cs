@@ -64,6 +64,38 @@ namespace VotingApp.Application.Elections
 
     public sealed record RoundBreakdown(Guid RoundId, IReadOnlyList<BallotContestant> Ballot, IReadOnlyList<MunicipalityResult> Municipalities);
 
+    /// <summary>
+    /// The published protocol of one polling station: every figure of its approved sheet, with the scan of
+    /// the signed paper sheet. Figures are null until the sheet is approved, and for an annulled station.
+    /// </summary>
+    public sealed record StationProtocol(
+        Guid RoundId,
+        Guid PollingStationAreaId,
+        string Station,
+        string Village,
+        string AdministrativePost,
+        string MunicipalityId,
+        string Municipality,
+        ResultSheetStatus? Status,
+        bool IsAnnulled,
+        bool IsCorrected,
+        DateTime? ApprovedAtUtc,
+        DateTime? CorrectedAtUtc,
+        int? RegisteredVoters,
+        int? BallotsReceived,
+        int? BallotsUsed,
+        int? BallotsSpoiled,
+        int? BallotsUnused,
+        int? BlankVotes,
+        int? InvalidVotes,
+        IReadOnlyList<(BallotContestant Contestant, int Votes)> Votes,
+        string ScanPath)
+    {
+        public bool IsPublished => Status >= ResultSheetStatus.Approved && !IsAnnulled;
+        public int ValidVotes => Votes.Sum(v => v.Votes);
+        public int? TotalVotes => IsPublished ? ValidVotes + (BlankVotes ?? 0) + (InvalidVotes ?? 0) : null;
+    }
+
     public sealed record StationResult(
         Guid PollingStationAreaId,
         string AdministrativePost,
@@ -202,7 +234,7 @@ namespace VotingApp.Application.Elections
         private sealed record SheetSnapshot(
             ResultSheetStatus Status, int? RegisteredVoters, int? BallotsReceived, int? BallotsUsed, int? BallotsSpoiled,
             int? BallotsUnused, int BlankVotes, int InvalidVotes, string ScanPath, IReadOnlyDictionary<Guid, int> Votes,
-            bool IsAnnulled, bool IsCorrected)
+            bool IsAnnulled, bool IsCorrected, DateTime? ApprovedAt = null, DateTime? CorrectedAt = null)
         {
             public bool IsCounted => Status >= ResultSheetStatus.Approved && !IsAnnulled;
         }
@@ -217,7 +249,7 @@ namespace VotingApp.Application.Elections
                 return sheets.ToDictionary(s => s.PollingStationAreaId, s => new SheetSnapshot(
                     s.Status, s.RegisteredVoters, s.BallotsReceived, s.BallotsUsed, s.BallotsSpoiled, s.BallotsUnused,
                     s.BlankVotes, s.InvalidVotes, s.ScanPath, s.Entries.ToDictionary(e => e.ContestantId, e => e.Votes),
-                    s.AnnulledAt.HasValue, s.LastCorrectedAt.HasValue));
+                    s.AnnulledAt.HasValue, s.LastCorrectedAt.HasValue, s.ApprovedAt, s.LastCorrectedAt));
             });
 
         private async Task<RoundBreakdown> BuildBreakdownAsync(Guid roundId, CancellationToken ct)
@@ -302,6 +334,34 @@ namespace VotingApp.Application.Elections
                 })
                 .OrderBy(s => s.AdministrativePost).ThenBy(s => s.Village).ThenBy(s => s.Station)
                 .ToList();
+        }
+
+        /// <summary>
+        /// One polling station's published protocol, or null if the station is not part of the round. Only an
+        /// approved or locked sheet shows its figures and scan; otherwise only its stage.
+        /// </summary>
+        public async Task<StationProtocol> GetStationProtocolAsync(Guid roundId, Guid stationId, CancellationToken ct = default)
+        {
+            var station = (await rosters.GetForRoundAsync(roundId, ct)).Find(stationId);
+            if (station == null) return null;
+            var ballot = await GetBallotAsync(roundId, ct);
+            var sheets = await GetSheetIndexAsync(roundId);
+            sheets.TryGetValue(stationId, out var sheet);
+            var published = sheet != null && sheet.IsCounted;
+            return new StationProtocol(roundId, stationId, station.StationName, station.VillageName, station.AdministrativePostName,
+                station.MunicipalityId, station.MunicipalityName, sheet?.Status, sheet?.IsAnnulled ?? false,
+                published && sheet.IsCorrected,
+                published ? sheet.ApprovedAt : null,
+                published ? sheet.CorrectedAt : null,
+                published ? sheet.RegisteredVoters : null,
+                published ? sheet.BallotsReceived : null,
+                published ? sheet.BallotsUsed : null,
+                published ? sheet.BallotsSpoiled : null,
+                published ? sheet.BallotsUnused : null,
+                published ? sheet.BlankVotes : null,
+                published ? sheet.InvalidVotes : null,
+                published ? ballot.Select(c => (c, sheet.Votes.TryGetValue(c.Id, out var v) ? v : 0)).ToList() : new List<(BallotContestant, int)>(),
+                published ? sheet.ScanPath : null);
         }
 
         /// <summary>
