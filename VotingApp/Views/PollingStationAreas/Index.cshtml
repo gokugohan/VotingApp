@@ -1,19 +1,42 @@
-@model IEnumerable<VotingApp.Domain.Entities.Area>
+@model VotingApp.ViewModels.StationRegisterPage
+@using VotingApp.ViewModels
 @using VotingApp.Application.Security
 @using Microsoft.AspNetCore.Authorization
 @inject IAuthorizationService Authz
 @{
-    ViewData["Title"] = T["Polling stations"];
-    var locations = (List<VotingApp.Domain.Entities.PollingStationArea>)ViewData["PollingStations"];
-    var selected = (string)ViewData["MunicipalityId"];
-    var municipalityNames = Model.ToDictionary(m => m.Id, m => m.Name);
-    string MunicipalityOf(string areaId) => areaId != null && areaId.Length >= 6 && municipalityNames.TryGetValue(areaId.Substring(0, 6), out var n) ? n : "";
+    ViewData["Title"] = Model.MunicipalityName == null ? T["Polling stations"] : T["Polling stations"] + " · " + Model.MunicipalityName;
     var canManage = User.Identity?.IsAuthenticated == true && (await Authz.AuthorizeAsync(User, Permissions.ManagePollingStations)).Succeeded;
+    var nested = Model.MunicipalityId != null;
+    string Link(string muni = "\0", string post = null, string q = null, int? page = null) =>
+        Url.Action("Index", new { municipalityId = muni == "\0" ? Model.MunicipalityId : muni, post, q, page = page > 1 ? page : null });
+    string Stations(int n) => n == 1 ? T["1 station"] : T["{0} stations", n.ToString("N0")];
+    int Count(Func<StationRow, bool> f) => Model.Matches.Count(f);
 }
+
+<nav class="breadcrumbs" aria-label="@T["Breadcrumb"]">
+    @if (Model.IsOverview)
+    {
+        <span>@T["Polling stations"]</span>
+    }
+    else
+    {
+        <a href="@Link(muni: null)">@T["Polling stations"]</a><span aria-hidden="true">/</span>
+        <span>@(Model.MunicipalityName ?? T["Search"])</span>
+    }
+</nav>
 <div class="page-header spread">
     <div>
-        <h1>@T["Polling stations"]</h1>
-        <p>@(string.IsNullOrEmpty(selected) ? T["{0} station(s).", locations.Count] : T["{0} station(s) in {1}.", locations.Count, municipalityNames.GetValueOrDefault(selected)]) @T["Results are recorded per station."]</p>
+        <div class="eyebrow">@T["Register of polling stations"]</div>
+        <h1>@(Model.MunicipalityName ?? T["Polling stations"])</h1>
+        @if (Model.MunicipalityName != null)
+        {
+            var c = Model.Municipalities.First(m => m.Id == Model.MunicipalityId);
+            <p>@T["{0} administrative posts · {1} sucos · {2} polling stations", c.Posts, c.Sucos, c.Stations.ToString("N0")]</p>
+        }
+        else
+        {
+            <p>@T["Results are recorded per polling station. Each station belongs to a suco, in an administrative post of a municipality."]</p>
+        }
     </div>
     @if (canManage)
     {
@@ -21,44 +44,150 @@
     }
 </div>
 
-<div class="card">
-    <div class="card-header">
-        <form method="get" class="cluster">
-            <label for="muni" class="label">@T["Municipality"]</label>
-            <select id="muni" name="municipalityId" data-autosubmit style="width:auto">
-                <option value="">@T["All municipalities"]</option>
-                @foreach (var m in Model)
-                {
-                    <option value="@m.Id" selected="@(m.Id == selected)">@m.Name</option>
-                }
-            </select>
-            <noscript><button class="btn btn-secondary btn-sm">@T["Filter"]</button></noscript>
-        </form>
-    </div>
-    <div class="table-wrap">
-        <table class="table">
-            <thead><tr><th scope="col">@T["Polling station"]</th><th scope="col">@T["Village"]</th><th scope="col">@T["Municipality"]</th><th scope="col"><span class="visually-hidden">@T["Actions"]</span></th></tr></thead>
-            <tbody>
-                @foreach (var l in locations)
-                {
+@if (Model.IsOverview)
+{
+    var t = Model.Municipalities;
+    <section class="card" aria-labelledby="by-muni">
+        <div class="card-header">
+            <h2 id="by-muni">@T["By municipality"]</h2>
+            <form method="get" class="cluster" role="search">
+                <label for="station-search" class="visually-hidden">@T["Find a polling station, suco or administrative post"]</label>
+                <input id="station-search" name="q" type="search" placeholder="@T["Find a station, suco or post…"]" style="width:16rem" />
+                <button class="btn btn-secondary btn-sm" type="submit">@Icon.Render("search") @T["Find"]</button>
+            </form>
+        </div>
+        <div class="table-wrap">
+            <table class="table progress-table">
+                <caption class="visually-hidden">@T["Administrative posts, sucos and polling stations in each municipality"]</caption>
+                <thead>
                     <tr>
-                        <th scope="row"><a asp-action="Details" asp-route-id="@l.Id">@l.PollingStation?.Name</a></th>
-                        <td>@l.Area?.Name</td>
-                        <td>@MunicipalityOf(l.AreaId)</td>
-                        <td class="actions-cell">
-                            @if (canManage)
-                            {
-                                <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@l.Id" aria-label="@T["Edit {0}", l.PollingStation?.Name]">@Icon.Render("pencil") @T["Edit"]</a>
-                                <a class="btn btn-ghost btn-sm" asp-action="Delete" asp-route-id="@l.Id" aria-label="@T["Delete {0}", l.PollingStation?.Name]">@Icon.Render("trash") @T["Delete"]</a>
-                            }
-                        </td>
+                        <th scope="col">@T["Municipality"]</th>
+                        <th scope="col" class="num hide-narrow">@T["Administrative posts"]</th>
+                        <th scope="col" class="num">@T["Sucos"]</th>
+                        <th scope="col" class="num hide-narrow">@T["Sucos with a station"]</th>
+                        <th scope="col" class="num">@T["Polling stations"]</th>
                     </tr>
-                }
-                @if (locations.Count == 0)
+                </thead>
+                <tbody>
+                    @foreach (var m in t)
+                    {
+                        <tr>
+                            <th scope="row"><a href="@Link(muni: m.Id)">@m.Name</a></th>
+                            <td class="num hide-narrow">@m.Posts</td>
+                            <td class="num">@m.Sucos</td>
+                            <td class="num hide-narrow">@if (m.SucosWithStations < m.Sucos) { <span class="count-bad" title="@T["Some sucos have no polling station."]">@m.SucosWithStations</span> } else { @m.SucosWithStations }</td>
+                            <td class="num"><a href="@Link(muni: m.Id)">@m.Stations.ToString("N0")</a></td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">@T["Total"]</th>
+                        <td class="num hide-narrow">@t.Sum(m => m.Posts)</td>
+                        <td class="num">@t.Sum(m => m.Sucos)</td>
+                        <td class="num hide-narrow">@t.Sum(m => m.SucosWithStations)</td>
+                        <td class="num">@t.Sum(m => m.Stations).ToString("N0")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </section>
+}
+else
+{
+    @if (canManage && Model.SucosWithoutStation.Count > 0)
+    {
+        <div class="alert alert-warn" style="margin-bottom:1.5rem">@Icon.Render("alert")
+            <div>@(Model.SucosWithoutStation.Count == 1 ? T["1 suco has no polling station:"] : T["{0} sucos have no polling station:", Model.SucosWithoutStation.Count]) @string.Join(", ", Model.SucosWithoutStation)</div>
+        </div>
+    }
+    <section class="card">
+        <div class="card-header queue-toolbar">
+            <form method="get" class="cluster queue-filters" role="search">
+                <label for="muni" class="visually-hidden">@T["Municipality"]</label>
+                <select id="muni" name="municipalityId" data-autosubmit>
+                    <option value="">@T["All municipalities"]</option>
+                    @foreach (var m in Model.Municipalities)
+                    {
+                        <option value="@m.Id" selected="@(m.Id == Model.MunicipalityId)">@m.Name</option>
+                    }
+                </select>
+                @if (Model.Posts.Count > 0)
                 {
-                    <tr><td colspan="4" class="empty">@T["No polling stations here yet."]</td></tr>
+                    <label for="post" class="visually-hidden">@T["Administrative post"]</label>
+                    <select id="post" name="post" data-autosubmit>
+                        <option value="">@T["All administrative posts"]</option>
+                        @foreach (var p in Model.Posts)
+                        {
+                            <option value="@p.Id" selected="@(p.Id == Model.PostId)">@p.Name</option>
+                        }
+                    </select>
                 }
-            </tbody>
-        </table>
-    </div>
-</div>
+                <label for="station-search" class="visually-hidden">@T["Find a polling station, suco or administrative post"]</label>
+                <input id="station-search" name="q" type="search" value="@Model.Query" placeholder="@T["Find a station, suco or post…"]" />
+                <button class="btn btn-secondary btn-sm" type="submit">@Icon.Render("search") @T["Find"]</button>
+                @if (!string.IsNullOrEmpty(Model.Query) || !string.IsNullOrEmpty(Model.PostId))
+                {
+                    <a class="btn btn-ghost btn-sm" href="@Link()">@T["Clear"]</a>
+                }
+            </form>
+        </div>
+        <div class="table-wrap">
+            <table class="table queue-table nested">
+                <caption class="visually-hidden">@T["Polling stations by administrative post and suco"]</caption>
+                <thead>
+                    <tr><th scope="col">@T["Polling station"]</th>@if (canManage) { <th scope="col" class="actions-cell"><span class="visually-hidden">@T["Actions"]</span></th> }</tr>
+                </thead>
+                @{ var cols = canManage ? 2 : 1; }
+                @foreach (var outer in Model.Shown.GroupBy(r => nested ? r.Post : r.Municipality))
+                {
+                    var outerTotal = Count(r => (nested ? r.Post : r.Municipality) == outer.Key);
+                    <tbody>
+                        <tr class="group-row"><th colspan="@cols" scope="rowgroup"><span class="group-kind">@(nested ? T["Administrative post"] : T["Municipality"])</span>@outer.Key <span class="muted small">· @Stations(outerTotal)</span></th></tr>
+                        @foreach (var inner in outer.GroupBy(r => nested ? r.Village : r.Post))
+                        {
+                            var innerTotal = Count(r => (nested ? r.Post : r.Municipality) == outer.Key && (nested ? r.Village : r.Post) == inner.Key);
+                            <tr class="subgroup-row"><th colspan="@cols"><span class="group-kind">@(nested ? T["Village"] : T["Administrative post"])</span>@inner.Key <span class="muted small">· @Stations(innerTotal)</span></th></tr>
+                            @foreach (var r in inner)
+                            {
+                                <tr>
+                                    <th scope="row"><a asp-action="Details" asp-route-id="@r.Id">@r.Name</a>@if (!nested) { <div class="muted small" style="font-weight:400">@r.Village</div> }</th>
+                                    @if (canManage)
+                                    {
+                                        <td class="actions-cell"><a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@r.Id">@Icon.Render("pencil") @T["Edit"]<span class="visually-hidden"> @r.Name</span></a></td>
+                                    }
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                }
+                @if (Model.Matches.Count == 0)
+                {
+                    <tbody><tr><td colspan="@cols" class="empty">@T["No polling stations match."]</td></tr></tbody>
+                }
+            </table>
+        </div>
+        @if (Model.Pages > 1)
+        {
+            var first = (Model.Page - 1) * StationRegisterPage.PageSize + 1;
+            <nav class="pager" aria-label="@T["Pages"]">
+                <span class="muted small">@T["{0}–{1} of {2} stations", first, first + Model.Shown.Count - 1, Model.Matches.Count]</span>
+                <span class="cluster" style="gap:.25rem">
+                    @if (Model.Page > 1) { <a class="btn btn-ghost btn-sm" href="@Link(post: Model.PostId, q: Model.Query, page: Model.Page - 1)" rel="prev">@T["Previous"]</a> }
+                    @for (var i = 1; i <= Model.Pages; i++)
+                    {
+                        if (i == 1 || i == Model.Pages || Math.Abs(i - Model.Page) <= 2)
+                        {
+                            <a class="btn btn-sm @(i == Model.Page ? "btn-secondary" : "btn-ghost")" href="@Link(post: Model.PostId, q: Model.Query, page: i)" aria-current="@(i == Model.Page ? "page" : null)">@i</a>
+                        }
+                        else if (Math.Abs(i - Model.Page) == 3)
+                        {
+                            <span class="muted" aria-hidden="true">…</span>
+                        }
+                    }
+                    @if (Model.Page < Model.Pages) { <a class="btn btn-ghost btn-sm" href="@Link(post: Model.PostId, q: Model.Query, page: Model.Page + 1)" rel="next">@T["Next"]</a> }
+                </span>
+            </nav>
+        }
+    </section>
+}

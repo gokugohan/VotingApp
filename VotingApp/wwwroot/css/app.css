@@ -461,6 +461,9 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 .live { display: inline-flex; align-items: center; gap: .4rem; font-size: .8125rem; color: var(--muted); }
 .live .pulse { width: .55rem; height: .55rem; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgb(12 163 12 / .5); animation: pulse 2s infinite; }
 
+/* Secondary table columns left out on phones, where the table would otherwise scroll sideways. */
+@media (max-width: 599px) { .hide-narrow { display: none; } }
+
 /* ---- Error pages (404, 403, 400, 500) ---- */
 .status-page { max-width: 40rem; margin: 2rem 0 3rem; }
 .status-page h1 { margin: .25rem 0 1rem; }

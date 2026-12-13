@@ -1,14 +1,39 @@
-@model VotingApp.Domain.Entities.PollingStationArea
+@model VotingApp.Application.PollingStations.PollingStationLocation
+@using VotingApp.Application.Security
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService Authz
 @{
-    ViewData["Title"] = Model.PollingStation?.Name;
+    ViewData["Title"] = Model.Station.PollingStation?.Name;
+    var canManage = User.Identity?.IsAuthenticated == true && (await Authz.AuthorizeAsync(User, Permissions.ManagePollingStations)).Succeeded;
 }
-<nav class="breadcrumbs" aria-label="@T["Breadcrumb"]"><a asp-action="Index">@T["Polling stations"]</a><span aria-hidden="true">/</span><span>@Model.PollingStation?.Name</span></nav>
-<div class="page-header"><h1>@Model.PollingStation?.Name</h1></div>
+<nav class="breadcrumbs" aria-label="@T["Breadcrumb"]">
+    <a asp-action="Index">@T["Polling stations"]</a><span aria-hidden="true">/</span>
+    @if (Model.Municipality != null)
+    {
+        <a asp-action="Index" asp-route-municipalityId="@Model.Municipality.Id">@Model.Municipality.Name</a><span aria-hidden="true">/</span>
+    }
+    <span>@Model.Station.PollingStation?.Name</span>
+</nav>
+<div class="page-header spread">
+    <div>
+        <div class="eyebrow">@T["Polling station"]</div>
+        <h1>@Model.Station.PollingStation?.Name</h1>
+    </div>
+    @if (canManage)
+    {
+        <div class="cluster">
+            <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@Model.Station.Id">@Icon.Render("pencil") @T["Edit"]</a>
+            <a class="btn btn-ghost" asp-action="Delete" asp-route-id="@Model.Station.Id">@Icon.Render("trash") @T["Delete"]</a>
+        </div>
+    }
+</div>
 <div class="card form-narrow">
     <div class="card-body">
         <dl class="dl">
-            <dt>@T["Village"]</dt><dd>@Model.Area?.Name</dd>
-            <dt>@T["Area code"]</dt><dd><code>@Model.AreaId</code></dd>
+            <dt>@T["Municipality"]</dt><dd>@(Model.Municipality?.Name ?? "–")</dd>
+            <dt>@T["Administrative post"]</dt><dd>@(Model.AdministrativePost?.Name ?? "–")</dd>
+            <dt>@T["Village"]</dt><dd>@(Model.Station.Area?.Name ?? "–")</dd>
+            <dt>@T["Area code"]</dt><dd><code>@Model.Station.AreaId</code></dd>
         </dl>
     </div>
 </div>

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -10,6 +11,7 @@ using VotingApp.Application.PollingStations;
 using VotingApp.Application.Security;
 using VotingApp.Domain.Entities;
 using VotingApp.Models;
+using VotingApp.ViewModels;
 
 namespace VotingApp.Controllers
 {
@@ -25,20 +27,70 @@ namespace VotingApp.Controllers
             this.areas = areas;
         }
 
+        /// <summary>
+        /// The register: by municipality, then one municipality's stations under administrative post and suco.
+        /// A search looks in every municipality, by station, suco or post name.
+        /// </summary>
         [AllowAnonymous]
-        public async Task<IActionResult> Index(string municipalityId)
+        public async Task<IActionResult> Index(string municipalityId, string post, string q, int page = 1)
         {
             var ct = HttpContext.RequestAborted;
             var municipalities = await areas.GetMunicipalitiesAsync(ct);
-            var locations = await stations.ListLocationsAsync(ct);
-            if (!string.IsNullOrEmpty(municipalityId))
+            var posts = (await areas.GetByLevelAsync(AreaHierarchy.AdministrativePost, ct)).ToDictionary(a => a.Id);
+            var villages = (await areas.GetByLevelAsync(AreaHierarchy.Village, ct)).ToDictionary(a => a.Id);
+            var names = municipalities.ToDictionary(m => m.Id, m => m.Name);
+
+            var rows = (await stations.ListLocationsAsync(ct)).Select(l =>
             {
-                locations = locations.Where(l => l.AreaId != null && l.AreaId.StartsWith(municipalityId, StringComparison.Ordinal)).ToList();
-            }
-            ViewData["PollingStations"] = locations.OrderBy(l => l.AreaId).ThenBy(l => l.PollingStation?.Name).ToList();
-            ViewData["MunicipalityId"] = municipalityId;
-            ViewData["Municipalities"] = new SelectList(municipalities, "Id", "Name");
-            return View(municipalities);
+                villages.TryGetValue(l.AreaId ?? "", out var village);
+                Area postArea = null;
+                if (village?.ParentId != null) posts.TryGetValue(village.ParentId, out postArea);
+                var muni = postArea?.ParentId;
+                return new StationRow(l.Id, l.PollingStation?.Name ?? "", l.AreaId, village?.Name ?? l.AreaId, postArea?.Id, postArea?.Name ?? "",
+                    muni, muni != null && names.TryGetValue(muni, out var n) ? n : "");
+            }).OrderBy(r => r.Municipality).ThenBy(r => r.Post).ThenBy(r => r.Village).ThenBy(r => r.Name, StringComparer.CurrentCulture).ToList();
+
+            var coverage = municipalities.OrderBy(m => m.Name).Select(m =>
+            {
+                var inMuni = rows.Where(r => r.MunicipalityId == m.Id).ToList();
+                var mPosts = posts.Values.Where(p => p.ParentId == m.Id).Select(p => p.Id).ToHashSet();
+                var mSucos = villages.Values.Count(v => v.ParentId != null && mPosts.Contains(v.ParentId));
+                return new MunicipalityCoverage(m.Id, m.Name, mPosts.Count, mSucos, inMuni.Select(r => r.VillageId).Distinct().Count(), inMuni.Count);
+            }).ToList();
+
+            if (!string.IsNullOrEmpty(municipalityId) && !names.ContainsKey(municipalityId)) return NotFound();
+            var query = q?.Trim();
+            var matches = rows.Where(r => string.IsNullOrEmpty(municipalityId) || r.MunicipalityId == municipalityId)
+                .Where(r => string.IsNullOrEmpty(post) || r.PostId == post)
+                .Where(r => string.IsNullOrEmpty(query)
+                    || r.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                    || r.Village.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                    || r.Post.Contains(query, StringComparison.CurrentCultureIgnoreCase))
+                .ToList();
+            var pages = Math.Max(1, (matches.Count + StationRegisterPage.PageSize - 1) / StationRegisterPage.PageSize);
+            page = Math.Clamp(page, 1, pages);
+
+            var muniPosts = string.IsNullOrEmpty(municipalityId) ? new List<(string, string)>()
+                : posts.Values.Where(p => p.ParentId == municipalityId).OrderBy(p => p.Name).Select(p => (p.Id, p.Name)).ToList();
+            var withStation = rows.Select(r => r.VillageId).ToHashSet();
+            var gaps = string.IsNullOrEmpty(municipalityId) ? new List<string>()
+                : villages.Values.Where(v => v.ParentId != null && posts.TryGetValue(v.ParentId, out var p) && p.ParentId == municipalityId
+                        && (string.IsNullOrEmpty(post) || v.ParentId == post) && !withStation.Contains(v.Id))
+                    .OrderBy(v => v.Name).Select(v => v.Name).ToList();
+
+            return View(new StationRegisterPage
+            {
+                Municipalities = coverage,
+                MunicipalityId = string.IsNullOrEmpty(municipalityId) ? null : municipalityId,
+                MunicipalityName = string.IsNullOrEmpty(municipalityId) ? null : names[municipalityId],
+                Posts = muniPosts,
+                PostId = post,
+                Query = query,
+                Matches = matches,
+                Shown = matches.Skip((page - 1) * StationRegisterPage.PageSize).Take(StationRegisterPage.PageSize).ToList(),
+                Page = page,
+                SucosWithoutStation = gaps,
+            });
         }
 
         [AllowAnonymous]
@@ -53,10 +105,11 @@ namespace VotingApp.Controllers
         public async Task<IActionResult> GetVillages(string id) =>
             Json(await areas.GetChildrenAsync(AreaHierarchy.Village, id, HttpContext.RequestAborted));
 
+        [AllowAnonymous]
         public async Task<IActionResult> Details(Guid? id)
         {
             if (id == null) return NotFound();
-            var location = await stations.GetLocationAsync(id.Value, HttpContext.RequestAborted);
+            var location = await stations.GetLocationWithParentsAsync(id.Value, HttpContext.RequestAborted);
             return location == null ? NotFound() : View(location);
         }
 
