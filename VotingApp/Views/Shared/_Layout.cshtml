@@ -37,14 +37,15 @@
 <body>
     <a class="skip-link" href="#main">@T["Skip to content"]</a>
 
-    @if (!Environment.IsProduction())
-    {
-        <div class="env-banner" role="note">
-            <div class="container">@Icon.Render("alert") <strong>@T["Test environment"]</strong> <span>@T["The figures on this site are for testing and are not official results."]</span></div>
-        </div>
-    }
-
+    @* The banners are part of the page header, so all content sits in a landmark (WCAG 1.3.1). *@
     <header class="site-header">
+        @if (!Environment.IsProduction())
+        {
+            <div class="env-banner" role="note">
+                <div class="container">@Icon.Render("alert") <strong>@T["Test environment"]</strong> <span>@T["The figures on this site are for testing and are not official results."]</span></div>
+            </div>
+        }
+
         @* ---------- Utility bar: language, theme, staff account ---------- *@
         <div class="utility">
             <div class="container utility-bar">
@@ -144,17 +145,16 @@
                 }
             </div>
         </nav>
-    </header>
-
-    @if (!string.IsNullOrEmpty(phase))
-    {
-        <div class="phase-banner">
-            <div class="container">
-                <strong class="phase-tag">@T[phase]</strong>
-                <span>@T["This is a new service. It has not been approved by the electoral authorities, and the results it shows are not official."] <a asp-area="" asp-controller="Home" asp-action="About">@T["About this service"]</a></span>
+        @if (!string.IsNullOrEmpty(phase))
+        {
+            <div class="phase-banner">
+                <div class="container">
+                    <strong class="phase-tag">@T[phase]</strong>
+                    <span>@T["This is a new service. It has not been approved by the electoral authorities, and the results it shows are not official."] <a asp-area="" asp-controller="Home" asp-action="About">@T["About this service"]</a></span>
+                </div>
             </div>
-        </div>
-    }
+        }
+    </header>
 
     <main id="main" tabindex="-1">
         <div class="container page">

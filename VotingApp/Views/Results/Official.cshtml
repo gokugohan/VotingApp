@@ -79,7 +79,7 @@
     </style>
 </head>
 <body>
-    <div class="toolbar">
+    <nav class="toolbar" aria-label="@T["Record actions"]">
         <button type="button" id="print-record">@T["Print or save as PDF"]</button>
         @if (Model.IsNational)
         {
@@ -91,7 +91,7 @@
             <a href="@Url.Action("Official", "Results", new { id = s.RoundId })">@T["National results record"]</a>
         }
         <a href="@Url.Action("Csv", "Results", new { id = s.RoundId })">@T["CSV by polling station"]</a>
-    </div>
+    </nav>
 
     <main class="page">
         <header class="doc">

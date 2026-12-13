@@ -31,7 +31,8 @@
     </header>
     @if (!Environment.IsProduction() || !string.IsNullOrEmpty(phase))
     {
-        <div class="live-notices" role="note">
+        @* A named region, so the notices sit in a landmark. *@
+        <section class="live-notices" aria-label="@T["Notices"]">
             @if (!Environment.IsProduction())
             {
                 <span class="live-notice-test">@Icon.Render("alert") <strong>@T["Test environment"]</strong> @T["The figures on this site are for testing and are not official results."]</span>
@@ -40,7 +41,7 @@
             {
                 <span><strong class="phase-tag">@T[phase]</strong> @T["This is a new service. It has not been approved by the electoral authorities, and the results it shows are not official."]</span>
             }
-        </div>
+        </section>
     }
     <main id="main" tabindex="-1" class="live-main">
         @RenderBody()

@@ -20,6 +20,10 @@ How to release (see *Versions and releases* in the README):
 - In a municipality, the polling stations and result sheets pages fold each administrative post to one line; open one, or *Expand all*. The whole municipality is on one page. Posts stay open when searching, when one post is chosen, or when the list is short.
 - The Candidates page opens on the latest presidential election; *All presidential elections* shows every one. An election not yet voted on lists its ballot, in ballot order with each candidate's note and no figures, and appears on the candidates' profiles as *not yet voted on*.
 
+### Fixed
+- Every page passes the automated accessibility check (axe, WCAG 2.2 AA): the test-environment and pilot banners are now part of the page header, the live dashboard's notices are a named region, and the results record's action links are a navigation landmark.
+- The live dashboard of a round not counted yet now opens that election's ballot page instead of *Page not found*.
+
 ## [0.9.0] - not yet released (pilot)
 
 The first numbered release. It covers everything built since the move to .NET 8, from November to December 2026.

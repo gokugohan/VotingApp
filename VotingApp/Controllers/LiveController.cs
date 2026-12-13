@@ -38,7 +38,8 @@ namespace VotingApp.Controllers
             var selected = roundId.HasValue
                 ? rounds.FirstOrDefault(r => r.RoundId == roundId)
                 : rounds.FirstOrDefault(r => r.Status is ElectionStatus.Counting or ElectionStatus.Provisional) ?? rounds.FirstOrDefault();
-            if (roundId.HasValue && selected == null) return NotFound();
+            // A round not counted yet has no dashboard: its results page shows the ballot (or 404 if there is no such round).
+            if (roundId.HasValue && selected == null) return RedirectToAction("Round", "Results", new { id = roundId });
             if (selected == null) return View((LiveDashboardPage)null);
 
             var summary = await results.GetSummaryAsync(selected.RoundId, ResultSheetStatus.Approved, ct);
