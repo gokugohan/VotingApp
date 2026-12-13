@@ -74,7 +74,7 @@
     {
         var stage = s.IsAnnulled ? ("badge-bad", T["Annulled"]) : Stage(s.Status);
         <tr>
-            <th scope="row">@s.StationName<div class="muted small" style="font-weight:400">@s.VillageName@(groupByPost ? "" : " · " + s.AdministrativePostName)</div></th>
+            <th scope="row">@s.StationName@if (!groupByPost) { <div class="muted small" style="font-weight:400">@s.VillageName · @s.AdministrativePostName</div> }</th>
             <td><span class="badge @stage.Item1">@stage.Item2</span>@if (s.IsCorrected) { <span class="badge badge-info">@T["Corrected"]</span> }</td>
             <td>
                 <div class="cluster" style="gap:.3rem">
@@ -286,7 +286,7 @@ else
             </form>
         </div>
         <div class="table-wrap">
-            <table class="table queue-table">
+            <table class="table queue-table @(groupByPost ? "nested" : "")">
                 <caption class="visually-hidden">@T["Polling stations and the state of their result sheet"]</caption>
                 <thead>
                     <tr><th scope="col">@T["Polling station"]</th><th scope="col">@T["Stage"]</th><th scope="col">@T["Checks"]</th><th scope="col" class="actions-cell">@T["Next step"]</th></tr>
@@ -295,10 +295,26 @@ else
                 {
                     var total = rows.Count(r => Group(r) == group.Key);
                     <tbody>
-                        <tr class="group-row"><th colspan="4" scope="rowgroup">@group.Key <span class="muted small">· @(total == 1 ? T["1 station"] : T["{0} stations", total])</span></th></tr>
-                        @foreach (var s in group)
+                        <tr class="group-row"><th colspan="4" scope="rowgroup">@if (groupByPost) { <span class="group-kind">@T["Administrative post"]</span> }@group.Key <span class="muted small">· @(total == 1 ? T["1 station"] : T["{0} stations", total])</span></th></tr>
+                        @if (groupByPost)
                         {
-                            await Row(s);
+                            // Within an administrative post, stations sit under their village (suco).
+                            foreach (var village in group.GroupBy(s => s.VillageName))
+                            {
+                                var inVillage = rows.Count(r => r.AdministrativePostName == group.Key && r.VillageName == village.Key);
+                                <tr class="subgroup-row"><th colspan="4"><span class="group-kind">@T["Village"]</span>@village.Key <span class="muted small">· @(inVillage == 1 ? T["1 station"] : T["{0} stations", inVillage])</span></th></tr>
+                                foreach (var s in village)
+                                {
+                                    await Row(s);
+                                }
+                            }
+                        }
+                        else
+                        {
+                            foreach (var s in group)
+                            {
+                                await Row(s);
+                            }
                         }
                     </tbody>
                 }

@@ -474,6 +474,10 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 .queue-filters select { width: auto; min-height: 36px; padding: .25rem .5rem; max-width: 14rem; }
 .queue-filters input[type=search] { width: 14rem; min-height: 36px; padding: .25rem .6rem; }
 .queue-table .group-row th { background: var(--surface-2); font-size: .9375rem; padding-top: .55rem; padding-bottom: .55rem; }
+.queue-table .group-kind { display: block; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.queue-table .subgroup-row th { padding: .45rem 1rem .45rem 1.75rem; font-weight: 700; border-bottom: 1px solid var(--border); }
+.queue-table .subgroup-row .group-kind { display: inline; margin-right: .4rem; text-transform: none; letter-spacing: 0; font-size: .8125rem; font-weight: 400; }
+.queue-table.nested tbody th[scope=row] { padding-left: 2.75rem; }
 .pager { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; padding: .75rem 1.25rem; border-top: 1px solid var(--border); }
 
 /* ---- Public live dashboard (its own layout: a display screen, see _LiveLayout) ---- */
