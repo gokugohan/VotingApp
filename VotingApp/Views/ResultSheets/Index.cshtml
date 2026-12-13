@@ -94,7 +94,7 @@
             <input type="hidden" name="roundId" value="@round.Id" />
             <input type="hidden" name="show" value="@filter" />
             <label for="muni" class="visually-hidden">@T["Municipality"]</label>
-            <select id="muni" name="municipalityId" onchange="this.form.submit()" style="width:auto;min-height:36px;padding:.25rem .5rem">
+            <select id="muni" name="municipalityId" data-autosubmit style="width:auto;min-height:36px;padding:.25rem .5rem">
                 <option value="">@T["All my municipalities"]</option>
                 @foreach (var m in municipalities)
                 {

@@ -128,6 +128,8 @@ The compose stack applies migrations on start-up (`Database__MigrateOnStartup=tr
 | Health | `/health/live` (process up), `/health/ready` (database reachable); the image's `HEALTHCHECK` uses `/health/live` |
 | Several instances | Set `DataProtection__KeysPath` to shared storage so cookies/antiforgery tokens work across instances; protect keys at rest (certificate or key vault) in production |
 | Rate limits | Login: 10/min per IP; other POSTs: 120/min per user (configurable) |
+| Reverse proxy | `ForwardedHeaders__KnownProxies__0` / `ForwardedHeaders__KnownNetworks__0`: only these proxies may set the client address and scheme (see the runbook) |
+| Security headers | A Content-Security-Policy that runs scripts only from this site or with a per-request nonce (`nonce="@Context.CspNonce()"`; no inline `onclick=`, `SecurityTests` checks the views), HSTS, `X-Frame-Options: DENY`, `nosniff`. Sign-in and antiforgery cookies are HTTPS-only outside development. Images, including `Branding:EmblemPath`, must be served from the site itself |
 | Database resilience | SQL transient-fault retries enabled |
 | Backups | `ops/backup.sh` (database with checksums, sheet photos, keys) and `ops/restore.sh` (with a `--drill` mode that restores into a scratch database) |
 

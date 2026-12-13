@@ -25,7 +25,7 @@
     <div class="card-header">
         <form method="get" class="cluster">
             <label for="muni" class="label">@T["Municipality"]</label>
-            <select id="muni" name="municipalityId" onchange="this.form.submit()" style="width:auto">
+            <select id="muni" name="municipalityId" data-autosubmit style="width:auto">
                 <option value="">@T["All municipalities"]</option>
                 @foreach (var m in Model)
                 {

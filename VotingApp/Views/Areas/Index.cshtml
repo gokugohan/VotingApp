@@ -38,7 +38,7 @@
 </div>
 
 @section Scripts {
-    <script>
+    <script nonce="@Context.CspNonce()">
         (function () {
             var input = document.getElementById("area-search");
             var items = document.querySelectorAll("#area-tree > details");

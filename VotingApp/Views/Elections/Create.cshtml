@@ -53,7 +53,7 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
-    <script>
+    <script nonce="@Context.CspNonce()">
         (function () {
             var type = document.getElementById("election-type"), fields = document.getElementById("parliament-fields");
             function sync() { fields.hidden = type.value !== "@((int)ElectionType.Parliamentary)"; }

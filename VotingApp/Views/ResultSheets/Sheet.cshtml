@@ -123,7 +123,7 @@ else if (ctx.Validation != null && ctx.Validation.Issues.Count > 0)
 <script type="application/json" id="live-texts">@Html.Raw(liveTexts)</script>
 
 @section Scripts {
-    <script>
+    <script nonce="@Context.CspNonce()">
         // Live arithmetic check while typing (the server validates again on save).
         (function () {
             var texts = JSON.parse(document.getElementById("live-texts").textContent);

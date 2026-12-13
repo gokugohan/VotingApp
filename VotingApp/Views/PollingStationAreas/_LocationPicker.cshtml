@@ -24,7 +24,7 @@
     </select>
     @Html.ValidationMessage("AreaId", null, new { @class = "field-error" })
 </div>
-<script>
+<script nonce="@Context.CspNonce()">
     (function () {
         var texts = { choose: @Json.Serialize(T["Choose…"]), postFirst: @Json.Serialize(T["Choose an administrative post first"]), muniFirst: @Json.Serialize(T["Choose a municipality first"]) };
         var muni = document.getElementById("loc-municipality"), post = document.getElementById("loc-post"), village = document.getElementById("AreaId");

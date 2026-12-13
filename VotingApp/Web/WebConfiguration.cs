@@ -25,6 +25,7 @@ using VotingApp.Authorization.Handlers;
 using VotingApp.Infrastructure;
 using VotingApp.Infrastructure.Identity;
 using VotingApp.Infrastructure.Persistence;
+using VotingApp.Web.Security;
 
 namespace VotingApp.Web
 {
@@ -82,7 +83,8 @@ namespace VotingApp.Web
             services.ConfigureApplicationCookie(options =>
             {
                 options.Cookie.HttpOnly = true;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+                // Outside development the sign-in cookie is never sent over plain http.
+                options.Cookie.SecurePolicy = environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
                 options.Cookie.SameSite = SameSiteMode.Lax;
                 options.ExpireTimeSpan = TimeSpan.FromHours(8); // one working shift
                 options.SlidingExpiration = true;
@@ -98,7 +100,11 @@ namespace VotingApp.Web
             }
 
             // AJAX posts send the antiforgery token in this header (see wwwroot/js/voting_broadcasting.js).
-            services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
+            services.AddAntiforgery(options =>
+            {
+                options.HeaderName = "RequestVerificationToken";
+                options.Cookie.SecurePolicy = environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+            });
 
             // ---- Authorization (permission claims) ----
             services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
@@ -141,6 +147,13 @@ namespace VotingApp.Web
 
         public static WebApplication UseWebPipeline(this WebApplication app)
         {
+            // First, so everything after it (HTTPS redirect, rate limits, logs, links) sees the real client.
+            var proxy = ProxyOptions.FromConfiguration(app.Configuration);
+            if (proxy != null)
+            {
+                app.UseForwardedHeaders(proxy);
+            }
+
             if (app.Environment.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -205,6 +218,8 @@ namespace VotingApp.Web
                 headers["X-Frame-Options"] = "DENY";
                 headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
                 headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+                headers["Content-Security-Policy"] = ContentSecurityPolicy.Build(context.CspNonce());
+                headers["Cross-Origin-Opener-Policy"] = "same-origin";
                 return Task.CompletedTask;
             });
 

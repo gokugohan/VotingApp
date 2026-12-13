@@ -6,7 +6,7 @@ For the people who run VotingApp for a presidential or parliamentary election: w
 
 - **Passwords.** Choose new passwords for the SQL Server `sa` login and the first admin account; never reuse a password that has been in a file, a chat or the git history. See [Changing the database password](#changing-the-database-password).
 - **A database login for the app.** The app should not connect as `sa`. Create a login that owns only the VotingApp database (see below) and put it in the connection string.
-- **HTTPS.** Put the app behind a reverse proxy with a valid certificate. The app trusts `X-Forwarded-*` headers (`ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`).
+- **HTTPS.** Put the app behind a reverse proxy with a valid certificate, and tell the app which proxy to trust: `ForwardedHeaders__KnownProxies__0=<proxy address>` (or `ForwardedHeaders__KnownNetworks__0=<network>/<bits>`). Without it every visitor shares the proxy's address in the login limit and the logs. Do not use `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`: it trusts these headers from anyone, so a client can forge its address and get around the login limit. Make sure the app's port is reachable only through the proxy.
 - **Keys.** The `dpkeys` volume holds the keys that sign sign-in cookies and form tokens. It is in every backup; keep it with the database.
 - **Load test.** Run [the results-night load test](../loadtest/README.md) on the production hardware. It must meet its pass criteria.
 - **Backups.** Schedule `ops/backup.sh` (below), copy the output off the server, and run a restore drill.

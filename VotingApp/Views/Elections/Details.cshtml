@@ -57,7 +57,7 @@
                                                 <input type="hidden" name="electionId" value="@Model.Id" />
                                                 <input type="hidden" name="contestantId" value="@rc.ContestantId" />
                                                 <label class="visually-hidden" for="party-@rc.ContestantId">@T["Party record for {0}", rc.Contestant.Name]</label>
-                                                <select id="party-@rc.ContestantId" name="partyId" style="width:auto;min-height:32px;padding:.15rem .4rem;font-size:.85rem" onchange="this.form.submit()">
+                                                <select id="party-@rc.ContestantId" name="partyId" style="width:auto;min-height:32px;padding:.15rem .4rem;font-size:.85rem" data-autosubmit>
                                                     <option value="">@T["Not linked"]</option>
                                                     @foreach (var p in registry)
                                                     {

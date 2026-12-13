@@ -80,7 +80,7 @@
 </head>
 <body>
     <div class="toolbar">
-        <button type="button" onclick="window.print()">@T["Print or save as PDF"]</button>
+        <button type="button" id="print-record">@T["Print or save as PDF"]</button>
         @if (Model.IsNational)
         {
             <a href="@Url.Action("Round", "Results", new { id = s.RoundId })">@T["Back to results"]</a>
@@ -314,5 +314,8 @@
             @T["Round reference: {0}", s.RoundId]
         </footer>
     </main>
+<script nonce="@Context.CspNonce()">
+    document.getElementById("print-record").addEventListener("click", function () { window.print(); });
+</script>
 </body>
 </html>

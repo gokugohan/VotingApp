@@ -116,4 +116,9 @@
         setInterval(tick, 20000);
         document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
     });
+    // Selects marked data-autosubmit submit their form when changed (no inline handlers: see the CSP).
+    document.addEventListener("change", function (e) {
+        var el = e.target;
+        if (el && el.matches && el.matches("[data-autosubmit]") && el.form) el.form.submit();
+    });
 })();
