@@ -35,6 +35,7 @@ namespace VotingApp.Application
             services.AddScoped<PartyListService>();
             services.AddScoped<StationRosterService>();
             services.AddScoped<PartyService>();
+            services.AddScoped<CandidateHistoryService>();
             services.AddScoped<ResultsComparisonService>();
             services.AddScoped<OfflineEntryService>();
             services.AddScoped<Elections.Historical.HistoricalResultsImporter>();

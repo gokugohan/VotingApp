@@ -1,6 +1,10 @@
 @model VotingApp.Domain.Entities.Candidate
 @{
     ViewData["Title"] = Model.Name;
+    var record = (List<CandidateRecord>)ViewData["Record"];
+    var years = string.Join(", ", record.Select(r => r.Election.ElectionDate.Year).OrderBy(y => y));
+    var elected = record.Where(r => r.Entry.Outcome == CandidateOutcome.Elected).OrderBy(r => r.Election.ElectionDate).ToList();
+    var hasRunoff = record.Any(r => r.Entry.SecondRound != null);
 }
 <nav class="breadcrumbs" aria-label="@T["Breadcrumb"]"><a asp-action="Index">@T["Candidates"]</a><span aria-hidden="true">/</span><span>@Model.Name</span></nav>
 <article class="card" style="max-width:48rem">
@@ -19,3 +23,71 @@
         </div>
     }
 </article>
+
+<section class="card section" style="max-width:64rem" aria-labelledby="record-heading">
+    <div class="card-header"><h2 id="record-heading">@T["Presidential elections"]</h2></div>
+    <div class="card-body">
+        <p class="record-summary">
+            @if (record.Count == 0)
+            {
+                @T["Not yet on the ballot of a presidential election that has started counting."]
+            }
+            else if (record.Count == 1)
+            {
+                @T["Stood in the presidential election of {0}.", years]
+            }
+            else
+            {
+                @T["Stood in {0} presidential elections: {1}.", record.Count, years]
+            }
+            @foreach (var r in elected)
+            {
+                <strong> @T["Elected President of the Republic for the term {0}–{1}.", r.Election.TermStartYear, r.Election.TermEndYear]</strong>
+            }
+        </p>
+    </div>
+    @if (record.Count > 0)
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <caption class="visually-hidden">@T["Results of {0} in each election", Model.Name]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@T["Election"]</th>
+                        <th scope="col">@T["Term"]</th>
+                        <th scope="col" class="num">@T["First round"]</th>
+                        @if (hasRunoff) { <th scope="col" class="num">@T["Second round"]</th> }
+                        <th scope="col">@T["Outcome"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in record)
+                    {
+                        <tr>
+                            <th scope="row">
+                                <a asp-controller="Results" asp-action="Round" asp-route-id="@r.Election.FirstRoundId">@r.Election.ElectionName</a>
+                                <div class="muted small" style="font-weight:400">@T.ShortDate(r.Election.ElectionDate)@if (r.Entry.NameOnBallot != Model.Name) { <span> · @T["on the ballot as {0}", r.Entry.NameOnBallot]</span> }</div>
+                                <div style="margin-top:.35rem"><partial name="_ElectionStatus" model="r.Election" /></div>
+                            </th>
+                            <td>@r.Election.TermStartYear–@r.Election.TermEndYear</td>
+                            <td class="num">
+                                @if (r.Entry.FirstRound != null)
+                                {
+                                    <strong>@r.Entry.FirstRound.PercentOfValid.ToString("0.00")%</strong>
+                                    <div class="muted small">@T["place {0} of {1}", r.Entry.FirstRound.Place, r.Election.Candidates.Count] · @T["{0} votes", r.Entry.FirstRound.Votes.ToString("N0")]</div>
+                                }
+                            </td>
+                            @if (hasRunoff)
+                            {
+                                <td class="num">
+                                    @if (r.Entry.SecondRound != null) { <strong>@r.Entry.SecondRound.PercentOfValid.ToString("0.00")%</strong><div class="muted small">@T["{0} votes", r.Entry.SecondRound.Votes.ToString("N0")]</div> }
+                                </td>
+                            }
+                            <td><partial name="_Outcome" model="r.Entry.Outcome" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

@@ -406,6 +406,22 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 /* ---------- Avatars ---------- */
 .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--surface-3); flex: none; }
 .avatar-lg { width: 96px; height: 96px; }
+.avatar-sm { width: 40px; height: 40px; font-size: .8rem; }
+
+/* Candidates by election */
+.filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: 1.5rem; }
+.filter-bar label { font-weight: 700; margin: 0; }
+.candidate-election { margin-bottom: 2rem; }
+.candidate-election-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .75rem 1.5rem; }
+.candidate-election-header h2 { margin: 0; font-size: 1.375rem; }
+.candidate-election-header .eyebrow { margin-bottom: .15rem; }
+.candidate-election-header p.muted { margin: .25rem 0 0; }
+.candidate-cell { display: flex; align-items: flex-start; gap: .75rem; font-weight: 600; }
+.candidate-cell .avatar { flex: none; }
+.candidate-summary { font-weight: 400; max-width: 46ch; }
+.h-card { font-size: 1.05rem; margin: 0 0 .25rem; }
+.section { margin-top: 2.5rem; }
+.record-summary { font-size: 1.0625rem; max-width: 70ch; }
 .avatar-fallback { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-2); }
 
 /* ---------- Print ---------- */

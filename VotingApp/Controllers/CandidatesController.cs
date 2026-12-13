@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VotingApp.Application.Candidates;
+using VotingApp.Application.Elections;
 using VotingApp.Application.Security;
 using VotingApp.Infrastructure;
 using VotingApp.Models;
@@ -15,22 +16,42 @@ namespace VotingApp.Controllers
     {
         private readonly CandidateService candidates;
         private readonly ImageStorage images;
+        private readonly CandidateHistoryService history;
 
-        public CandidatesController(CandidateService candidates, ImageStorage images)
+        public CandidatesController(CandidateService candidates, ImageStorage images, CandidateHistoryService history)
         {
             this.candidates = candidates;
             this.images = images;
+            this.history = history;
         }
 
+        /// <summary>Candidates by presidential election, newest first, with the term and the result.</summary>
         [AllowAnonymous]
-        public async Task<IActionResult> Index() => View(await candidates.ListAsync(HttpContext.RequestAborted));
+        public async Task<IActionResult> Index(Guid? election)
+        {
+            var ct = HttpContext.RequestAborted;
+            var elections = await history.GetElectionsAsync(ct);
+            var selected = election != null && elections.Any(e => e.ElectionId == election) ? election : null;
+            var onBallot = elections.SelectMany(e => e.Candidates).Where(c => c.Profile != null).Select(c => c.Profile.Id).ToHashSet();
+            return View(new CandidatesIndexViewModel
+            {
+                AllElections = elections,
+                Elections = selected == null ? elections : elections.Where(e => e.ElectionId == selected).ToList(),
+                SelectedElectionId = selected,
+                ProfilesWithoutElection = selected == null
+                    ? (await candidates.ListAsync(ct)).Where(c => !onBallot.Contains(c.Id)).ToList()
+                    : Array.Empty<VotingApp.Domain.Entities.Candidate>(),
+            });
+        }
 
         [AllowAnonymous]
         public async Task<IActionResult> Details(Guid? id)
         {
             if (id == null) return NotFound();
             var candidate = await candidates.GetAsync(id.Value, HttpContext.RequestAborted);
-            return candidate == null ? NotFound() : View(candidate);
+            if (candidate == null) return NotFound();
+            ViewData["Record"] = await history.GetRecordAsync(id.Value, HttpContext.RequestAborted);
+            return View(candidate);
         }
 
         [AllowAnonymous]

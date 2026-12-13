@@ -1,0 +1,13 @@
+@model PresidentialElectionCandidates
+@if (Model.IsImported)
+{
+    <span class="badge">@Icon.Render("file") @T["Historical record"]</span>
+}
+else if (Model.IsFinal)
+{
+    <span class="badge badge-ok">@T["Certified"]</span>
+}
+else
+{
+    <span class="badge badge-warn">@T["Provisional"] · @T["{0}% reporting", Model.ReportingPercent.ToString("0.#")]</span>
+}

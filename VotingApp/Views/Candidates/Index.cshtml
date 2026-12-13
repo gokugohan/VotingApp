@@ -1,4 +1,4 @@
-@model IEnumerable<VotingApp.Domain.Entities.Candidate>
+@model VotingApp.ViewModels.CandidatesIndexViewModel
 @using VotingApp.Application.Security
 @using Microsoft.AspNetCore.Authorization
 @inject IAuthorizationService Authz
@@ -9,7 +9,7 @@
 <div class="page-header spread">
     <div>
         <h1>@T["Candidates"]</h1>
-        <p>@T["Profiles with photo and biography. Link a profile to a contestant when setting up an election."]</p>
+        <p class="lead">@T["Candidates for President of the Republic in each election, with the term the election was for and how it ended."]</p>
     </div>
     @if (canManage)
     {
@@ -17,34 +17,122 @@
     }
 </div>
 
-@if (!Model.Any())
+@if (Model.AllElections.Count > 0)
 {
-    <div class="card"><div class="empty"><h3>@T["No candidates yet"]</h3></div></div>
+    <form method="get" class="filter-bar">
+        <label for="candidate-election">@T["Election"]</label>
+        <select id="candidate-election" name="election" data-autosubmit style="width:auto;max-width:24rem">
+            <option value="">@T["All presidential elections"]</option>
+            @foreach (var e in Model.AllElections)
+            {
+                <option value="@e.ElectionId" selected="@(e.ElectionId == Model.SelectedElectionId)">@e.ElectionName · @T["term {0}–{1}", e.TermStartYear, e.TermEndYear]</option>
+            }
+        </select>
+        <noscript><button type="submit" class="btn btn-secondary btn-sm">@T["Show"]</button></noscript>
+    </form>
 }
-else
+
+@if (Model.AllElections.Count == 0 && Model.ProfilesWithoutElection.Count == 0)
 {
-    <div class="grid grid-3">
-        @foreach (var c in Model)
-        {
-            <article class="card">
-                <div class="card-body cluster" style="flex-wrap:nowrap;align-items:flex-start;gap:1rem">
-                    <partial name="_Avatar" model="(c.Name, c.Avatar, (string)null)" />
-                    <div style="min-width:0">
-                        <h2 style="font-size:1.05rem;margin:0"><a asp-action="Details" asp-route-id="@c.Id">@c.Name</a></h2>
-                        @if (!string.IsNullOrEmpty(c.Description))
-                        {
-                            <p class="muted small" style="margin:.25rem 0 0">@c.Description</p>
-                        }
+    <div class="card"><div class="empty"><h2>@T["No candidates yet"]</h2></div></div>
+}
+
+@foreach (var e in Model.Elections)
+{
+    var hasRunoff = e.Candidates.Any(c => c.SecondRound != null);
+    var runoffDate = e.Candidates.Select(c => c.SecondRound).FirstOrDefault(r => r != null)?.VotingDate;
+    <section class="card candidate-election" aria-labelledby="el-@e.ElectionId">
+        <header class="card-header candidate-election-header">
+            <div>
+                <p class="eyebrow">@T["Term {0}–{1}", e.TermStartYear, e.TermEndYear]</p>
+                <h2 id="el-@e.ElectionId">@e.ElectionName</h2>
+                <p class="muted small">
+                    @T["First round {0}", T.ShortDate(e.ElectionDate)]
+                    @if (runoffDate != null) { <span> · @T["second round {0}", T.ShortDate(runoffDate.Value)]</span> }
+                    · @T["{0} candidates", e.Candidates.Count]
+                </p>
+            </div>
+            <div class="cluster">
+                <partial name="_ElectionStatus" model="e" />
+                <a asp-controller="Results" asp-action="Round" asp-route-id="@e.FirstRoundId">@T["Full results"]</a>
+            </div>
+        </header>
+        <div class="table-wrap">
+            <table class="table">
+                <caption class="visually-hidden">@T["Candidates in {0}, by place in the first round", e.ElectionName]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" class="num">@T["Place"]</th>
+                        <th scope="col">@T["Candidate"]</th>
+                        <th scope="col" class="num">@T["First round"]</th>
+                        @if (hasRunoff) { <th scope="col" class="num">@T["Second round"]</th> }
+                        <th scope="col">@T["Outcome"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in e.Candidates)
+                    {
+                        <tr>
+                            <td class="num">@(c.FirstRound?.Place.ToString() ?? "–")</td>
+                            <th scope="row">
+                                <div class="candidate-cell">
+                                    <partial name="_Avatar" model='(c.NameOnBallot, c.Profile?.Avatar, "avatar-sm")' />
+                                    <div>
+                                        @if (c.Profile != null)
+                                        {
+                                            <a asp-action="Details" asp-route-id="@c.Profile.Id">@c.NameOnBallot</a>
+                                            @if (!string.IsNullOrEmpty(c.Profile.Description)) { <div class="muted small candidate-summary">@c.Profile.Description</div> }
+                                        }
+                                        else
+                                        {
+                                            @c.NameOnBallot
+                                        }
+                                    </div>
+                                </div>
+                            </th>
+                            <td class="num">
+                                @if (c.FirstRound != null) { <strong>@c.FirstRound.PercentOfValid.ToString("0.00")%</strong><div class="muted small">@T["{0} votes", c.FirstRound.Votes.ToString("N0")]</div> }
+                            </td>
+                            @if (hasRunoff)
+                            {
+                                <td class="num">
+                                    @if (c.SecondRound != null) { <strong>@c.SecondRound.PercentOfValid.ToString("0.00")%</strong><div class="muted small">@T["{0} votes", c.SecondRound.Votes.ToString("N0")]</div> }
+                                </td>
+                            }
+                            <td><partial name="_Outcome" model="c.Outcome" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (Model.ProfilesWithoutElection.Count > 0)
+{
+    <section aria-labelledby="no-election-heading" class="section">
+        <h2 id="no-election-heading">@T["Profiles not yet on a ballot"]</h2>
+        <p class="muted">@T["These profiles are not linked to a presidential election that has started counting."]</p>
+        <div class="grid grid-3">
+            @foreach (var c in Model.ProfilesWithoutElection)
+            {
+                <article class="card">
+                    <div class="card-body candidate-cell">
+                        <partial name="_Avatar" model="(c.Name, c.Avatar, (string)null)" />
+                        <div style="min-width:0">
+                            <h3 class="h-card"><a asp-action="Details" asp-route-id="@c.Id">@c.Name</a></h3>
+                            @if (!string.IsNullOrEmpty(c.Description)) { <p class="muted small">@c.Description</p> }
+                        </div>
                     </div>
-                </div>
-                @if (canManage)
-                {
-                    <div class="card-footer cluster">
-                        <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@c.Id">@Icon.Render("pencil") @T["Edit"]</a>
-                        <a class="btn btn-ghost btn-sm" asp-action="Delete" asp-route-id="@c.Id">@Icon.Render("trash") @T["Delete"]</a>
-                    </div>
-                }
-            </article>
-        }
-    </div>
+                    @if (canManage)
+                    {
+                        <div class="card-footer cluster">
+                            <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@c.Id">@Icon.Render("pencil") @T["Edit"]</a>
+                            <a class="btn btn-ghost btn-sm" asp-action="Delete" asp-route-id="@c.Id">@Icon.Render("trash") @T["Delete"]</a>
+                        </div>
+                    }
+                </article>
+            }
+        </div>
+    </section>
 }
