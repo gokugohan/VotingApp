@@ -1,0 +1,11 @@
+@model int
+@{
+    ViewData["Title"] = Model switch
+    {
+        404 => T["Page not found"],
+        403 => T["You do not have access to this page"],
+        400 => T["The request could not be processed"],
+        _ => T["Something went wrong"],
+    };
+}
+<partial name="_StatusPage" model="Model" />

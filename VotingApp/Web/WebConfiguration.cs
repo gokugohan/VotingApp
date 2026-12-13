@@ -167,6 +167,8 @@ namespace VotingApp.Web
                 app.UseExceptionHandler("/Home/Error");
                 app.UseHsts();
             }
+            // Error statuses without content of their own (404, 403, 400…) get a page in the site's layout.
+            app.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}");
 
             app.Use(CorrelationAndSecurityHeaders);
             app.Use(VotingApp.Web.Localization.AppCultures.Apply);

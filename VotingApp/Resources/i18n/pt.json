@@ -1007,5 +1007,14 @@
   "Open full size in a new tab": "Abrir em tamanho real num novo separador",
   "Scan of the signed result sheet": "Digitalização da ata de apuramento assinada",
   "Open full size": "Abrir em tamanho real",
-  "Scan attached.": "Digitalização anexada."
+  "Scan attached.": "Digitalização anexada.",
+  "Page not found": "Página não encontrada",
+  "You do not have access to this page": "Não tem acesso a esta página",
+  "The request could not be processed": "Não foi possível processar o pedido",
+  "Error {0}": "Erro {0}",
+  "If you typed the address, check that it is correct. If you followed a link, it may be out of date or the page may have been removed.": "Se escreveu o endereço, verifique se está correto. Se seguiu uma ligação, esta pode estar desatualizada ou a página pode ter sido removida.",
+  "Your account does not have the permission this page needs. If you need it for your work, ask an administrator to add it to your role or municipalities.": "A sua conta não tem a permissão de que esta página precisa. Se precisar dela para o seu trabalho, peça a um administrador que a acrescente à sua função ou aos seus municípios.",
+  "This page is for election staff. Sign in with your staff account to continue.": "Esta página destina-se ao pessoal eleitoral. Entre com a sua conta de pessoal para continuar.",
+  "Something in the request was not valid. Go back, check what you entered and try again.": "Algo no pedido não era válido. Volte atrás, verifique o que introduziu e tente novamente.",
+  "Election results": "Resultados eleitorais"
 }

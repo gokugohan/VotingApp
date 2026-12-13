@@ -17,7 +17,7 @@
             <span asp-validation-for="Name" class="field-error"></span>
         </div>
         <div class="field">
-            <label asp-for="Type">@T["Type"]</label>
+            <label for="election-type">@T["Type"]</label>
             <select asp-for="Type" id="election-type">
                 @foreach (var t in Enum.GetValues<ElectionType>())
                 {

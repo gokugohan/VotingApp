@@ -108,7 +108,15 @@
                 <a asp-area="" asp-controller="Elections" asp-action="Index" aria-current="@(controller == "Elections" && action != "Scopes" ? "page" : null)">@T["Elections"]</a>
                 <a asp-area="" asp-controller="Parties" asp-action="Index" aria-current="@Current("Parties", "PartyLists")">@T["Parties and coalitions"]</a>
                 <a asp-area="" asp-controller="Candidates" asp-action="Index" aria-current="@Current("Candidates")">@T["Candidates"]</a>
-                <a asp-area="" asp-controller="PollingStationAreas" asp-action="Index" aria-current="@Current("PollingStationAreas", "PollingStations", "Areas")">@T["Polling stations"]</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-area="" asp-controller="PollingStationAreas" asp-action="Index" aria-current="@Current("PollingStationAreas", "PollingStations", "Areas")">@T["Polling stations"]</a>
+                }
+                else
+                {
+                    @* The station register is for staff; the public see the areas, and each station's results under Results. *@
+                    <a asp-area="" asp-controller="Areas" asp-action="Index" aria-current="@Current("Areas")">@T["Areas"]</a>
+                }
                 <a asp-area="" asp-controller="Home" asp-action="About" aria-current="@(controller == "Home" && action == "About" ? "page" : null)">@T["About"]</a>
 
                 @if (canResults || canElections || canAudit || isAdmin)

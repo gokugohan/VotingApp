@@ -1007,5 +1007,14 @@
   "Open full size in a new tab": "Loke tamañu kompletu iha tab foun",
   "Scan of the signed result sheet": "Scan ata apuramentu asinadu",
   "Open full size": "Loke tamañu kompletu",
-  "Scan attached.": "Scan tau ona."
+  "Scan attached.": "Scan tau ona.",
+  "Page not found": "Pájina la hetan",
+  "You do not have access to this page": "Ita la iha asesu ba pájina ida-ne'e",
+  "The request could not be processed": "La bele prosesa pedidu ne'e",
+  "Error {0}": "Erru {0}",
+  "If you typed the address, check that it is correct. If you followed a link, it may be out of date or the page may have been removed.": "Se ita hakerek enderesu, haree didiak katak loos. Se ita tuir ligasaun ida, karik nia tuan ona ka pájina ne'e hasai tiha ona.",
+  "Your account does not have the permission this page needs. If you need it for your work, ask an administrator to add it to your role or municipalities.": "Ita-nia konta la iha permisaun ne'ebé pájina ida-ne'e presiza. Se ita presiza ba ita-nia servisu, husu administradór ida atu aumenta ba ita-nia knaar ka munisípiu.",
+  "This page is for election staff. Sign in with your staff account to continue.": "Pájina ida-ne'e ba funsionáriu eleitorál. Tama ho ita-nia konta funsionáriu atu kontinua.",
+  "Something in the request was not valid. Go back, check what you entered and try again.": "Buat ruma iha pedidu la válidu. Fila fali, haree buat ne'ebé ita hatama no koko fali.",
+  "Election results": "Rezultadu eleisaun"
 }

@@ -294,7 +294,7 @@ form.inline { display: inline; }
 .field > label, .label { font-weight: 700; font-size: 1rem; color: var(--text); }
 .stat .label { font-size: .875rem; }
 .hint { color: var(--muted); font-size: .9375rem; }
-.input, input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], input[type=search], select, textarea {
+.input, input:not([type]), input[type=text], input[type=email], input[type=password], input[type=number], input[type=date], input[type=search], input[type=tel], input[type=url], select, textarea {
   width: 100%; min-height: 44px; padding: .5rem .7rem; font: inherit; color: var(--text);
   background: var(--surface); border: 2px solid var(--text-2); border-radius: 0;
 }
@@ -460,6 +460,13 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 /* ---------- Live indicator ---------- */
 .live { display: inline-flex; align-items: center; gap: .4rem; font-size: .8125rem; color: var(--muted); }
 .live .pulse { width: .55rem; height: .55rem; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgb(12 163 12 / .5); animation: pulse 2s infinite; }
+
+/* ---- Error pages (404, 403, 400, 500) ---- */
+.status-page { max-width: 40rem; margin: 2rem 0 3rem; }
+.status-page h1 { margin: .25rem 0 1rem; }
+.status-page p { font-size: 1.0625rem; }
+.status-links { margin: 1.5rem 0 0; padding: 1rem 0 0 1.1rem; border-top: 1px solid var(--border); }
+.status-links li { margin: .35rem 0; }
 
 /* ---- Result sheets work queue ---- */
 .sheet-stats { margin-bottom: 1.5rem; }

@@ -54,6 +54,19 @@ namespace VotingApp.Controllers
         [AllowAnonymous]
         public IActionResult About() => View();
 
+        /// <summary>
+        /// The page shown for an error status with no content of its own (page not found, no access, bad
+        /// request), in the site's layout and language. The original status code is kept.
+        /// </summary>
+        [AllowAnonymous]
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Status(int code)
+        {
+            if (code < 400 || code > 599) code = 404;
+            Response.StatusCode = code;
+            return View(code);
+        }
+
         [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error() =>

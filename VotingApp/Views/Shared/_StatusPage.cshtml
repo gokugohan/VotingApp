@@ -1,0 +1,40 @@
+@model int
+@* The message for an error status, shared by Home/Status and the account Access denied page. *@
+@{
+    var signedIn = User.Identity?.IsAuthenticated == true;
+}
+<div class="status-page">
+    <p class="eyebrow">@T["Error {0}", Model]</p>
+    @switch (Model)
+    {
+        case 404:
+            <h1>@T["Page not found"]</h1>
+            <p>@T["If you typed the address, check that it is correct. If you followed a link, it may be out of date or the page may have been removed."]</p>
+            break;
+        case 403:
+            <h1>@T["You do not have access to this page"]</h1>
+            @if (signedIn)
+            {
+                <p>@T["Your account does not have the permission this page needs. If you need it for your work, ask an administrator to add it to your role or municipalities."]</p>
+            }
+            else
+            {
+                <p>@T["This page is for election staff. Sign in with your staff account to continue."]</p>
+                <p><a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@(Context.Request.Query["ReturnUrl"].ToString())">@Icon.Render("log-in") @T["Staff sign in"]</a></p>
+            }
+            break;
+        case 400:
+            <h1>@T["The request could not be processed"]</h1>
+            <p>@T["Something in the request was not valid. Go back, check what you entered and try again."]</p>
+            break;
+        default:
+            <h1>@T["Something went wrong"]</h1>
+            <p>@T["The request could not be completed. Please try again in a moment."]</p>
+            break;
+    }
+    <ul class="status-links">
+        <li><a asp-area="" asp-controller="Home" asp-action="Index">@T["Election results"]</a></li>
+        <li><a asp-area="" asp-controller="Elections" asp-action="Index">@T["Elections and open data"]</a></li>
+        <li><a asp-area="" asp-controller="Home" asp-action="About">@T["About this service"]</a></li>
+    </ul>
+</div>
