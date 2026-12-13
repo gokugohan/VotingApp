@@ -121,12 +121,13 @@
             if (document.hidden || busy || paused) return;
             busy = true;
             next = seconds;
-            fetch(url, { cache: "no-store" })
+            // Polling is not user activity: it must not keep a staff session alive.
+            fetch(url, { cache: "no-store", headers: { "X-Background": "1" } })
                 .then(function (r) { return r.ok ? r.text() : signature; })
                 .then(function (latest) {
                     setStatus("data-live-checked", "");
                     if (latest === signature) return null;
-                    return fetch(window.location.href, { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
+                    return fetch(window.location.href, { cache: "no-store", headers: { "X-Background": "1" } }).then(function (r) { return r.text(); }).then(function (html) {
                         var doc = new DOMParser().parseFromString(html, "text/html");
                         var fresh = doc.querySelector("[data-live]");
                         if (!fresh) return;
@@ -232,6 +233,95 @@
         var el = e.target;
         if (el && el.matches && el.matches("[data-autosubmit]") && el.form) el.form.submit();
     });
+
+    // ---- Idle sign-out (staff) ----
+    // The server ends a session after data-timeout seconds without a request from the user (page loads, form
+    // posts, the keep-alive below); the page's own polling does not count. Typing on a page is activity too: it
+    // renews the session at most every 5 minutes. All open tabs share the time of the last renewal.
+    (function () {
+        var dialog = document.getElementById("idle-dialog");
+        if (!dialog) return;
+        var timeout = +dialog.getAttribute("data-timeout") * 1000, warn = +dialog.getAttribute("data-warn") * 1000;
+        var keepUrl = dialog.getAttribute("data-keepalive"), KEY = "votingapp.lastActive";
+        var left = dialog.querySelector("[data-idle-left]"), stay = dialog.querySelector("[data-idle-stay]");
+        var token = document.querySelector("input[name=__RequestVerificationToken]");
+        function last() { var v = +localStorage.getItem(KEY); return v > 0 ? v : Date.now(); }
+        function touched() { try { localStorage.setItem(KEY, String(Date.now())); } catch (e) { } }
+        touched(); // this page load renewed the session
+        var pinging = false;
+        function keepAlive() {
+            if (pinging) return;
+            pinging = true;
+            fetch(keepUrl, { method: "POST", credentials: "same-origin", headers: token ? { "RequestVerificationToken": token.value } : {} })
+                .then(function (r) { if (r.ok && !r.redirected) touched(); })
+                .catch(function () { })
+                .then(function () { pinging = false; });
+        }
+        ["keydown", "input", "pointerdown"].forEach(function (type) {
+            document.addEventListener(type, function () {
+                if (dialog.open) return;
+                if (Date.now() - last() > 5 * 60 * 1000) keepAlive();
+            }, { passive: true });
+        });
+        stay.addEventListener("click", function () { keepAlive(); dialog.close(); });
+        function fmt(ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+        setInterval(function () {
+            var remaining = timeout - (Date.now() - last());
+            if (remaining <= 0) {
+                // The session has ended: go to sign-in, coming back here afterwards.
+                var url = new URL(dialog.getAttribute("data-login"));
+                url.searchParams.set("ReturnUrl", location.pathname + location.search);
+                location.assign(url.toString());
+                return;
+            }
+            if (remaining <= warn) {
+                left.textContent = fmt(remaining);
+                if (!dialog.open && dialog.showModal) { dialog.showModal(); stay.focus(); }
+            } else if (dialog.open) {
+                dialog.close(); // renewed in another tab
+            }
+        }, 1000);
+    })();
+
+    // ---- Unsaved forms survive a sign-out: <form data-keep-draft> ----
+    // What has been typed is kept in this tab (sessionStorage) until the form is sent, and filled back in when the
+    // page is opened again, e.g. after signing in again. Hidden fields, files and passwords are never kept.
+    document.querySelectorAll("form[data-keep-draft]").forEach(function (form) {
+        var key = "votingapp.draft:" + location.pathname + location.search;
+        function fields() {
+            return Array.prototype.filter.call(form.elements, function (el) {
+                return el.name && el.name !== "__RequestVerificationToken" && !/^(hidden|file|password|submit|button)$/.test(el.type);
+            });
+        }
+        try {
+            var saved = JSON.parse(sessionStorage.getItem(key) || "null");
+            if (saved) {
+                var restored = 0;
+                fields().forEach(function (el) {
+                    if (!(el.name in saved)) return;
+                    if (el.type === "checkbox" || el.type === "radio") { el.checked = saved[el.name] === el.value || saved[el.name] === true; }
+                    else if (!el.value) { el.value = saved[el.name]; restored++; }
+                });
+                if (restored > 0) {
+                    var note = form.getAttribute("data-draft-restored");
+                    if (note) { var p = document.createElement("div"); p.className = "alert alert-info"; p.setAttribute("role", "status"); p.textContent = note; form.insertBefore(p, form.firstChild); }
+                    form.dispatchEvent(new Event("input", { bubbles: true }));
+                }
+            }
+        } catch (e) { }
+        form.addEventListener("input", function () {
+            var data = {};
+            fields().forEach(function (el) {
+                if (el.type === "checkbox" || el.type === "radio") { if (el.checked) data[el.name] = el.type === "checkbox" ? true : el.value; }
+                else if (el.value) data[el.name] = el.value;
+            });
+            try { sessionStorage.setItem(key, JSON.stringify(data)); } catch (e) { }
+        });
+        form.addEventListener("submit", function () { try { sessionStorage.removeItem(key); } catch (e) { } });
+    });
+
+    // Buttons marked data-print print the page (no inline handlers: see the CSP).
+    document.querySelectorAll("[data-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
 
     // Grouped tables marked data-collapsible: each group heading (one <tbody> per group) becomes a button
     // that folds the group's rows; "Expand all / Collapse all" above the table. Without script, all stay open.

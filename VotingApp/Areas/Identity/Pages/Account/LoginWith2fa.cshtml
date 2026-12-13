@@ -1,0 +1,25 @@
+@page
+@model LoginWith2faModel
+@{
+    ViewData["Title"] = T["Two-step sign-in"];
+}
+<div class="card auth-card">
+    <form method="post" asp-route-returnUrl="@Model.ReturnUrl" class="card-body">
+        <h1>@T["Two-step sign-in"]</h1>
+        <p class="muted small">@T["Open the authenticator app on your phone and enter the 6-digit code it shows for this service."]</p>
+        <div asp-validation-summary="ModelOnly" class="errors"></div>
+        <div class="field">
+            <label asp-for="Code">@T["Code from the app"]</label>
+            <input asp-for="Code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 \-]{6,7}" maxlength="7" autofocus class="code-input" />
+            <span asp-validation-for="Code" class="field-error"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">@Icon.Render("log-in") @T["Sign in"]</button>
+        <p class="hint auth-hint">
+            @T["No phone with you?"] <a asp-page="./LoginWithRecoveryCode" asp-route-returnUrl="@Model.ReturnUrl">@T["Use a recovery code"]</a>.
+            @T["Lost your phone? Ask an administrator to reset your two-step sign-in."]
+        </p>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

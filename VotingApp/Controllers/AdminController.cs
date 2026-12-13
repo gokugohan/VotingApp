@@ -167,6 +167,23 @@ namespace VotingApp.Controllers
             return RedirectToAction(UserAction, new { id = userId });
         }
 
+        /// <summary>
+        /// A user who lost their phone: turns two-step sign-in off and forgets the app's key. If their role requires it,
+        /// they set it up again at their next sign-in. Signs them out everywhere.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetTwoFactor(string userId)
+        {
+            var user = await users.FindByIdAsync(userId);
+            if (user == null) return NotFound();
+            await users.SetTwoFactorEnabledAsync(user, false);
+            await users.ResetAuthenticatorKeyAsync(user);
+            await users.UpdateSecurityStampAsync(user);
+            Flash($"Two-step sign-in reset for {user.Email}. They set it up again at their next sign-in.");
+            return RedirectToAction(UserAction, new { id = userId });
+        }
+
         /// <summary>Sets a temporary password for the user to change after signing in; signs them out everywhere.</summary>
         [HttpPost]
         [ValidateAntiForgeryToken]

@@ -25,6 +25,12 @@ namespace VotingApp.Authorization.Claims
                 ((ClaimsIdentity)principal.Identity).AddClaims(new[] { new Claim(ClaimTypes.Surname, user.LastName) });
             }
 
+            // Whether two-step sign-in is on, so the enrollment check needs no database read per request.
+            if (user.TwoFactorEnabled)
+            {
+                ((ClaimsIdentity)principal.Identity).AddClaim(new Claim(VotingApp.Web.Security.TwoFactorRules.EnabledClaim, "on"));
+            }
+
             return principal;
         }
     }

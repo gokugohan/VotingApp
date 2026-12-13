@@ -1,0 +1,58 @@
+@page
+@model TwoFactorModel
+@{
+    ViewData["Title"] = T["Two-step sign-in"];
+    ViewData["ActivePage"] = ManageNavPages.TwoFactorAuthentication;
+    ViewData["StatusMessage"] = Model.StatusMessage;
+}
+@if (Model.NewRecoveryCodes != null)
+{
+    <section class="card section" aria-labelledby="codes-title">
+        <div class="card-header"><h2 id="codes-title">@T["Your recovery codes"]</h2></div>
+        <div class="card-body">
+            <div class="alert alert-warn" role="alert">@Icon.Render("alert") <div>@T["Write these down or print them now and keep them somewhere safe. They are shown only once. Each code lets you sign in once without your phone."]</div></div>
+            <ul class="recovery-codes">
+                @foreach (var c in Model.NewRecoveryCodes) { <li>@c</li> }
+            </ul>
+            <button type="button" class="btn btn-secondary btn-sm" data-print>@T["Print"]</button>
+        </div>
+    </section>
+}
+<div class="card">
+    <div class="card-body stack">
+        <dl class="dl">
+            <dt>@T["Status"]</dt>
+            <dd>@if (Model.IsOn) { <span class="badge badge-ok">@T["On"]</span> } else { <span class="badge">@T["Off"]</span> }</dd>
+            @if (Model.IsOn)
+            {
+                <dt>@T["Recovery codes left"]</dt>
+                <dd>@Model.RecoveryCodesLeft</dd>
+            }
+        </dl>
+        @if (Model.IsRequired)
+        {
+            <p class="small muted">@T["Your role lets you approve or change results, so two-step sign-in stays on for your account."]</p>
+        }
+        @if (!Model.IsOn)
+        {
+            <a asp-page="./EnableAuthenticator" class="btn btn-primary">@T["Set up two-step sign-in"]</a>
+        }
+        else
+        {
+            <div class="cluster">
+                <form method="post" asp-page-handler="RecoveryCodes" data-confirm="@T["Make new recovery codes? The old ones will stop working."]">
+                    <button type="submit" class="btn btn-secondary">@T["New recovery codes"]</button>
+                </form>
+                <form method="post" asp-page-handler="NewPhone" data-confirm="@T["Set up a new phone? The app on your current phone will stop working for this service."]">
+                    <button type="submit" class="btn btn-secondary">@T["Set up a new phone"]</button>
+                </form>
+                @if (!Model.IsRequired)
+                {
+                    <form method="post" asp-page-handler="TurnOff" data-confirm="@T["Turn off two-step sign-in? Signing in will only need your password."]">
+                        <button type="submit" class="btn btn-ghost">@T["Turn off"]</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</div>

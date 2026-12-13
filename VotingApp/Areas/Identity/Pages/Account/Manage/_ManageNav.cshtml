@@ -4,6 +4,7 @@
 <nav class="tabs" aria-label="@T["Account"]">
     <a asp-page="./Index" aria-current="@Current(ManageNavPages.IndexNavClass(ViewContext))">@T["Profile"]</a>
     <a asp-page="./ChangePassword" aria-current="@Current(ManageNavPages.ChangePasswordNavClass(ViewContext))">@T["Password"]</a>
+    <a asp-page="./TwoFactor" aria-current="@Current(ManageNavPages.TwoFactorAuthenticationNavClass(ViewContext))">@T["Two-step sign-in"]</a>
     @if (User.IsInRole(VotingApp.Application.Security.Permissions.AdminRole))
     {
         <a asp-page="./Roles" aria-current="@Current(ManageNavPages.RolesNavClass(ViewContext))">Roles</a>

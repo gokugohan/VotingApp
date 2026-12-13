@@ -32,7 +32,16 @@
                 <dt>@T["Last sign-in"]</dt>
                 <dd>@(u.LastLoginDateUtc.HasValue ? AuditDisplay.ToDili(u.LastLoginDateUtc.Value).ToString("d MMM yyyy HH:mm") + " " + T["(Dili time)"] : T["Never"])</dd>
                 <dt>@T["Two-step sign-in"]</dt>
-                <dd>@(u.TwoFactorEnabled ? T["On"] : T["Off"])</dd>
+                <dd>
+                    @(u.TwoFactorEnabled ? T["On"] : T["Off"])
+                    @if (u.TwoFactorEnabled && !Model.IsSelf)
+                    {
+                        <form asp-action="ResetTwoFactor" method="post" class="inline-form" data-confirm="@T["Reset two-step sign-in for {0}? Use this when they have lost their phone. They are signed out and set it up again at their next sign-in.", u.Email]">
+                            <input type="hidden" name="userId" value="@u.Id" />
+                            <button type="submit" class="btn btn-ghost btn-sm">@T["Reset (lost phone)"]</button>
+                        </form>
+                    }
+                </dd>
             </dl>
             @if (Model.IsSelf)
             {

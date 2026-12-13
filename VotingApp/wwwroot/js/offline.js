@@ -204,7 +204,8 @@
         summary.textContent = t("Sending {0} sheet(s)…", pending.length);
         fetch(syncUrl, {
             method: "POST", credentials: "same-origin",
-            headers: { "Content-Type": "application/json", "RequestVerificationToken": token },
+            // Syncing runs on its own every minute: it must not keep a staff session alive.
+            headers: { "Content-Type": "application/json", "RequestVerificationToken": token, "X-Background": "1" },
             body: JSON.stringify(pending.map(function (x) { return { id: x.id, kind: x.kind, roundId: x.roundId, stationId: x.stationId, queuedAt: x.queuedAt, figures: x.figures }; }))
         }).then(function (res) {
             var json = (res.headers.get("content-type") || "").indexOf("application/json") >= 0;

@@ -3,9 +3,13 @@
 @{
     ViewData["Title"] = T["Staff sign in"];
 }
-<div class="card" style="max-width:26rem;margin:2rem auto">
+<div class="card auth-card">
     <form id="account" method="post" class="card-body">
-        <h1 style="font-size:1.5rem">@T["Staff sign in"]</h1>
+        <h1>@T["Staff sign in"]</h1>
+        @if (Model.TimedOut)
+        {
+            <div class="alert alert-info" role="status">@Icon.Render("info") <div>@T["You were signed out after a period without activity. Sign in again to continue."]</div></div>
+        }
         <p class="muted small">@T["For election staff. Viewing results does not need an account."]</p>
         <div asp-validation-summary="All" class="errors"></div>
         <div class="field">
@@ -18,9 +22,8 @@
             <input asp-for="Input.Password" autocomplete="current-password" />
             <span asp-validation-for="Input.Password" class="field-error"></span>
         </div>
-        <label class="check" style="margin-bottom:1rem"><input asp-for="Input.RememberMe" /> @T["Keep me signed in on this device"]</label>
-        <button type="submit" class="btn btn-primary" style="width:100%">@Icon.Render("log-in") @T["Sign in"]</button>
-        <p class="hint" style="margin:1rem 0 0">@T["Forgot your password or locked out? Ask an administrator. After 5 wrong attempts the account is locked for 15 minutes."]</p>
+        <button type="submit" class="btn btn-primary btn-block">@Icon.Render("log-in") @T["Sign in"]</button>
+        <p class="hint auth-hint">@T["Forgot your password or locked out? Ask an administrator. After 5 wrong attempts the account is locked for 15 minutes."]</p>
     </form>
 </div>
 @section Scripts {

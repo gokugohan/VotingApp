@@ -471,6 +471,27 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 .ballot-number { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2, #eef2f6); font-weight: 700; }
 .ballot-name { font-weight: 600; }
 
+/* ---- Sign-in and two-step sign-in ---- */
+.auth-card { max-width: 26rem; margin: 2rem auto; }
+.auth-card h1 { font-size: 1.5rem; }
+.auth-hint { margin: 1rem 0 0; }
+.btn-block { width: 100%; justify-content: center; }
+.code-input { font-family: var(--mono); font-size: 1.25rem; letter-spacing: .15em; max-width: 12rem; }
+.qr-code { width: 13rem; height: 13rem; background: #fff; padding: .5rem; border: 1px solid var(--border); border-radius: var(--radius, 6px); }
+.qr-code svg { width: 100%; height: 100%; display: block; }
+.secret-key { margin-top: .35rem; font-family: var(--mono); font-size: 1.05rem; letter-spacing: .08em; word-spacing: .25em; overflow-wrap: normal; background: var(--surface-2); padding: .4rem .6rem; border-radius: 4px; }
+.recovery-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 10rem)); gap: .35rem 1.5rem; font-family: var(--mono); font-size: 1.05rem; list-style: none; padding: 0; margin: 1rem 0; }
+.setup-steps { display: grid; gap: 1.5rem; grid-template-columns: auto 1fr; align-items: start; }
+@media (max-width: 599px) { .setup-steps { grid-template-columns: 1fr; } }
+
+.auth-card .alert { margin-bottom: 1rem; }
+
+/* ---- Idle sign-out warning ---- */
+.idle-dialog { max-width: 28rem; border: 0; border-radius: var(--radius, 6px); padding: 1.5rem; box-shadow: 0 10px 40px rgba(0,0,0,.35); background: var(--surface); color: var(--text); }
+.idle-dialog::backdrop { background: rgba(10, 20, 40, .55); }
+.idle-dialog h2 { margin-top: 0; font-size: 1.25rem; }
+.inline-form { display: inline; margin-left: .5rem; }
+
 /* ---- Users ---- */
 .user-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: start; }
 .user-municipalities { grid-row: span 2; }

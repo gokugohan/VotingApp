@@ -5,6 +5,7 @@
 @inject IAuthorizationService Authz
 @inject Microsoft.Extensions.Options.IOptionsSnapshot<VotingApp.Web.Ui.BrandingOptions> BrandingOptions
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+@inject VotingApp.Web.Security.StaffSecurityOptions StaffSecurity
 @{
     var signedIn = User.Identity?.IsAuthenticated == true;
     var isAdmin = signedIn && User.IsInRole(Permissions.AdminRole);
@@ -195,6 +196,20 @@
         </div>
     </footer>
 
+    @if (signedIn)
+    {
+        @* Warns before the session ends after the idle timeout; "Stay signed in" renews it (see site.js). *@
+        <dialog id="idle-dialog" class="idle-dialog" aria-labelledby="idle-title"
+                data-timeout="@(StaffSecurity.IdleTimeoutMinutes * 60)" data-warn="@(StaffSecurity.IdleWarningMinutes * 60)"
+                data-keepalive="@Url.Content("~/session/keepalive")"
+                data-login="@Url.Page("/Account/Login", null, new { area = "Identity", timeout = true }, Context.Request.Scheme)">
+            <h2 id="idle-title">@T["Are you still there?"]</h2>
+            <p>@T["For security you will be signed out in"] <strong data-idle-left></strong>. @T["Anything you have typed on this page is kept."]</p>
+            <div class="cluster">
+                <button type="button" class="btn btn-primary" data-idle-stay>@T["Stay signed in"]</button>
+            </div>
+        </dialog>
+    }
     <script src="~/js/site.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

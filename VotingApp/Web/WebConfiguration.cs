@@ -57,6 +57,9 @@ namespace VotingApp.Web
             services.Configure<VotingApp.Web.Ui.BrandingOptions>(configuration.GetSection(VotingApp.Web.Ui.BrandingOptions.Section));
             services.AddSingleton(configuration.GetSection(VotingApp.Application.Elections.ResultSheetRules.Section).Get<VotingApp.Application.Elections.ResultSheetRules>()
                 ?? new VotingApp.Application.Elections.ResultSheetRules());
+            var staffSecurity = configuration.GetSection(VotingApp.Web.Security.StaffSecurityOptions.Section).Get<VotingApp.Web.Security.StaffSecurityOptions>()
+                ?? new VotingApp.Web.Security.StaffSecurityOptions();
+            services.AddSingleton(staffSecurity);
             services.Configure<VotingApp.Web.Ui.LiveDashboardOptions>(configuration.GetSection(VotingApp.Web.Ui.LiveDashboardOptions.Section));
             services.AddSingleton<VotingApp.Web.Localization.TranslationCatalog>();
             services.AddScoped<VotingApp.Web.Localization.Texts>();
@@ -89,9 +92,27 @@ namespace VotingApp.Web
                 // Outside development the sign-in cookie is never sent over plain http.
                 options.Cookie.SecurePolicy = environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
                 options.Cookie.SameSite = SameSiteMode.Lax;
-                options.ExpireTimeSpan = TimeSpan.FromHours(8); // one working shift
+                // A staff session ends after a spell without activity (30 minutes by default; the page warns first).
+                // Every request the user makes renews it; requests the page makes on its own do not.
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(staffSecurity.IdleTimeoutMinutes);
                 options.SlidingExpiration = true;
+                options.Events.OnCheckSlidingExpiration = context =>
+                {
+                    context.ShouldRenew = !VotingApp.Web.Security.BackgroundRequests.Is(context.Request);
+                    return Task.CompletedTask;
+                };
+                // Identity re-checks the account (security stamp) and then renews the sign-in; on a background
+                // request keep the re-check but not the renewal, or polling would keep an idle session alive.
+                var checkAccount = options.Events.OnValidatePrincipal ?? (_ => Task.CompletedTask);
+                options.Events.OnValidatePrincipal = async context =>
+                {
+                    await checkAccount(context);
+                    if (VotingApp.Web.Security.BackgroundRequests.Is(context.Request)) context.ShouldRenew = false;
+                };
             });
+            // Disabling an account, changing its roles or resetting its password takes effect within a minute
+            // (the sign-in is re-checked against the account; the default is every 30 minutes).
+            services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
 
             // Keys protect auth cookies and antiforgery tokens. Persist them when running several
             // instances or containers, otherwise users are signed out on every restart.
@@ -194,11 +215,14 @@ namespace VotingApp.Web
             app.UseRouting();
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseMiddleware<VotingApp.Web.Security.TwoFactorEnrollmentMiddleware>();
             app.UseRateLimiter();
 
             app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
             // Which release is running: for support, monitoring and checking a deployment went out.
             app.MapGet("/version", () => Results.Json(new { version = AppVersion.Current.Version, commit = AppVersion.Current.Commit })).AllowAnonymous();
+            // The page's "Stay signed in" button: a request from the user, so it renews the session.
+            app.MapPost("/session/keepalive", () => Results.NoContent()).RequireAuthorization();
             app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
             app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
             app.MapRazorPages();

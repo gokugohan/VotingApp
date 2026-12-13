@@ -52,12 +52,14 @@ namespace VotingApp.Areas.Identity.Pages.Account
             [DataType(DataType.Password)]
             public string Password { get; set; }
 
-            [Display(Name = "Remember me?")]
-            public bool RememberMe { get; set; }
         }
 
-        public async Task OnGetAsync(string returnUrl = null)
+        /// <summary>Set when the session ended after the idle timeout, to say so on the page.</summary>
+        public bool TimedOut { get; set; }
+
+        public async Task OnGetAsync(string returnUrl = null, bool timeout = false)
         {
+            TimedOut = timeout;
             if (!string.IsNullOrEmpty(ErrorMessage))
             {
                 ModelState.AddModelError(string.Empty, ErrorMessage);
@@ -84,19 +86,18 @@ namespace VotingApp.Areas.Identity.Pages.Account
                 var user = await _userManager.FindByEmailAsync(Input.Email);
                 if (user != null)
                 {
-                    var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
+                    // Never persistent: a staff session ends when the browser closes or after the idle timeout.
+                    var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, isPersistent: false, lockoutOnFailure: true);
                     if (result.Succeeded)
                     {
-                        user.LastLoginDateUtc = DateTime.UtcNow;
-                        user.LastLoginIPAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
-                        await _userManager.UpdateAsync(user);
+                        await SignInRecord.SaveAsync(_userManager, user, HttpContext);
 
                         _logger.LogInformation("User logged in.");
                         return LocalRedirect(returnUrl);
                     }
                     if (result.RequiresTwoFactor)
                     {
-                        return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
+                        return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl });
                     }
                     if (result.IsLockedOut)
                     {

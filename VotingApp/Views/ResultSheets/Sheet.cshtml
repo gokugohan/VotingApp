@@ -48,7 +48,7 @@ else if (ctx.Validation != null && ctx.Validation.Issues.Count > 0)
     </div>
 }
 
-<form asp-action="@(verify ? "Verify" : "Enter")" method="post" autocomplete="off" enctype="multipart/form-data" class="stack-lg" novalidate>
+<form asp-action="@(verify ? "Verify" : "Enter")" method="post" autocomplete="off" enctype="multipart/form-data" class="stack-lg" novalidate data-keep-draft data-draft-restored="@T["The figures you typed before signing in again have been filled back in. Check them before saving."]">
     <div asp-validation-summary="All" class="errors"></div>
     <input type="hidden" asp-for="Form.RoundId" />
     <input type="hidden" asp-for="Form.StationId" />

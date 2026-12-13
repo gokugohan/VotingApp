@@ -1,0 +1,22 @@
+@page
+@model LoginWithRecoveryCodeModel
+@{
+    ViewData["Title"] = T["Sign in with a recovery code"];
+}
+<div class="card auth-card">
+    <form method="post" asp-route-returnUrl="@Model.ReturnUrl" class="card-body">
+        <h1>@T["Sign in with a recovery code"]</h1>
+        <p class="muted small">@T["Enter one of the recovery codes you saved when you set up two-step sign-in. Each code works once."]</p>
+        <div asp-validation-summary="ModelOnly" class="errors"></div>
+        <div class="field">
+            <label asp-for="RecoveryCode">@T["Recovery code"]</label>
+            <input asp-for="RecoveryCode" autocomplete="off" autofocus class="code-input" />
+            <span asp-validation-for="RecoveryCode" class="field-error"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">@Icon.Render("log-in") @T["Sign in"]</button>
+        <p class="hint auth-hint"><a asp-page="./LoginWith2fa" asp-route-returnUrl="@Model.ReturnUrl">@T["Use the code from the app instead"]</a></p>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -16,7 +16,13 @@ How to release (see *Versions and releases* in the README):
 
 ## [Unreleased]
 
+### Added
+- Two-step sign-in with an authenticator app (such as Google or Microsoft Authenticator). It is required for administrators and for staff who may approve, lock or correct sheets: at their next sign-in they are taken to set it up, and they get 10 one-time recovery codes. Others may turn it on under *My account*. An administrator can reset it for someone who lost their phone.
+- Staff are signed out after 30 minutes without activity. Two minutes before, a dialog offers *Stay signed in*; typing on a page counts as activity. Figures typed on a result sheet but not yet saved are filled back in after signing in again.
+
 ### Changed
+- *Keep me signed in on this device* is gone: a staff session never outlives the browser.
+- A disabled account, a password reset or a new role takes effect within a minute instead of up to 30 minutes.
 - In a municipality, the polling stations and result sheets pages fold each administrative post to one line; open one, or *Expand all*. The whole municipality is on one page. Posts stay open when searching, when one post is chosen, or when the list is short.
 - The Candidates page opens on the latest presidential election; *All presidential elections* shows every one. An election not yet voted on lists its ballot, in ballot order with each candidate's note and no figures, and appears on the candidates' profiles as *not yet voted on*.
 
