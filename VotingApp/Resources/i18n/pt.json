@@ -902,5 +902,9 @@
   "Load administrative areas": "Carregar áreas administrativas",
   "Nothing to import: every administrative area is already there.": "Nada a importar: todas as áreas administrativas já existem.",
   "Administrative areas imported: {0} added, {1} names corrected.": "Áreas administrativas importadas: {0} acrescentadas, {1} nomes corrigidos.",
-  "{0} areas were left unchanged because they are placed differently here: check them before using them.": "{0} áreas ficaram inalteradas porque aqui estão colocadas de outra forma: verifique-as antes de as usar."
+  "{0} areas were left unchanged because they are placed differently here: check them before using them.": "{0} áreas ficaram inalteradas porque aqui estão colocadas de outra forma: verifique-as antes de as usar.",
+  "Polling stations in {0} by administrative post": "Mesas de voto em {0} por posto administrativo",
+  "Find a polling station or village": "Procurar uma mesa de voto ou suco",
+  "No polling station or village matches.": "Nenhuma mesa de voto ou suco corresponde.",
+  "{0} of {1} stations reporting": "{0} de {1} mesas reportadas"
 }

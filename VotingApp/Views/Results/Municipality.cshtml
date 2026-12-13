@@ -131,66 +131,137 @@
                 <a class="btn btn-secondary btn-sm" asp-action="Csv" asp-route-id="@s.RoundId">@Icon.Render("download") @T["CSV (all municipalities)"]</a>
             </span>
         </div>
-        <div class="table-wrap">
-            <table class="table table-compact">
-                <caption class="visually-hidden">@T["Published figures for each polling station in {0}", m.Name]</caption>
-                <thead>
-                    <tr>
-                        <th scope="col">@T["Station"]</th>
-                        <th scope="col">@T["Village"]</th>
-                        @foreach (var c in Model.Ballot)
-                        {
-                            <th scope="col" class="num" title="@c.Name">@Short(c)</th>
-                        }
-                        <th scope="col" class="num">@T["Blank"]</th>
-                        <th scope="col" class="num">@T["Invalid"]</th>
-                        <th scope="col">@T["Signed sheet"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var st in Model.Stations)
+        @{
+            var posts = Model.Stations
+                .GroupBy(st => st.AdministrativePost ?? "")
+                .Select((g, i) =>
+                {
+                    var counted = g.Where(st => st.IsCounted).ToList();
+                    var votes = Model.Ballot.ToDictionary(c => c.Id, c => counted.Sum(st => st.Votes.TryGetValue(c.Id, out var v) ? v : 0L));
+                    var valid = votes.Values.Sum();
+                    var leader = valid > 0 ? Model.Ballot.OrderByDescending(c => votes[c.Id]).First() : null;
+                    return new
                     {
-                        <tr class="@(st.IsCounted ? "" : "is-pending")">
-                            <th scope="row">@st.Station</th>
-                            <td>@st.Village<div class="muted small">@st.AdministrativePost</div></td>
-                            @if (st.IsCounted)
-                            {
-                                foreach (var c in Model.Ballot)
-                                {
-                                    <td class="num">@(st.Votes.TryGetValue(c.Id, out var v) ? v.ToString("N0") : "0")</td>
-                                }
-                                <td class="num">@st.BlankVotes.ToString("N0")</td>
-                                <td class="num">@st.InvalidVotes.ToString("N0")</td>
-                                <td>
-                                    @if (st.IsCorrected)
-                                    {
-                                        <span class="badge badge-info" title="@T["Figures changed after national tabulation by a recount or a formal decision."]">@T["Corrected"]</span>
-                                    }
-                                    @if (!string.IsNullOrEmpty(st.ScanPath))
-                                    {
-                                        <a href="@st.ScanPath" target="_blank" rel="noopener">@T["View"] @Icon.Render("external")<span class="visually-hidden"> @T["signed sheet for {0} (opens in a new tab)", st.Station]</span></a>
-                                    }
-                                    else
-                                    {
-                                        <span class="muted">@T["Not uploaded"]</span>
-                                    }
-                                </td>
-                            }
-                            else
-                            {
-                                <td colspan="@(Model.Ballot.Count + 3)">
-                                    <span class="badge">@(st.IsAnnulled ? T["Annulled by a formal decision: not counted"] : st.Status == null ? T["Not yet received"] : T["Received, being checked"])</span>
-                                </td>
-                            }
+                        Id = "post-" + i,
+                        Name = g.Key,
+                        Stations = g.ToList(),
+                        Counted = counted.Count,
+                        Valid = valid,
+                        Leader = leader,
+                        LeaderShare = leader == null ? 0m : Math.Round(votes[leader.Id] * 100m / valid, 1),
+                    };
+                })
+                .ToList();
+        }
+        @if (posts.Count == 0)
+        {
+            <div class="card-body"><p class="empty">@T["No polling stations are registered in this municipality."]</p></div>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <caption class="visually-hidden">@T["Polling stations in {0} by administrative post", m.Name]</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@T["Administrative post"]</th>
+                            <th scope="col" class="num">@T["Stations reporting"]</th>
+                            <th scope="col" class="num">@T["Valid votes"]</th>
+                            <th scope="col">@T["Leading"]</th>
                         </tr>
-                    }
-                    @if (Model.Stations.Count == 0)
-                    {
-                        <tr><td colspan="@(Model.Ballot.Count + 5)" class="empty">@T["No polling stations are registered in this municipality."]</td></tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        @foreach (var post in posts)
+                        {
+                            <tr>
+                                <th scope="row"><a href="#@post.Id" data-open-target>@post.Name</a></th>
+                                <td class="num">@T["{0} of {1}", post.Counted, post.Stations.Count]</td>
+                                <td class="num">@post.Valid.ToString("N0")</td>
+                                <td>@if (post.Leader != null) { <span>@post.Leader.Name</span> <span class="muted">@post.LeaderShare.ToString("0.0")%</span> } else { <span class="muted">@T["No results yet"]</span> }</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card-body station-finder no-print">
+                <label for="station-filter">@T["Find a polling station or village"]</label>
+                <input id="station-filter" type="search" autocomplete="off" placeholder="@T["Type a name…"]" data-filter="#post-groups" data-keep />
+                <p class="muted small" data-filter-empty hidden>@T["No polling station or village matches."]</p>
+            </div>
+
+            <div id="post-groups" class="post-groups">
+                @foreach (var post in posts)
+                {
+                    <details class="post-group" id="@post.Id" data-filter-group>
+                        <summary>
+                            <span class="post-name">@post.Name</span>
+                            <span class="muted small">@T["{0} of {1} stations reporting", post.Counted, post.Stations.Count]@if (post.Leader != null) { <span> · @T["leading: {0}", post.Leader.Name]</span> }</span>
+                        </summary>
+                        <div class="table-wrap">
+                            <table class="table table-compact">
+                                <caption class="visually-hidden">@T["Published figures for each polling station in {0}", post.Name]</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">@T["Station"]</th>
+                                        @foreach (var c in Model.Ballot)
+                                        {
+                                            <th scope="col" class="num" title="@c.Name">@Short(c)</th>
+                                        }
+                                        <th scope="col" class="num">@T["Blank"]</th>
+                                        <th scope="col" class="num">@T["Invalid"]</th>
+                                        <th scope="col">@T["Signed sheet"]</th>
+                                    </tr>
+                                </thead>
+                                @foreach (var village in post.Stations.GroupBy(st => st.Village ?? ""))
+                                {
+                                    <tbody data-filter-text="@village.Key.ToLowerInvariant()">
+                                        <tr class="village-row">
+                                            <th scope="rowgroup" colspan="@(Model.Ballot.Count + 4)">@village.Key <span class="muted small">· @T["{0} of {1} stations reporting", village.Count(st => st.IsCounted), village.Count()]</span></th>
+                                        </tr>
+                                        @foreach (var st in village)
+                                        {
+                                            <tr class="@(st.IsCounted ? "" : "is-pending")" data-filter-text="@st.Station.ToLowerInvariant()">
+                                                <th scope="row">@st.Station</th>
+                                                @if (st.IsCounted)
+                                                {
+                                                    foreach (var c in Model.Ballot)
+                                                    {
+                                                        <td class="num">@(st.Votes.TryGetValue(c.Id, out var v) ? v.ToString("N0") : "0")</td>
+                                                    }
+                                                    <td class="num">@st.BlankVotes.ToString("N0")</td>
+                                                    <td class="num">@st.InvalidVotes.ToString("N0")</td>
+                                                    <td>
+                                                        @if (st.IsCorrected)
+                                                        {
+                                                            <span class="badge badge-info" title="@T["Figures changed after national tabulation by a recount or a formal decision."]">@T["Corrected"]</span>
+                                                        }
+                                                        @if (!string.IsNullOrEmpty(st.ScanPath))
+                                                        {
+                                                            <a href="@st.ScanPath" target="_blank" rel="noopener">@T["View"] @Icon.Render("external")<span class="visually-hidden"> @T["signed sheet for {0} (opens in a new tab)", st.Station]</span></a>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="muted">@T["Not uploaded"]</span>
+                                                        }
+                                                    </td>
+                                                }
+                                                else
+                                                {
+                                                    <td colspan="@(Model.Ballot.Count + 3)">
+                                                        <span class="badge">@(st.IsAnnulled ? T["Annulled by a formal decision: not counted"] : st.Status == null ? T["Not yet received"] : T["Received, being checked"])</span>
+                                                    </td>
+                                                }
+                                            </tr>
+                                        }
+                                    </tbody>
+                                }
+                            </table>
+                        </div>
+                    </details>
+                }
+            </div>
+        }
     </section>
     }
 </div>

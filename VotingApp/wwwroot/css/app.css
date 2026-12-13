@@ -343,6 +343,25 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 .table .actions-cell { text-align: right; white-space: nowrap; }
 .table-compact th, .table-compact td { padding: .45rem .6rem; }
 .table tr.is-pending td { color: var(--muted); }
+
+/* Polling stations of a municipality, by administrative post */
+.station-finder { border-top: 1px solid var(--border); }
+.station-finder input { max-width: 30rem; }
+.station-finder label { font-weight: 700; display: block; margin-bottom: .35rem; }
+.post-groups { border-top: 1px solid var(--border); }
+.post-group { border-bottom: 1px solid var(--border); }
+.post-group > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; padding: .9rem 1.5rem; cursor: pointer; list-style: none; }
+.post-group > summary::-webkit-details-marker { display: none; }
+.post-group > summary::before { content: ""; width: .5rem; height: .5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); align-self: center; transition: transform .15s; }
+.post-group[open] > summary::before { transform: rotate(45deg); }
+.post-group > summary:hover .post-name { text-decoration: underline; }
+.post-group > summary:focus-visible { outline-offset: -3px; }
+.post-name { font-weight: 700; font-size: 1.0625rem; color: var(--link, var(--action)); }
+.post-group[open] > summary { background: var(--surface-2); }
+.table tr.village-row th { background: var(--surface-2); font-weight: 700; border-top: 2px solid var(--border); }
+.table tr.village-row th .muted { font-weight: 400; }
+.post-group tbody th[scope="row"] { white-space: nowrap; }
+@media print { .post-group > summary::before { display: none; } }
 .empty { padding: 3rem 1rem; text-align: center; color: var(--muted); }
 .empty h3 { color: var(--text-2); }
 

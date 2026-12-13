@@ -105,7 +105,14 @@
                         var doc = new DOMParser().parseFromString(html, "text/html");
                         var fresh = doc.querySelector("[data-live]");
                         if (!fresh) return;
+                        var open = Array.prototype.map.call(region.querySelectorAll("details[open][id]"), function (d) { return d.id; });
+                        var kept = {};
+                        region.querySelectorAll("[data-keep][id]").forEach(function (el) { kept[el.id] = el.value; });
+                        var focused = document.activeElement && region.contains(document.activeElement) ? document.activeElement.id : null;
                         region.innerHTML = fresh.innerHTML;
+                        open.forEach(function (id) { var d = document.getElementById(id); if (d) d.open = true; });
+                        Object.keys(kept).forEach(function (id) { var el = document.getElementById(id); if (el) { el.value = kept[id]; applyFilter(el); } });
+                        if (focused && document.getElementById(focused)) document.getElementById(focused).focus();
                         signature = fresh.getAttribute("data-live-signature");
                         setStatus((status && status.getAttribute("data-live-updated") || "Results updated {0}").replace("{0}", new Date().toLocaleTimeString(locale())));
                     });
@@ -116,6 +123,53 @@
         setInterval(tick, 20000);
         document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
     });
+    // A search box with data-filter="#container" narrows the [data-filter-group] sections inside it: a <tbody> whose
+    // data-filter-text matches shows all its rows; otherwise only matching rows show. Groups with a match open.
+    function applyFilter(input) {
+        var container = document.querySelector(input.getAttribute("data-filter"));
+        if (!container) return;
+        var q = input.value.trim().toLowerCase();
+        var any = false;
+        container.querySelectorAll("[data-filter-group]").forEach(function (group) {
+            var groupHit = false;
+            group.querySelectorAll("tbody[data-filter-text]").forEach(function (body) {
+                var bodyHit = !q || body.getAttribute("data-filter-text").indexOf(q) >= 0;
+                var rowHit = false;
+                body.querySelectorAll("tr[data-filter-text]").forEach(function (row) {
+                    var show = bodyHit || row.getAttribute("data-filter-text").indexOf(q) >= 0;
+                    row.hidden = !show;
+                    rowHit = rowHit || show;
+                });
+                body.hidden = !rowHit;
+                groupHit = groupHit || rowHit;
+            });
+            group.hidden = !groupHit;
+            if (q) group.open = groupHit;
+            any = any || groupHit;
+        });
+        var empty = input.parentNode.querySelector("[data-filter-empty]");
+        if (empty) empty.hidden = any;
+    }
+    document.addEventListener("input", function (e) {
+        if (e.target && e.target.matches && e.target.matches("input[data-filter]")) applyFilter(e.target);
+    });
+
+    // A link to a closed <details> opens it (the per-post summary links to its section).
+    function openTarget(hash) {
+        var target = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+        if (target && target.tagName === "DETAILS") target.open = true;
+    }
+    document.addEventListener("click", function (e) {
+        var link = e.target && e.target.closest ? e.target.closest("a[data-open-target]") : null;
+        if (link) openTarget(link.getAttribute("href"));
+    });
+    openTarget(window.location.hash);
+
+    // A printed page shows every section.
+    window.addEventListener("beforeprint", function () {
+        document.querySelectorAll("details.post-group").forEach(function (d) { d.open = true; });
+    });
+
     // Selects marked data-autosubmit submit their form when changed (no inline handlers: see the CSP).
     document.addEventListener("change", function (e) {
         var el = e.target;
