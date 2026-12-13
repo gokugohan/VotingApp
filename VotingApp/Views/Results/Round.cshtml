@@ -5,4 +5,11 @@
 <nav class="breadcrumbs" aria-label="@T["Breadcrumb"]">
     <a asp-controller="Elections" asp-action="Index">@T["Elections"]</a><span aria-hidden="true">/</span><span>@Model.Summary.ElectionName</span>
 </nav>
-<partial name="_RoundResults" model="Model" />
+@if (Model.Upcoming != null)
+{
+    <partial name="_UpcomingRound" model="Model" />
+}
+else
+{
+    <partial name="_RoundResults" model="Model" />
+}

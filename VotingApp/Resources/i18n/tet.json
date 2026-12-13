@@ -1097,5 +1097,12 @@
   "{0} can sign in again.": "{0} bele tama fali.",
   "{0} is disabled and has been signed out.": "{0} dezativa ona no sai ona husi sesaun.",
   "The two passwords do not match.": "Liafuan-pase rua la hanesan.",
-  "Temporary password set for {0}. Share it securely; they can change it under My account.": "Liafuan-pase temporáriu define ona ba {0}. Fahe ho seguru; nia bele muda iha Ha'u-nia konta."
+  "Temporary password set for {0}. Share it securely; they can change it under My account.": "Liafuan-pase temporáriu define ona ba {0}. Fahe ho seguru; nia bele muda iha Ha'u-nia konta.",
+  "Upcoming": "Tuir mai",
+  "Voting under way": "Votasaun la'o hela",
+  "No votes have been counted for this election. Results appear here once counting starts and polling station sheets are approved.": "Seidauk sura votu ba eleisaun ida-ne'e. Rezultadu sei mosu iha ne'e bainhira kontajen hahú no ata estasaun votasaun nian aprova ona.",
+  "{0} on the ballot": "{0} iha boletin",
+  "The ballot has not been set yet.": "Seidauk define boletin.",
+  "Version {0}": "Versaun {0}",
+  "build {0}": "kompilasaun {0}"
 }

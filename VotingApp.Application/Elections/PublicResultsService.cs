@@ -13,6 +13,11 @@ using VotingApp.Domain.Entities;
 
 namespace VotingApp.Application.Elections
 {
+    /// <summary>A round before counting: what voters will see on the ballot.</summary>
+    public sealed record UpcomingRound(DateTime VotingDate, ElectionStatus Status, string Notes, IReadOnlyList<UpcomingContestant> Ballot);
+
+    public sealed record UpcomingContestant(int Position, string Name, string Acronym, string Note, Guid? CandidateId);
+
     public sealed record BallotContestant(Guid Id, string Name, string Acronym, int BallotPosition);
 
     public sealed record MunicipalityResult(
@@ -146,6 +151,25 @@ namespace VotingApp.Application.Elections
                 .OrderByDescending(r => r.VotingDate).ThenByDescending(r => r.Number)
                 .Select(r => new PublishedRound(r.Id, r.ElectionId, r.Election.Name, r.Number, r.Status, r.VotingDate))
                 .ToListAsync());
+
+        /// <summary>
+        /// A round that has not been counted yet (set-up or voting): its date, the election's notes and the ballot
+        /// with each contestant's note. Null once counting starts or for imported history.
+        /// </summary>
+        public async Task<UpcomingRound> GetUpcomingAsync(Guid roundId, CancellationToken ct = default)
+        {
+            var round = await db.ElectionRounds.AsNoTracking()
+                .Where(r => r.Id == roundId && r.Status < ElectionStatus.Counting)
+                .Select(r => new { r.VotingDate, r.Status, r.Election.Notes })
+                .FirstOrDefaultAsync(ct);
+            if (round == null) return null;
+            var ballot = await db.RoundContestants.AsNoTracking()
+                .Where(rc => rc.ElectionRoundId == roundId)
+                .OrderBy(rc => rc.BallotPosition)
+                .Select(rc => new UpcomingContestant(rc.BallotPosition, rc.Contestant.Name, rc.Contestant.Acronym, rc.Contestant.Description, rc.Contestant.CandidateId))
+                .ToListAsync(ct);
+            return new UpcomingRound(round.VotingDate, round.Status, round.Notes, ballot);
+        }
 
         public Task<IReadOnlyList<BallotContestant>> GetBallotAsync(Guid roundId, CancellationToken ct = default) =>
             cache.GetOrBuildAsync<IReadOnlyList<BallotContestant>>(roundId, "ballot", async () => await db.RoundContestants.AsNoTracking()

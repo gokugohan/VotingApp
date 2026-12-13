@@ -239,6 +239,7 @@ img { max-width: 100%; height: auto; }
 .site-footer h2 { color: #fff; font-size: 1rem; margin-bottom: .6rem; }
 .site-footer a { color: #fff; }
 .site-footer a:hover { color: #fff; text-decoration-thickness: 2px; }
+.footer-version { margin: 1.5rem 0 0; font-size: .8125rem; color: var(--brand-soft); }
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
 .site-footer p { margin: 0; max-width: 34rem; }
 .footer-grid { display: grid; gap: 2rem; }
@@ -463,6 +464,12 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 
 /* Secondary table columns left out on phones, where the table would otherwise scroll sideways. */
 @media (max-width: 599px) { .hide-narrow { display: none; } }
+
+/* ---- Upcoming round: the ballot before voting day ---- */
+.ballot-list { list-style: none; margin: 0; padding: 0; }
+.ballot-list li { display: flex; gap: 1rem; align-items: flex-start; padding: .85rem 1.25rem; border-top: 1px solid var(--border); }
+.ballot-number { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2, #eef2f6); font-weight: 700; }
+.ballot-name { font-weight: 600; }
 
 /* ---- Users ---- */
 .user-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); align-items: start; }

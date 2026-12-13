@@ -1,0 +1,52 @@
+@model RoundResultsPage
+@{
+    var s = Model.Summary;
+    var u = Model.Upcoming;
+    var typeLabel = s.Type == ElectionType.Presidential ? T["Presidential election"] : T["Parliamentary election"];
+}
+@* A round that has not been counted: no figures at all, only what is known before voting day. *@
+<div class="stack-lg">
+    <div class="page-header" style="margin-bottom:0">
+        <div class="eyebrow">@typeLabel@(s.RoundNumber > 1 ? " · " + T["Runoff"] : "")</div>
+        <h1>@s.ElectionName</h1>
+        <div class="cluster small">
+            <span class="badge badge-info">@Icon.Render("vote") @(u.Status == ElectionStatus.Voting ? T["Voting under way"] : T["Upcoming"])</span>
+            <span class="muted">@T["Voting day {0}", T.Date(u.VotingDate)]</span>
+        </div>
+    </div>
+
+    <div class="alert alert-info">@Icon.Render("info") <div>@T["No votes have been counted for this election. Results appear here once counting starts and polling station sheets are approved."]</div></div>
+
+    <section class="card" aria-labelledby="ballot-title">
+        <div class="card-header">
+            <h2 id="ballot-title">@(s.Type == ElectionType.Presidential ? T["Candidates"] : T["Parties and coalitions"])</h2>
+            <span class="muted small">@T["{0} on the ballot", u.Ballot.Count]</span>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(u.Notes))
+        {
+            <div class="card-body small muted" style="padding-bottom:0">@u.Notes</div>
+        }
+        @if (u.Ballot.Count == 0)
+        {
+            <div class="card-body"><p class="empty">@T["The ballot has not been set yet."]</p></div>
+        }
+        else
+        {
+            <ol class="ballot-list">
+                @foreach (var c in u.Ballot)
+                {
+                    <li>
+                        <span class="ballot-number" aria-hidden="true">@c.Position</span>
+                        <div>
+                            <div class="ballot-name">
+                                @if (c.CandidateId.HasValue) { <a asp-controller="Candidates" asp-action="Details" asp-route-id="@c.CandidateId">@c.Name</a> } else { @c.Name }
+                                @if (!string.IsNullOrEmpty(c.Acronym)) { <span class="muted">(@c.Acronym)</span> }
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(c.Note)) { <div class="small muted">@c.Note</div> }
+                        </div>
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+</div>

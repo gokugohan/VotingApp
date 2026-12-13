@@ -197,6 +197,8 @@ namespace VotingApp.Web
             app.UseRateLimiter();
 
             app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+            // Which release is running: for support, monitoring and checking a deployment went out.
+            app.MapGet("/version", () => Results.Json(new { version = AppVersion.Current.Version, commit = AppVersion.Current.Commit })).AllowAnonymous();
             app.MapHealthChecks("/health/ready", new HealthCheckOptions { Predicate = check => check.Tags.Contains("ready") });
             app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
             app.MapRazorPages();

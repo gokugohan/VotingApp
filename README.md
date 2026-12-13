@@ -153,3 +153,19 @@ Before an election, follow [the election runbook](ops/RUNBOOK.md): passwords, a 
 A results-night load test (public visitors plus clerks entering sheets, with pass/fail thresholds) lives in [`loadtest/`](loadtest/README.md).
 
 `.github/workflows/ci.yml` builds and tests, fails on vulnerable NuGet packages, checks that migrations match the model, publishes an idempotent migration SQL script as an artifact, builds the container image on every PR and pushes it to `ghcr.io` on `master` and tags. Dependabot keeps NuGet, Actions and the base image current.
+
+## Versions and releases
+
+The application has one version number, `VersionPrefix` in `Directory.Build.props` (MAJOR.MINOR.PATCH, [semver](https://semver.org)). The build adds the git commit. The running version is shown in the page footer and returned by `GET /version` (`{"version":"0.9.0","commit":"…"}`), so anyone can see which release is live.
+
+[`CHANGELOG.md`](CHANGELOG.md) lists what each release changed. The *Unreleased* section collects changes as they are made.
+
+To release:
+
+1. Set `VersionPrefix`.
+2. Turn *Unreleased* into `## [X.Y.Z] - date`.
+3. Commit, tag the commit `vX.Y.Z`, and push the tag.
+
+CI refuses a tag that does not match `VersionPrefix` or has no changelog section. Otherwise it publishes the image as `ghcr.io/…/votingapp:X.Y.Z`, next to the commit tag. A test also checks that the build and the changelog carry the version.
+
+Versions 0.x are pilot releases. 1.0.0 is meant to be the first release the electoral authorities approve.

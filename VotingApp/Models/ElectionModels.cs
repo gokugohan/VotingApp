@@ -179,6 +179,9 @@ namespace VotingApp.Models
         public IReadOnlyList<PartyElected> Elected { get; set; }
         /// <summary>Same round of the previous election of this type, if any.</summary>
         public ResultsComparison Comparison { get; set; }
+
+        /// <summary>Set while the round has not been counted: the page shows the ballot instead of results.</summary>
+        public UpcomingRound Upcoming { get; set; }
     }
 
     public class PartyListForm

@@ -1097,5 +1097,12 @@
   "{0} can sign in again.": "{0} pode voltar a entrar.",
   "{0} is disabled and has been signed out.": "{0} está desativada e a sessão foi terminada.",
   "The two passwords do not match.": "As duas palavras-passe não coincidem.",
-  "Temporary password set for {0}. Share it securely; they can change it under My account.": "Palavra-passe temporária definida para {0}. Partilhe-a de forma segura; pode alterá-la em A minha conta."
+  "Temporary password set for {0}. Share it securely; they can change it under My account.": "Palavra-passe temporária definida para {0}. Partilhe-a de forma segura; pode alterá-la em A minha conta.",
+  "Upcoming": "Próxima",
+  "Voting under way": "Votação a decorrer",
+  "No votes have been counted for this election. Results appear here once counting starts and polling station sheets are approved.": "Ainda não foram contados votos nesta eleição. Os resultados aparecem aqui quando a contagem começar e as atas das mesas de voto forem aprovadas.",
+  "{0} on the ballot": "{0} no boletim",
+  "The ballot has not been set yet.": "O boletim ainda não foi definido.",
+  "Version {0}": "Versão {0}",
+  "build {0}": "compilação {0}"
 }

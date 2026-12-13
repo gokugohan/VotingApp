@@ -58,6 +58,7 @@ namespace VotingApp.Controllers
                 PagePath = pagePath,
                 Elected = elected,
                 Comparison = summary.SheetsCounted == 0 ? null : await comparisons.GetAsync(roundId),
+                Upcoming = summary.IsImported || summary.RoundStatus >= ElectionStatus.Counting ? null : await publicResults.GetUpcomingAsync(roundId),
             };
         }
 

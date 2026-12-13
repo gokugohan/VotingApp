@@ -16,7 +16,9 @@ COPY VotingApp.Domain/ VotingApp.Domain/
 COPY VotingApp.Application/ VotingApp.Application/
 COPY VotingApp.Infrastructure/ VotingApp.Infrastructure/
 COPY VotingApp/ VotingApp/
-RUN dotnet publish VotingApp/VotingApp.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false
+# The git commit the image is built from (CI passes it; .git is not copied into the image).
+ARG SOURCE_REVISION=
+RUN dotnet publish VotingApp/VotingApp.csproj -c Release -o /app/publish --no-restore /p:UseAppHost=false /p:SourceRevisionId=$SOURCE_REVISION
 
 # ---- Runtime ----
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime

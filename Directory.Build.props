@@ -1,6 +1,13 @@
 <Project>
   <!-- Shared settings for every project in the solution. -->
   <PropertyGroup>
+    <!--
+      The application's version (MAJOR.MINOR.PATCH, https://semver.org): the one number for the whole release,
+      shown in the page footer and at /version. Change it here, add the release to CHANGELOG.md and tag the
+      commit vMAJOR.MINOR.PATCH. 0.x while the service is a pilot; 1.0.0 is the first release the electoral
+      authorities approve. The build adds the git commit (e.g. 0.9.0+2b2ea03...).
+    -->
+    <VersionPrefix>0.9.0</VersionPrefix>
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
