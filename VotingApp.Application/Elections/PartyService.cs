@@ -12,7 +12,18 @@ namespace VotingApp.Application.Elections
 {
     public sealed record PartyInput(string Name, string Acronym, PartyKind Kind, string Notes);
 
-    public sealed record PartySummary(Party Party, int Elections);
+    /// <summary>A registry record; for a coalition, the member parties of the latest election it stood in.</summary>
+    public sealed record PartySummary(Party Party, int Elections, IReadOnlyList<MemberParty> Members = null);
+
+    public sealed record MemberParty(Guid PartyId, string Name, string Acronym)
+    {
+        public string Label => string.IsNullOrEmpty(Acronym) ? Name : Acronym;
+    }
+
+    /// <summary>A coalition in one election, with its member parties and where that list comes from.</summary>
+    public sealed record CoalitionInElection(
+        Guid ElectionId, string ElectionName, DateTime ElectionDate, Guid ContestantId, string CoalitionName, Guid? CoalitionPartyId,
+        IReadOnlyList<MemberParty> Members, string Source, string SourceUrl);
 
     /// <summary>One election a party contested, with its published (approved) result.</summary>
     public sealed record PartyHistoryRow(
@@ -41,7 +52,69 @@ namespace VotingApp.Application.Elections
                 .GroupBy(c => c.PartyId)
                 .Select(g => new { PartyId = g.Key.Value, Count = g.Select(c => c.ElectionId).Distinct().Count() })
                 .ToDictionaryAsync(x => x.PartyId, x => x.Count, ct);
-            return parties.Select(p => new PartySummary(p, counts.TryGetValue(p.Id, out var n) ? n : 0)).ToList();
+            var members = (await CoalitionsAsync(db.Contestants.Where(c => c.PartyId != null && c.Members.Any()), ct))
+                .GroupBy(c => c.CoalitionPartyId.Value)
+                .ToDictionary(g => g.Key, g => g.OrderByDescending(c => c.ElectionDate).First().Members);
+            return parties.Select(p => new PartySummary(p, counts.TryGetValue(p.Id, out var n) ? n : 0,
+                members.TryGetValue(p.Id, out var m) ? m : null)).ToList();
+        }
+
+        /// <summary>The coalition's member parties in each election it stood in, newest first.</summary>
+        public Task<List<CoalitionInElection>> GetMembershipsAsync(Guid coalitionPartyId, CancellationToken ct = default) =>
+            CoalitionsAsync(db.Contestants.Where(c => c.PartyId == coalitionPartyId && c.Members.Any()), ct);
+
+        /// <summary>The coalitions this party stood in, newest first.</summary>
+        public Task<List<CoalitionInElection>> GetCoalitionsJoinedAsync(Guid partyId, CancellationToken ct = default) =>
+            CoalitionsAsync(db.Contestants.Where(c => c.Members.Any(m => m.PartyId == partyId)), ct);
+
+        /// <summary>The member parties of each election's coalition contestants.</summary>
+        public async Task<Dictionary<Guid, IReadOnlyList<MemberParty>>> GetMembersByContestantAsync(Guid electionId, CancellationToken ct = default) =>
+            (await CoalitionsAsync(db.Contestants.Where(c => c.ElectionId == electionId && c.Members.Any()), ct))
+                .ToDictionary(c => c.ContestantId, c => c.Members);
+
+        private async Task<List<CoalitionInElection>> CoalitionsAsync(IQueryable<Contestant> contestants, CancellationToken ct)
+        {
+            var rows = await contestants.AsNoTracking()
+                .Select(c => new
+                {
+                    c.ElectionId, ElectionName = c.Election.Name, c.Election.ElectionDate, c.Id, c.Name, c.PartyId, c.MembersSource, c.MembersSourceUrl,
+                    Members = c.Members.OrderBy(m => m.Order).Select(m => new MemberParty(m.PartyId, m.Party.Name, m.Party.Acronym)).ToList(),
+                })
+                .ToListAsync(ct);
+            return rows.Select(r => new CoalitionInElection(r.ElectionId, r.ElectionName, r.ElectionDate, r.Id, r.Name, r.PartyId,
+                    r.Members, r.MembersSource, r.MembersSourceUrl))
+                .OrderByDescending(r => r.ElectionDate).ThenBy(r => r.CoalitionName).ToList();
+        }
+
+        /// <summary>
+        /// Sets the member parties of a coalition on an election's ballot. Members are registry parties, not coalitions;
+        /// the list of an imported election is the published one and cannot be changed here.
+        /// </summary>
+        public async Task<OperationResult> SetMembersAsync(Guid contestantId, IReadOnlyList<Guid> partyIds, CancellationToken ct = default)
+        {
+            var contestant = await db.Contestants.Include(c => c.Election).Include(c => c.Members)
+                .FirstOrDefaultAsync(c => c.Id == contestantId, ct);
+            if (contestant == null) return OperationResult.NotFound("Contestant not found.");
+            if (contestant.Type != ContestantType.Coalition)
+                return OperationResult.Fail(FailureKind.Validation, "Only a coalition has member parties.");
+            if (contestant.Election.ImportKey != null)
+                return OperationResult.Fail(FailureKind.Validation, "Imported results are read-only.");
+            var ids = (partyIds ?? Array.Empty<Guid>()).Distinct().ToList();
+            var found = await db.Parties.Where(p => ids.Contains(p.Id)).Select(p => new { p.Id, p.Kind }).ToListAsync(ct);
+            if (found.Count != ids.Count) return OperationResult.NotFound("Party not found.");
+            if (found.Any(p => p.Kind == PartyKind.Coalition))
+                return OperationResult.Fail(FailureKind.Validation, "A coalition's members are parties, not other coalitions.");
+            if (contestant.PartyId.HasValue && ids.Contains(contestant.PartyId.Value))
+                return OperationResult.Fail(FailureKind.Validation, "A coalition cannot be its own member.");
+
+            db.CoalitionMembers.RemoveRange(contestant.Members);
+            var order = 0;
+            foreach (var id in ids)
+                db.CoalitionMembers.Add(new CoalitionMember { Id = Guid.NewGuid(), ContestantId = contestant.Id, PartyId = id, Order = ++order });
+            await db.SaveChangesAsync(ct);
+            foreach (var roundId in await db.ElectionRounds.Where(r => r.ElectionId == contestant.ElectionId).Select(r => r.Id).ToListAsync(ct))
+                results.Invalidate(roundId);
+            return OperationResult.Success();
         }
 
         public Task<Party> GetAsync(Guid id, CancellationToken ct = default) =>

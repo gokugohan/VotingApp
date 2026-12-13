@@ -32,6 +32,7 @@ namespace VotingApp.Application.Abstractions
         DbSet<UserAreaAssignment> UserAreaAssignments { get; }
         DbSet<ElectionStation> ElectionStations { get; }
         DbSet<Party> Parties { get; }
+        DbSet<CoalitionMember> CoalitionMembers { get; }
         DbSet<SheetSubmission> SheetSubmissions { get; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

@@ -45,6 +45,7 @@ namespace VotingApp.Infrastructure.Persistence
         public DbSet<UserAreaAssignment> UserAreaAssignments { get; set; }
         public DbSet<ElectionStation> ElectionStations { get; set; }
         public DbSet<Party> Parties { get; set; }
+        public DbSet<CoalitionMember> CoalitionMembers { get; set; }
         public DbSet<SheetSubmission> SheetSubmissions { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)

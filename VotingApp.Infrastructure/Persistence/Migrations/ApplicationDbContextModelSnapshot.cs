@@ -155,6 +155,31 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("VotingApp.Domain.Elections.CoalitionMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ContestantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("PartyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PartyId");
+
+                    b.HasIndex("ContestantId", "PartyId")
+                        .IsUnique();
+
+                    b.ToTable("CoalitionMembers");
+                });
+
             modelBuilder.Entity("VotingApp.Domain.Elections.Contestant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -178,6 +203,14 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
                     b.Property<string>("LogoPath")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("MembersSource")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("MembersSourceUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -1031,6 +1064,25 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("VotingApp.Domain.Elections.CoalitionMember", b =>
+                {
+                    b.HasOne("VotingApp.Domain.Elections.Contestant", "Contestant")
+                        .WithMany("Members")
+                        .HasForeignKey("ContestantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VotingApp.Domain.Elections.Party", "Party")
+                        .WithMany()
+                        .HasForeignKey("PartyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Contestant");
+
+                    b.Navigation("Party");
+                });
+
             modelBuilder.Entity("VotingApp.Domain.Elections.Contestant", b =>
                 {
                     b.HasOne("VotingApp.Domain.Entities.Candidate", "Candidate")
@@ -1239,6 +1291,8 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("VotingApp.Domain.Elections.Contestant", b =>
                 {
                     b.Navigation("ListCandidates");
+
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("VotingApp.Domain.Elections.Election", b =>

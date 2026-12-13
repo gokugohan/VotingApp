@@ -72,6 +72,10 @@ namespace VotingApp.Domain.Elections
         public string LogoPath { get; set; }
         public string Description { get; set; }
 
+        /// <summary>A coalition: where its membership comes from (for imported elections), shown with the members.</summary>
+        public string MembersSource { get; set; }
+        public string MembersSourceUrl { get; set; }
+
         /// <summary>Presidential: the candidate's lasting profile (photo, biography; links results across elections).</summary>
         public Guid? CandidateId { get; set; }
         public Candidate Candidate { get; set; }
@@ -82,6 +86,20 @@ namespace VotingApp.Domain.Elections
 
         /// <summary>Parliamentary: the ordered closed list.</summary>
         public ICollection<PartyListCandidate> ListCandidates { get; set; } = new List<PartyListCandidate>();
+
+        /// <summary>A coalition: the parties that formed it for this election, in the order the source gives them.</summary>
+        public ICollection<CoalitionMember> Members { get; set; } = new List<CoalitionMember>();
+    }
+
+    /// <summary>A party within a coalition contestant. Membership belongs to one election: coalitions change between them.</summary>
+    public class CoalitionMember
+    {
+        public Guid Id { get; set; }
+        public Guid ContestantId { get; set; }
+        public Contestant Contestant { get; set; }
+        public Guid PartyId { get; set; }
+        public Party Party { get; set; }
+        public int Order { get; set; }
     }
 
     public class RoundContestant

@@ -24,9 +24,15 @@
                 @foreach (var row in Model)
                 {
                     <tr>
-                        <th scope="row"><a asp-action="Details" asp-route-id="@row.Party.Id">@row.Party.Name</a></th>
+                        <th scope="row">
+                            <a asp-action="Details" asp-route-id="@row.Party.Id">@row.Party.Name</a>
+                            @if (row.Members?.Count > 0)
+                            {
+                                <div class="coalition-members">@T["Members:"] @string.Join(", ", row.Members.Select(m => m.Label))</div>
+                            }
+                        </th>
                         <td>@row.Party.Acronym</td>
-                        <td>@T[row.Party.Kind.ToString()]</td>
+                        <td>@if (row.Party.Kind == PartyKind.Coalition) { <partial name="_KindBadge" model="true" /> } else { @T["Party"] }</td>
                         <td class="num">@row.Elections</td>
                     </tr>
                 }

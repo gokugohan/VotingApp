@@ -63,7 +63,15 @@ namespace VotingApp.Controllers
             var blocked = string.Join(", ", outcomes.Where(o => !o.Imported && o.Reason != "Already imported.").Select(o => o.Name));
             if (blocked.Length > 0)
                 Flash($"Not imported because an election with the same name already exists: {blocked}", error: true);
-            Flash(count == 0 ? "Nothing to import: every historical election is already there." : $"Historical elections imported: {count}.");
+            var renamed = await importer.ApplyPartyNamesAsync(HttpContext.RequestAborted);
+            var coalitions = outcomes.Sum(o => o.CoalitionsUpdated);
+            // One success message holds every part (each is translated on its own).
+            var parts = new List<string>();
+            if (count > 0) parts.Add(T.Message($"Historical elections imported: {count}."));
+            if (coalitions > 0) parts.Add(T.Message($"Member parties added to coalitions of elections imported earlier: {coalitions}."));
+            if (renamed > 0) parts.Add(T.Message($"Full names given to parties and coalitions: {renamed}."));
+            if (parts.Count == 0) parts.Add(T.Message("Nothing to import: every historical election is already there."));
+            TempData["Success"] = string.Join(" ", parts);
             return RedirectToAction(nameof(History));
         }
 
@@ -98,6 +106,7 @@ namespace VotingApp.Controllers
             ViewData["Roster"] = await rosters.GetForElectionAsync(id, HttpContext.RequestAborted);
             var registry = (await parties.ListAsync(HttpContext.RequestAborted)).Select(p => p.Party).ToList();
             ViewData["Parties"] = registry;
+            ViewData["Members"] = await parties.GetMembersByContestantAsync(id, HttpContext.RequestAborted);
             return View(election);
         }
 
@@ -124,6 +133,17 @@ namespace VotingApp.Controllers
         {
             var result = await parties.LinkContestantAsync(contestantId, partyId, HttpContext.RequestAborted);
             Flash(result.Succeeded ? "Party link updated." : result.Error, error: !result.Succeeded);
+            return RedirectToAction(nameof(Details), new { id = electionId });
+        }
+
+        /// <summary>The member parties of a coalition on this election's ballot.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = Permissions.ManageElections)]
+        public async Task<IActionResult> SetMembers(Guid electionId, Guid contestantId, List<Guid> partyIds)
+        {
+            var result = await parties.SetMembersAsync(contestantId, partyIds, HttpContext.RequestAborted);
+            Flash(result.Succeeded ? "Coalition members saved." : result.Error, error: !result.Succeeded);
             return RedirectToAction(nameof(Details), new { id = electionId });
         }
 

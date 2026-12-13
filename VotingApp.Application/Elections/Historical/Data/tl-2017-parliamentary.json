@@ -17,8 +17,15 @@
      "ballot": 1,
      "name": "BUP",
      "acronym": "BUP",
-     "type": "Party",
-     "party": "BUP"
+     "type": "Coalition",
+     "party": "BUP",
+     "members": [
+      "PMD",
+      "PLPA",
+      "PDRT"
+     ],
+     "membersSource": "IRI election observation report, Timor-Leste parliamentary elections of 22 July 2017",
+     "membersSourceUrl": "https://www.iri.org/wp-content/uploads/2021/12/final_election_observation_report_timor-leste_2017-1.pdf"
     },
     {
      "ballot": 2,

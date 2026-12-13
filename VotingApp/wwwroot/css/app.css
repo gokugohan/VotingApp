@@ -329,6 +329,19 @@ input[type=file] { font: inherit; }
 .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
 .badge-bad { background: var(--bad-bg); color: var(--bad-text); }
 .badge-info { background: var(--info-bg); color: var(--info-text); }
+/* A coalition: outlined, so it reads as a kind of contestant rather than a status. */
+.badge-coalition { background: transparent; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--border-strong); font-size: .75rem; padding: .05rem .45rem; vertical-align: .1em; }
+.full-name { display: block; font-size: .875rem; font-weight: 400; color: var(--text-2); }
+.coalition-members { display: block; font-size: .8125rem; font-weight: 400; color: var(--muted); }
+.coalition-elections { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.coalition-election h3 { font-size: 1rem; margin: 0 0 .5rem; }
+.member-list { list-style: none; margin: 0 0 .5rem; padding: 0; }
+.member-list li { padding: .3rem 0; border-bottom: 1px solid var(--border); }
+.member-editor { margin-top: .35rem; font-weight: 400; }
+.member-editor summary { cursor: pointer; color: var(--action); font-size: .875rem; }
+.member-editor fieldset { border: 0; margin: .5rem 0; padding: 0; }
+.check-grid { display: grid; gap: .25rem .75rem; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); }
+.check-grid .check { display: flex; gap: .4rem; align-items: center; font-size: .875rem; font-weight: 400; }
 .badge .dot { width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
 
 /* ---------- Tables ---------- */

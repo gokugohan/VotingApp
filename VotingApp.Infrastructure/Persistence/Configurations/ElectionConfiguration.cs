@@ -42,10 +42,20 @@ namespace VotingApp.Infrastructure.Persistence.Configurations
                 e.Property(x => x.Acronym).HasMaxLength(30);
                 e.Property(x => x.LogoPath).HasMaxLength(300);
                 e.Property(x => x.Description).HasMaxLength(2000);
+                e.Property(x => x.MembersSource).HasMaxLength(300);
+                e.Property(x => x.MembersSourceUrl).HasMaxLength(500);
                 e.HasIndex(x => new { x.ElectionId, x.Name }).IsUnique();
                 e.HasOne(x => x.Candidate).WithMany().HasForeignKey(x => x.CandidateId).OnDelete(DeleteBehavior.Restrict);
                 e.HasOne(x => x.Party).WithMany().HasForeignKey(x => x.PartyId).OnDelete(DeleteBehavior.Restrict);
                 e.HasMany(x => x.ListCandidates).WithOne(l => l.Contestant).HasForeignKey(l => l.ContestantId).OnDelete(DeleteBehavior.Cascade);
+                e.HasMany(x => x.Members).WithOne(m => m.Contestant).HasForeignKey(m => m.ContestantId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<CoalitionMember>(e =>
+            {
+                e.HasOne(x => x.Party).WithMany().HasForeignKey(x => x.PartyId).OnDelete(DeleteBehavior.Restrict);
+                e.HasIndex(x => new { x.ContestantId, x.PartyId }).IsUnique();
+                e.HasIndex(x => x.PartyId);
             });
 
             builder.Entity<RoundContestant>(e =>

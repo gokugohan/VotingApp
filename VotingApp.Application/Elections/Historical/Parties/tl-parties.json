@@ -1,0 +1,208 @@
+{
+ "note": "Full names as printed in the sources; English names from the English Wikipedia list of political parties in Timor-Leste (AMP: the 2018 election article). Applied to registry records still named by their acronym.",
+ "parties": [
+  {
+   "acronym": "AMP",
+   "name": "Aliança para Mudança e Progresso",
+   "englishName": "Alliance for Change and Progress",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "FDD",
+   "name": "Frenti Dezenvolvimentu Demokratiku",
+   "englishName": null,
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "MDN",
+   "name": "Movimentu Dezenvolvimentu Nasional",
+   "englishName": null,
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "MSD",
+   "name": "Movimento Social Democrata",
+   "englishName": null,
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "BUP",
+   "name": "Bloku Unidade Popular",
+   "englishName": null,
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2017",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2017"
+  },
+  {
+   "acronym": "APMT",
+   "name": "Associação Popular Monarquia Timorense",
+   "englishName": "Timorese People's Monarchist Association",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "CASDT",
+   "name": "Centro Acção Social Democrata Timorense",
+   "englishName": "Timorese Social Democratic Action Center",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "CNRT",
+   "name": "Congresso Nacional da Reconstrução Timorense",
+   "englishName": "National Congress for Timorese Reconstruction",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "FRENTI-MUDANÇA",
+   "name": "Frenti-Mudança",
+   "englishName": "Front for National Reconstruction of Timor-Leste – Change",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "FRETILIN",
+   "name": "Frente Revolucionária do Timor-Leste Independente",
+   "englishName": "Revolutionary Front for an Independent East Timor",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "KHUNTO",
+   "name": "Kmanek Haburas Unidade Nasional Timor Oan",
+   "englishName": "Enrich the National Unity of the Sons of Timor",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "MLPM",
+   "name": "Movimentu Libertasaun ba Povu Maubere",
+   "englishName": "Freedom Movement for the Maubere People",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PD",
+   "name": "Partido Democrático",
+   "englishName": "Democratic Party",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2017",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2017"
+  },
+  {
+   "acronym": "PDC",
+   "name": "Partido Democrata Cristão",
+   "englishName": "Christian Democratic Party",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PDN",
+   "name": "Partido do Desenvolvimento Nacional",
+   "englishName": "Party of National Development",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PDP",
+   "name": "Partido do Desenvolvimento Popular",
+   "englishName": "People's Party of Development",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PEP",
+   "name": "Partido Esperança da Pátria",
+   "englishName": "Hope of the Fatherland Party",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PLP",
+   "name": "Partidu Libertasaun Popular",
+   "englishName": "People's Liberation Party",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PLPA",
+   "name": "Partidu Liberta Povu Aileba",
+   "englishName": "People's Freedom Party of the Aileba",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PR",
+   "name": "Partidu Republikanu",
+   "englishName": "Republican Party",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PSD",
+   "name": "Partido Social Democrata",
+   "englishName": "Social Democratic Party",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PST",
+   "name": "Partido Socialista de Timor",
+   "englishName": "Socialist Party of Timor",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PTD",
+   "name": "Partido Timorense Democrático",
+   "englishName": "Timorese Democratic Party",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PUDD",
+   "name": "Partidu Unidade Dezenvolvimentu Demokratiku",
+   "englishName": "Democratic Unity Development Party",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PVT",
+   "name": "Partido os Verdes de Timor",
+   "englishName": "Green Party of Timor",
+   "source": "Wikipedia, List of political parties in Timor-Leste",
+   "sourceUrl": "https://en.wikipedia.org/wiki/List_of_political_parties_in_Timor-Leste"
+  },
+  {
+   "acronym": "UDT",
+   "name": "União Democrática Timorense",
+   "englishName": "Timorese Democratic Union",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "UNDERTIM",
+   "name": "União Nacional Democrática de Resistência Timorense",
+   "englishName": "National Unity of Timorese Resistance",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PMD",
+   "name": "Partido Milénio Democrático",
+   "englishName": "Millennium Democratic Party",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  },
+  {
+   "acronym": "PDRT",
+   "name": "Partido Democrática Republica de Timor",
+   "englishName": "Democratic Republic of Timor Party",
+   "source": "Wikipedia (de), Parlamentswahlen in Osttimor 2018",
+   "sourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+  }
+ ]
+}

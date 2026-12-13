@@ -43,6 +43,10 @@ Package versions are managed centrally in `Directory.Packages.props`.
 
 **Parties over time.** Parties and coalitions have one lasting record (*Manage → Parties and coalitions*). When a party is put on a parliamentary ballot, pick its record (or type a new name and a record is created; names are matched ignoring case). A contestant can be re-linked later if a name was spelled differently. Results pages then show each contestant's change against the same round of the previous election of the same type (presidential candidates are matched through their candidate profile), and each party has a public history page.
 
+**Coalitions.** A coalition is a contestant of type *Coalition* with its member parties, recorded per election because coalitions change between elections. Election managers choose the members on the election page (members are registry parties, not other coalitions). Coalitions are marked in results, the party list and party pages; a coalition's page lists its members in each election with the source, and a party's page lists the coalitions it stood in. The historical datasets include the 2017 (BUP) and 2018 (AMP, FDD, MDN, MSD) coalitions with their sources; for elections imported before, *Import* under *Elections → Historical results* adds the members without touching the results.
+
+**Full names.** The ballots show acronyms (AMP, FDD…). The full name of each party and coalition in the historical datasets, with an English name where the source gives one, ships in `VotingApp.Application/Elections/Historical/Parties/tl-parties.json` with its source. The import gives these names to registry records still named by their acronym; a name a manager has changed is kept. Results show the full name under the acronym.
+
 **Polling stations per election.** When an election opens, it keeps its own copy of the polling station list (name, village, post, municipality). Stations added, moved, renamed or closed afterwards never change an election that is running or decided; they apply to elections that open later. A station cannot be deleted while an uncertified election uses it.
 
 ### Public results (open data)

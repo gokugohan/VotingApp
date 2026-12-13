@@ -25,7 +25,8 @@ namespace VotingApp.Application.Elections.Historical
 
     /// <param name="Party">Acronym of the lasting party or coalition record (parliamentary).</param>
     /// <param name="Candidate">Name of the lasting candidate profile (presidential), the same person across elections.</param>
-    public sealed record HistoricalContestant(int Ballot, string Name, string Acronym, ContestantType Type, string Party, string Candidate);
+    public sealed record HistoricalContestant(int Ballot, string Name, string Acronym, ContestantType Type, string Party, string Candidate,
+        IReadOnlyList<string> Members = null, string MembersSource = null, string MembersSourceUrl = null);
 
     /// <param name="Votes">Votes per contestant, keyed by ballot number.</param>
     public sealed record HistoricalUnit(
@@ -33,7 +34,15 @@ namespace VotingApp.Application.Elections.Historical
         int? Registered, int? VotesCast, int? Blank, int? Invalid, int? BlankOrInvalid, int? Rejected, int? Abandoned,
         int? PollingCentres, int? PollingStations, IReadOnlyDictionary<string, int> Votes);
 
-    public sealed record ImportOutcome(string Key, string Name, bool Imported, string Reason);
+    /// <summary>A party's or coalition's full name as published, with an English name where the source gives one.</summary>
+    public sealed record PartyName(string Acronym, string Name, string EnglishName, string Source, string SourceUrl)
+    {
+        public string Notes => (EnglishName == null ? "" : $"In English: {EnglishName}. ") + $"Name as published in {Source}.";
+    }
+
+    public sealed record PartyNameList(string Note, IReadOnlyList<PartyName> Parties);
+
+    public sealed record ImportOutcome(string Key, string Name, bool Imported, string Reason, int CoalitionsUpdated = 0);
 
     /// <summary>
     /// Imports the published results of past Timor-Leste elections (shipped with the application, with their
@@ -58,6 +67,42 @@ namespace VotingApp.Application.Elections.Historical
 
         /// <summary>The datasets shipped with the application, oldest first.</summary>
         public static IReadOnlyList<HistoricalElection> Datasets() => LazyDatasets.Value;
+
+        public const string PlaceholderNotes = "Created by the import of historical results; add the full name.";
+
+        /// <summary>Full names of the parties and coalitions in the historical datasets, by acronym.</summary>
+        public static IReadOnlyDictionary<string, PartyName> PartyNames() => LazyPartyNames.Value;
+
+        private static readonly Lazy<IReadOnlyDictionary<string, PartyName>> LazyPartyNames = new(() =>
+        {
+            using var stream = typeof(HistoricalResultsImporter).Assembly.GetManifestResourceStream("VotingApp.Application.Elections.Historical.Parties.tl-parties.json");
+            return JsonSerializer.Deserialize<PartyNameList>(stream, Json).Parties.ToDictionary(p => p.Acronym, StringComparer.OrdinalIgnoreCase);
+        });
+
+        /// <summary>
+        /// Gives the published full name to each registry record still named by its acronym (as the import created it).
+        /// A name a manager has already changed is kept. Returns how many records were renamed.
+        /// </summary>
+        public async Task<int> ApplyPartyNamesAsync(CancellationToken ct = default)
+        {
+            var names = PartyNames();
+            var renamed = 0;
+            foreach (var party in await db.Parties.Where(p => p.Acronym != null).ToListAsync(ct))
+            {
+                if (!names.TryGetValue(party.Acronym, out var known) || !string.Equals(party.Name, party.Acronym, StringComparison.OrdinalIgnoreCase)
+                    || party.Name == known.Name) continue;
+                if (await db.Parties.AnyAsync(p => p.Id != party.Id && p.Name == known.Name, ct)) continue;
+                party.Name = known.Name;
+                if (string.IsNullOrWhiteSpace(party.Notes) || party.Notes == PlaceholderNotes) party.Notes = known.Notes;
+                renamed++;
+            }
+            if (renamed == 0) return 0;
+            await db.SaveChangesAsync(ct);
+            cache.Invalidate(PublicResultsService.AllRounds);
+            foreach (var roundId in await db.ElectionRounds.Where(r => r.Source == ResultsSource.Imported).Select(r => r.Id).ToListAsync(ct))
+                cache.Invalidate(roundId);
+            return renamed;
+        }
 
         private static readonly Lazy<IReadOnlyList<HistoricalElection>> LazyDatasets = new(() =>
         {
@@ -86,7 +131,12 @@ namespace VotingApp.Application.Elections.Historical
             var outcomes = new List<ImportOutcome>();
             foreach (var dataset in Datasets())
             {
-                outcomes.Add(await ImportAsync(dataset, ct));
+                var outcome = await ImportAsync(dataset, ct);
+                if (!outcome.Imported && await db.Elections.AnyAsync(e => e.ImportKey == dataset.Key, ct))
+                {
+                    outcome = outcome with { CoalitionsUpdated = await AddMissingCoalitionsAsync(dataset, ct) };
+                }
+                outcomes.Add(outcome);
             }
             cache.Invalidate(PublicResultsService.AllRounds);
             return outcomes;
@@ -144,6 +194,7 @@ namespace VotingApp.Application.Elections.Historical
                             CandidateId = c.Candidate == null ? null : (await CandidateAsync(c.Candidate, ct)).Id,
                             PartyId = c.Party == null ? null : (await PartyAsync(c.Party, c.Type, ct)).Id,
                         };
+                        await AddMembersAsync(contestant, c, ct);
                         contestants[c.Name] = contestant;
                         election.Contestants.Add(contestant);
                     }
@@ -199,19 +250,71 @@ namespace VotingApp.Application.Elections.Historical
             var party = await db.Parties.FirstOrDefaultAsync(p => p.Acronym.ToUpper() == key || p.Name.ToUpper() == key, ct);
             if (party == null)
             {
+                PartyNames().TryGetValue(acronym, out var known);
                 party = new Party
                 {
                     Id = Guid.NewGuid(),
-                    Name = acronym,
+                    Name = known?.Name ?? acronym,
                     Acronym = acronym,
                     Kind = type == ContestantType.Coalition ? PartyKind.Coalition : PartyKind.Party,
-                    Notes = "Created by the import of historical results; add the full name.",
+                    Notes = known?.Notes ?? PlaceholderNotes,
                     CreatedAt = DateTime.UtcNow,
                 };
                 db.Parties.Add(party);
             }
             parties[acronym] = party;
             return party;
+        }
+
+        /// <summary>A coalition's member parties, as the dataset lists them; each party is created in the registry if missing.</summary>
+        private async Task AddMembersAsync(Contestant contestant, HistoricalContestant c, CancellationToken ct)
+        {
+            if (c.Type != ContestantType.Coalition || c.Members == null) return;
+            contestant.MembersSource = c.MembersSource;
+            contestant.MembersSourceUrl = c.MembersSourceUrl;
+            var order = 0;
+            foreach (var acronym in c.Members)
+            {
+                var party = await PartyAsync(acronym, ContestantType.Party, ct);
+                // Added explicitly: reached only through a tracked contestant, a row with its key set would be taken as existing.
+                var member = new CoalitionMember { Id = Guid.NewGuid(), ContestantId = contestant.Id, PartyId = party.Id, Order = ++order };
+                db.CoalitionMembers.Add(member);
+                contestant.Members.Add(member);
+            }
+        }
+
+        /// <summary>
+        /// An election imported before its dataset listed coalition members: marks those contestants as coalitions and
+        /// adds their members. Nothing is changed for a coalition that already has members. Returns how many were updated.
+        /// </summary>
+        private async Task<int> AddMissingCoalitionsAsync(HistoricalElection data, CancellationToken ct)
+        {
+            var coalitions = data.Rounds.SelectMany(r => r.Contestants)
+                .Where(c => c.Type == ContestantType.Coalition && c.Members != null && c.Members.Count > 0)
+                .GroupBy(c => c.Name, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
+            if (coalitions.Count == 0) return 0;
+
+            var election = await db.Elections.Include(e => e.Contestants).ThenInclude(c => c.Members)
+                .FirstAsync(e => e.ImportKey == data.Key, ct);
+            var updated = 0;
+            foreach (var c in coalitions)
+            {
+                var contestant = election.Contestants.FirstOrDefault(x => string.Equals(x.Name, c.Name, StringComparison.OrdinalIgnoreCase));
+                if (contestant == null || contestant.Members.Count > 0) continue;
+                contestant.Type = ContestantType.Coalition;
+                if (contestant.PartyId.HasValue)
+                {
+                    var record = await db.Parties.FirstAsync(p => p.Id == contestant.PartyId, ct);
+                    record.Kind = PartyKind.Coalition;
+                }
+                await AddMembersAsync(contestant, c, ct);
+                updated++;
+            }
+            if (updated == 0) return 0;
+            await db.SaveChangesAsync(ct);
+            foreach (var roundId in await db.ElectionRounds.Where(r => r.ElectionId == election.Id).Select(r => r.Id).ToListAsync(ct))
+                cache.Invalidate(roundId);
+            return updated;
         }
 
         /// <summary>The candidate profile with this name; created if missing.</summary>

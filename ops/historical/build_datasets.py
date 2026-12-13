@@ -32,7 +32,26 @@ UNIT = {
     "Irlanda do Norte": ("ABR-NI", "Northern Ireland", "Abroad"),
 }
 
-COALITIONS = {"AMP", "FDD"}
+# Coalitions that stood in the parliamentary elections, by election, with their member parties as published.
+# The 2023 alliances (AD, FAD, PDRT-APMT) were all rejected by the court and did not stand.
+WIKI_DE_2018 = "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
+COALITIONS = {
+    "tl-2017-parliamentary": {
+        "BUP": (["PMD", "PLPA", "PDRT"],
+                "IRI election observation report, Timor-Leste parliamentary elections of 22 July 2017",
+                "https://www.iri.org/wp-content/uploads/2021/12/final_election_observation_report_timor-leste_2017-1.pdf"),
+    },
+    "tl-2018-parliamentary-early": {
+        "AMP": (["CNRT", "PLP", "KHUNTO"],
+                "IFES ElectionGuide, Timor-Leste parliamentary election of 12 May 2018",
+                "https://www.electionguide.org/elections/id/3059/"),
+        "FDD": (["PUDD", "FRENTI-MUDANÇA", "UDT", "PDN"],
+                "Wikipedia, Parlamentswahlen in Osttimor 2018 (founded 11 December 2017; IFES lists PUDD, UDT and Frenti-Mudança only)",
+                WIKI_DE_2018),
+        "MSD": (["CASDT", "PSD", "PST", "PDC"], "Wikipedia, Parlamentswahlen in Osttimor 2018", WIKI_DE_2018),
+        "MDN": (["APMT", "PLPA", "MLPM", "UNDERTIM"], "Wikipedia, Parlamentswahlen in Osttimor 2018", WIKI_DE_2018),
+    },
+}
 PARTICLES = {"da", "de", "do", "das", "dos", "e"}
 
 
@@ -83,10 +102,20 @@ def national_unit(n, centres_key="pollingCentres"):
     return unit
 
 
-def parties(data):
-    return [{"ballot": c["ballot"], "name": party_name(c["name"]), "acronym": party_name(c["name"]),
-             "type": "Coalition" if c["name"] in COALITIONS else "Party", "party": party_name(c["name"])}
-            for c in sorted(data["contestants"], key=lambda c: c["ballot"])]
+def parties(data, key):
+    out = []
+    for c in sorted(data["contestants"], key=lambda c: c["ballot"]):
+        name = party_name(c["name"])
+        entry = {"ballot": c["ballot"], "name": name, "acronym": name, "type": "Party", "party": name}
+        coalition = COALITIONS.get(key, {}).get(name)
+        if coalition:
+            members, source, url = coalition
+            entry.update({"type": "Coalition", "members": members, "membersSource": source, "membersSourceUrl": url})
+        out.append(entry)
+    unknown = set(COALITIONS.get(key, {})) - {e["acronym"] for e in out}
+    if unknown:
+        raise SystemExit(f"{key}: coalitions not on the ballot: {sorted(unknown)}")
+    return out
 
 
 def candidates(data, profiles):
@@ -145,14 +174,14 @@ def build():
         "seats": 65, "thresholdPercent": 4,
         "rounds": [cne_round(1, "2017-07-22", d17l, "CNE, Apuramento Eleisaun Parlamentar 2017, Resultado Provizoriu",
                              ARCHIVE + "20191114010243/http://www.cne.tl/apuramento.2017/public.php",
-                             units_from(d17l, status17, d17l["centres"]), parties(d17l))],
+                             units_from(d17l, status17, d17l["centres"]), parties(d17l, "tl-2017-parliamentary"))],
     }
     parl2018 = {
         "key": "tl-2018-parliamentary-early", "name": "Early Parliamentary Election 2018", "type": "Parliamentary",
         "date": "2018-05-12", "seats": 65, "thresholdPercent": 4,
         "rounds": [cne_round(1, "2018-05-12", d18, "CNE, Apuramento Eleisaun Parlamentar 2018, Resultado Provizoriu",
                              ARCHIVE + "20180527041924/http://www.cne.tl/apuramento.2018/public.php",
-                             units_from(d18, None, d18["centres"]), parties(d18))],
+                             units_from(d18, None, d18["centres"]), parties(d18, "tl-2018-parliamentary-early"))],
     }
     pres2022 = {
         "key": "tl-2022-presidential", "name": "Presidential Election 2022", "type": "Presidential", "date": "2022-03-19",
@@ -171,7 +200,7 @@ def build():
         "seats": 65, "thresholdPercent": 4,
         "rounds": [cne_round(1, "2023-05-21", {"national": n23}, "CNE, Apuramento Eleição Parlamentar 2023 (national tabulation)",
                              ARCHIVE + "20230602092707/https://www.cne.tl/ap2023/",
-                             units_from(d23, d23["unitStatus"]), parties(d23),
+                             units_from(d23, d23["unitStatus"]), parties(d23, "tl-2023-parliamentary"),
                              note=("Figures as published by the National Election Commission (CNE) in its national "
                                    "tabulation (archived 2 June 2023). The final results validated by the court may differ "
                                    "slightly. Results were published per municipality and per country abroad; polling "

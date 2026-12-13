@@ -10,7 +10,8 @@ using VotingApp.Domain.Elections.Rules;
 
 namespace VotingApp.Application.Elections
 {
-    public sealed record ContestantTotal(Guid ContestantId, string Name, string Acronym, long Votes, decimal PercentOfValid, int? Seats);
+    public sealed record ContestantTotal(Guid ContestantId, string Name, string Acronym, long Votes, decimal PercentOfValid, int? Seats,
+        bool IsCoalition = false, IReadOnlyList<string> Members = null, string FullName = null);
 
     public sealed record RoundSummary(
         Guid RoundId,
@@ -94,7 +95,8 @@ namespace VotingApp.Application.Elections
         {
             var round = await db.ElectionRounds.AsNoTracking()
                 .Include(r => r.Election)
-                .Include(r => r.Contestants).ThenInclude(rc => rc.Contestant)
+                .Include(r => r.Contestants).ThenInclude(rc => rc.Contestant).ThenInclude(c => c.Members).ThenInclude(m => m.Party)
+                .Include(r => r.Contestants).ThenInclude(rc => rc.Contestant).ThenInclude(c => c.Party)
                 .FirstOrDefaultAsync(r => r.Id == roundId, ct);
             if (round == null) return null;
             if (round.Source == ResultsSource.Imported) return await BuildImportedAsync(round, minimumStatus, ct);
@@ -176,7 +178,12 @@ namespace VotingApp.Application.Elections
                     var v = votes.TryGetValue(c.Id, out var n) ? n : 0;
                     return new ContestantTotal(c.Id, c.Name, c.Acronym, v,
                         valid == 0 ? 0 : Math.Round(v * 100m / valid, 2),
-                        seats != null && seats.TryGetValue(c.Id, out var s) ? s : (int?)null);
+                        seats != null && seats.TryGetValue(c.Id, out var s) ? s : (int?)null,
+                        c.Type == ContestantType.Coalition,
+                        c.Members.OrderBy(m => m.Order).Select(m => string.IsNullOrEmpty(m.Party.Acronym) ? m.Party.Name : m.Party.Acronym).ToList(),
+                        // The registry's full name, when the ballot shows only an acronym.
+                        c.Party != null && !string.Equals(c.Party.Name, c.Name, StringComparison.OrdinalIgnoreCase)
+                            && !string.Equals(c.Party.Name, c.Party.Acronym, StringComparison.OrdinalIgnoreCase) ? c.Party.Name : null);
                 })
                 .OrderByDescending(c => c.Votes).ThenBy(c => c.Name)
                 .ToList();

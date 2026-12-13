@@ -15,7 +15,11 @@
     {
         <li>
             <div class="row1">
-                <span class="name">@c.Name @if (!string.IsNullOrEmpty(c.Acronym) && !string.Equals(c.Acronym, c.Name, StringComparison.OrdinalIgnoreCase)) { <span class="muted">(@c.Acronym)</span> }</span>
+                <span class="name">@c.Name @if (!string.IsNullOrEmpty(c.Acronym) && !string.Equals(c.Acronym, c.Name, StringComparison.OrdinalIgnoreCase)) { <span class="muted">(@c.Acronym)</span> }
+                    <partial name="_KindBadge" model="c.IsCoalition" />
+                    @if (!string.IsNullOrEmpty(c.FullName)) { <span class="full-name">@c.FullName</span> }
+                    @if (c.Members?.Count > 0) { <span class="coalition-members">@string.Join(" · ", c.Members)</span> }
+                </span>
                 <span class="figures">
                     <strong>@c.PercentOfValid.ToString("0.00")%</strong>
                     <span class="muted"> · @T["{0} votes", c.Votes.ToString("N0")]</span>

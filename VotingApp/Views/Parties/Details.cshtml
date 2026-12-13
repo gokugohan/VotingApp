@@ -7,12 +7,18 @@
     var history = (List<PartyHistoryRow>)ViewData["History"];
     var canManage = User.Identity?.IsAuthenticated == true && (await Authz.AuthorizeAsync(User, Permissions.ManageElections)).Succeeded;
     var withSeats = history.Any(h => h.Seats.HasValue);
+    var memberships = (List<CoalitionInElection>)ViewData["Memberships"];
+    var joined = (List<CoalitionInElection>)ViewData["Joined"];
 }
 <nav class="breadcrumbs" aria-label="@T["Breadcrumb"]"><a asp-action="Index">@T["Parties and coalitions"]</a><span aria-hidden="true">/</span><span>@Model.Name</span></nav>
 <div class="page-header spread">
     <div>
-        <div class="eyebrow">@T[Model.Kind.ToString()]</div>
-        <h1>@Model.Name @if (!string.IsNullOrEmpty(Model.Acronym)) { <span class="muted">(@Model.Acronym)</span> }</h1>
+        <div class="eyebrow">@(Model.Kind == PartyKind.Coalition ? T["Coalition of parties"] : T["Political party"])</div>
+        <h1>@Model.Name @if (!string.IsNullOrEmpty(Model.Acronym) && !string.Equals(Model.Acronym, Model.Name, StringComparison.OrdinalIgnoreCase)) { <span class="muted">(@Model.Acronym)</span> }</h1>
+        @if (Model.Kind == PartyKind.Coalition && memberships.Count > 0)
+        {
+            <p>@T["A coalition of {0} parties: {1}.", memberships[0].Members.Count, string.Join(", ", memberships[0].Members.Select(m => string.Equals(m.Name, m.Label, StringComparison.OrdinalIgnoreCase) ? m.Name : m.Name + " (" + m.Label + ")"))]</p>
+        }
         @if (!string.IsNullOrEmpty(Model.Notes)) { <p>@Model.Notes</p> }
     </div>
     @if (canManage)
@@ -20,6 +26,59 @@
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-secondary">@Icon.Render("pencil") @T["Edit"]</a>
     }
 </div>
+
+@if (Model.Kind == PartyKind.Coalition)
+{
+    <section class="card" aria-labelledby="members-heading">
+        <div class="card-header"><h2 id="members-heading">@T["Member parties"]</h2></div>
+        @if (memberships.Count == 0)
+        {
+            <div class="empty">@T["The member parties of this coalition have not been recorded."]</div>
+        }
+        else
+        {
+            <div class="card-body coalition-elections">
+                @foreach (var m in memberships)
+                {
+                    <div class="coalition-election">
+                        <h3>@m.ElectionName @if (!m.ElectionName.Contains(m.ElectionDate.Year.ToString())) { <span class="muted small">@m.ElectionDate.Year</span> }</h3>
+                        <ul class="member-list" aria-label="@T["Member parties in {0}", m.ElectionName]">
+                            @foreach (var p in m.Members)
+                            {
+                                <li><a asp-action="Details" asp-route-id="@p.PartyId"><strong>@p.Label</strong></a>@if (!string.Equals(p.Name, p.Label, StringComparison.OrdinalIgnoreCase)) { <span class="muted"> · @p.Name</span> }</li>
+                            }
+                        </ul>
+                        @if (!string.IsNullOrEmpty(m.Source))
+                        {
+                            <p class="muted small">@T["Source:"] @if (!string.IsNullOrEmpty(m.SourceUrl)) { <a href="@m.SourceUrl" rel="noopener noreferrer external">@m.Source</a> } else { @m.Source }</p>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </section>
+}
+else if (joined.Count > 0)
+{
+    <section class="card" aria-labelledby="joined-heading">
+        <div class="card-header"><h2 id="joined-heading">@T["Coalitions"]</h2><span class="muted small">@T["Elections in which this party stood as part of a coalition"]</span></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th scope="col">@T["Election"]</th><th scope="col">@T["Coalition"]</th><th scope="col">@T["With"]</th></tr></thead>
+                <tbody>
+                    @foreach (var j in joined)
+                    {
+                        <tr>
+                            <td>@j.ElectionName <span class="muted small">@j.ElectionDate.Year</span></td>
+                            <th scope="row">@if (j.CoalitionPartyId.HasValue) { <a asp-action="Details" asp-route-id="@j.CoalitionPartyId">@j.CoalitionName</a> } else { @j.CoalitionName }</th>
+                            <td>@string.Join(", ", j.Members.Where(p => p.PartyId != Model.Id).Select(p => p.Label))</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
 
 <section class="card" aria-labelledby="history-heading">
     <div class="card-header"><h2 id="history-heading">@T["Results over time"]</h2><span class="muted small">@T["Approved polling station sheets only"]</span></div>

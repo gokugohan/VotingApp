@@ -1,0 +1,6 @@
+@model bool
+@* Marks a coalition; a single party carries no mark in lists, so the eye goes to the exceptions. *@
+@if (Model)
+{
+    <span class="badge badge-coalition">@T["Coalition"]</span>
+}

@@ -9,6 +9,8 @@
     var roster = ViewData["Roster"] as StationRoster;
     var registry = ViewData["Parties"] as List<Party> ?? new List<Party>();
     var partyNames = registry.ToDictionary(p => p.Id, p => p.Name);
+    var members = ViewData["Members"] as Dictionary<Guid, IReadOnlyList<MemberParty>> ?? new Dictionary<Guid, IReadOnlyList<MemberParty>>();
+    var canEditMembers = Model.ImportKey == null && current.Status < ElectionStatus.Certified;
     var steps = Enum.GetValues<ElectionStatus>();
     string NextHelp(ElectionStatus s) => s switch
     {
@@ -50,7 +52,34 @@
                             {
                                 <tr>
                                     <td class="num">@rc.BallotPosition</td>
-                                    <th scope="row">@rc.Contestant.Name @if (!string.IsNullOrEmpty(rc.Contestant.Acronym)) { <span class="muted">(@rc.Contestant.Acronym)</span> }
+                                    <th scope="row">@rc.Contestant.Name @if (!string.IsNullOrEmpty(rc.Contestant.Acronym) && !string.Equals(rc.Contestant.Acronym, rc.Contestant.Name, StringComparison.OrdinalIgnoreCase)) { <span class="muted">(@rc.Contestant.Acronym)</span> }
+                                        <partial name="_KindBadge" model="rc.Contestant.Type == ContestantType.Coalition" />
+                                        @if (rc.Contestant.Type == ContestantType.Coalition)
+                                        {
+                                            members.TryGetValue(rc.ContestantId, out var mine);
+                                            <div class="coalition-members">@(mine?.Count > 0 ? T["Members:"] + " " + string.Join(", ", mine.Select(m => m.Label)) : T["Member parties not recorded yet."])</div>
+                                            @if (canEditMembers && round.Number == 1)
+                                            {
+                                                var chosen = mine?.Select(m => m.PartyId).ToHashSet() ?? new HashSet<Guid>();
+                                                <details class="member-editor">
+                                                    <summary>@T["Choose the member parties"]</summary>
+                                                    <form asp-action="SetMembers" method="post">
+                                                        <input type="hidden" name="electionId" value="@Model.Id" />
+                                                        <input type="hidden" name="contestantId" value="@rc.ContestantId" />
+                                                        <fieldset>
+                                                            <legend class="visually-hidden">@T["Member parties of {0}", rc.Contestant.Name]</legend>
+                                                            <div class="check-grid">
+                                                                @foreach (var p in registry.Where(p => p.Kind == PartyKind.Party))
+                                                                {
+                                                                    <label class="check"><input type="checkbox" name="partyIds" value="@p.Id" checked="@chosen.Contains(p.Id)" /> @(string.IsNullOrEmpty(p.Acronym) ? p.Name : p.Acronym)</label>
+                                                                }
+                                                            </div>
+                                                        </fieldset>
+                                                        <button type="submit" class="btn btn-secondary btn-sm">@T["Save members"]</button>
+                                                    </form>
+                                                </details>
+                                            }
+                                        }
                                         @if (parliamentary)
                                         {
                                             <form asp-action="LinkParty" method="post" class="cluster" style="margin-top:.25rem;font-weight:400">

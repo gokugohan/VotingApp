@@ -45,29 +45,60 @@
      "ballot": 5,
      "name": "MSD",
      "acronym": "MSD",
-     "type": "Party",
-     "party": "MSD"
+     "type": "Coalition",
+     "party": "MSD",
+     "members": [
+      "CASDT",
+      "PSD",
+      "PST",
+      "PDC"
+     ],
+     "membersSource": "Wikipedia, Parlamentswahlen in Osttimor 2018",
+     "membersSourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
     },
     {
      "ballot": 6,
      "name": "MDN",
      "acronym": "MDN",
-     "type": "Party",
-     "party": "MDN"
+     "type": "Coalition",
+     "party": "MDN",
+     "members": [
+      "APMT",
+      "PLPA",
+      "MLPM",
+      "UNDERTIM"
+     ],
+     "membersSource": "Wikipedia, Parlamentswahlen in Osttimor 2018",
+     "membersSourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
     },
     {
      "ballot": 7,
      "name": "FDD",
      "acronym": "FDD",
      "type": "Coalition",
-     "party": "FDD"
+     "party": "FDD",
+     "members": [
+      "PUDD",
+      "FRENTI-MUDANÇA",
+      "UDT",
+      "PDN"
+     ],
+     "membersSource": "Wikipedia, Parlamentswahlen in Osttimor 2018 (founded 11 December 2017; IFES lists PUDD, UDT and Frenti-Mudança only)",
+     "membersSourceUrl": "https://de.wikipedia.org/wiki/Parlamentswahlen_in_Osttimor_2018"
     },
     {
      "ballot": 8,
      "name": "AMP",
      "acronym": "AMP",
      "type": "Coalition",
-     "party": "AMP"
+     "party": "AMP",
+     "members": [
+      "CNRT",
+      "PLP",
+      "KHUNTO"
+     ],
+     "membersSource": "IFES ElectionGuide, Timor-Leste parliamentary election of 12 May 2018",
+     "membersSourceUrl": "https://www.electionguide.org/elections/id/3059/"
     }
    ],
    "units": [

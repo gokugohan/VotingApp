@@ -35,6 +35,8 @@ namespace VotingApp.Controllers
             var party = await parties.GetAsync(id, HttpContext.RequestAborted);
             if (party == null) return NotFound();
             ViewData["History"] = await parties.GetHistoryAsync(id, HttpContext.RequestAborted);
+            ViewData["Memberships"] = await parties.GetMembershipsAsync(id, HttpContext.RequestAborted);
+            ViewData["Joined"] = await parties.GetCoalitionsJoinedAsync(id, HttpContext.RequestAborted);
             return View(party);
         }
 
