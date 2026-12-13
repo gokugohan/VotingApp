@@ -8,6 +8,8 @@
     var max = presidential ? 100m : Math.Max(Model.Contestants.Select(c => c.PercentOfValid).DefaultIfEmpty(0).Max(), 1m);
     string W(decimal pct) => (pct * 100m / max).ToString("0.##", CultureInfo.InvariantCulture) + "%";
     var comparison = ViewData["Comparison"] as ResultsComparison;
+    // Parliamentary: the threshold below which a party wins no seat.
+    var threshold = Model.Parliamentary?.ThresholdPercent;
     string Signed(decimal d) => (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.Abs(d).ToString("0.0", CultureInfo.CurrentCulture);
 }
 <ol class="bars" aria-label="@T["Votes by contestant, most votes first"]">
@@ -47,6 +49,10 @@
                 {
                     <div class="marker" style="left:50%"></div>
                 }
+                else if (threshold.HasValue && threshold.Value < max)
+                {
+                    <div class="marker marker-threshold" style="left:@W(threshold.Value)"></div>
+                }
             </div>
         </li>
     }
@@ -61,5 +67,5 @@
 }
 else if (Model.Parliamentary != null)
 {
-    <div class="bars-note">@T["Bars are scaled to the leading party. Parties below {0}% of valid votes receive no seats.", Model.Parliamentary.ThresholdPercent.ToString("0.##")]</div>
+    <div class="bars-note"><span class="tick tick-threshold" aria-hidden="true"></span> @T["Bars are scaled to the leading party. The line marks the {0}% threshold: parties below it receive no seats.", Model.Parliamentary.ThresholdPercent.ToString("0.##")]</div>
 }

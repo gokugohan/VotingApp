@@ -1,0 +1,272 @@
+@model VotingApp.ViewModels.LiveDashboardPage
+@using System.Globalization
+@{
+    Layout = "_LiveLayout";
+    ViewData["Title"] = Model == null ? T["Live results"] : T["Live results"] + " · " + Model.Summary.ElectionName;
+}
+@if (Model == null)
+{
+    <div class="card live-empty">
+        <div class="empty">
+            @Icon.Render("vote", "icon")
+            <h1 style="font-size:1.4rem;margin-top:.5rem">@T["No results to show yet"]</h1>
+            <p>@T["Results appear here once an election round is being counted."]</p>
+        </div>
+    </div>
+    return;
+}
+@{
+    var s = Model.Summary;
+    var names = s.Contestants.ToDictionary(c => c.ContestantId, c => c.Name);
+    string Name(Guid? id) => id.HasValue && names.TryGetValue(id.Value, out var n) ? n : null;
+    // Timor-Leste keeps UTC+9 all year.
+    string Dili(DateTime utc) => utc.AddHours(9).ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+    string Pct(decimal v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+    var presidential = s.Type == ElectionType.Presidential;
+    var counted = s.ValidVotes + s.BlankVotes + s.InvalidVotes;
+    var hasResults = s.SheetsCounted > 0 || s.IsImported;
+    var top = s.Contestants.Take(2).ToList();
+    var runoffRound = presidential && s.RoundNumber > 1 && top.Count == 2;
+    var colours = SeriesPalette.ForRound(s, Model.Breakdown);
+    ViewData["RoundColours"] = colours;
+}
+
+<div class="live-dash" id="live-dash">
+    <header class="live-head">
+        <div>
+            <div class="eyebrow">@(presidential ? T["Presidential election"] : T["Parliamentary election"])@(s.RoundNumber > 1 ? " · " + T["Runoff"] : "")</div>
+            <h1>@s.ElectionName</h1>
+        </div>
+        <div class="live-controls">
+            @if (Model.Rounds.Count > 1)
+            {
+                <form method="get" asp-action="Index">
+                    <label class="visually-hidden" for="live-round">@T["Election"]</label>
+                    <select id="live-round" name="roundId" data-autosubmit>
+                        @foreach (var r in Model.Rounds)
+                        {
+                            <option value="@r.RoundId" selected="@(r.RoundId == s.RoundId)">@r.Label</option>
+                        }
+                    </select>
+                    <noscript><button class="btn btn-secondary btn-sm" type="submit">@T["Show"]</button></noscript>
+                </form>
+            }
+            @if (Model.IsLive)
+            {
+                <button type="button" class="btn btn-ghost btn-sm" data-live-pause aria-pressed="false" data-label-paused="@T["Resume updates"]" data-label-running="@T["Pause updates"]">@T["Pause updates"]</button>
+            }
+            <button type="button" class="btn btn-ghost btn-sm" data-fullscreen="#live-dash" hidden>@T["Full screen"]</button>
+        </div>
+    </header>
+
+    @if (Model.IsLive)
+    {
+        <p class="live-ticker" role="status">
+            <span class="live"><span class="pulse" aria-hidden="true"></span> <strong>@T["Live"]</strong></span>
+            <span>@T["Checks for new results every {0} seconds.", Model.RefreshSeconds]</span>
+            <span class="muted" data-live-countdown data-label="@T["Next check in {0} s"]" data-label-paused="@T["Updates paused"]" aria-hidden="true"></span>
+            <span class="muted" data-live-status data-live-updated="@T["New results received at {0}"]" data-live-checked="@T["Last checked {0}"]"></span>
+        </p>
+    }
+
+    <div data-live="@(Model.IsLive ? Url.Action("Signature", "Results", new { id = s.RoundId }) : null)" data-live-signature="@(Model.IsLive ? Model.Signature : null)" data-live-interval="@Model.RefreshSeconds" class="live-body">
+        <div class="cluster small live-state">
+            @if (s.IsImported) { <span class="badge">@Icon.Render("file") @T["Historical record"]</span> }
+            else if (s.RoundStatus == ElectionStatus.Certified) { <span class="badge badge-ok">@Icon.Render("check-circle") @T["Certified"]</span> }
+            else { <span class="badge badge-warn">@Icon.Render("info") @T["Provisional"]</span> }
+            @if (!s.IsImported) { <span class="muted">@T["Figures as of {0} (Dili time)", Dili(s.GeneratedAtUtc)]</span> }
+        </div>
+
+        @* ---------- Key figures ---------- *@
+        <section class="live-kpis" aria-label="@T["Key figures"]">
+            @if (!s.IsImported)
+            {
+                <div class="card stat">
+                    <div class="label">@T["Stations reporting"]</div>
+                    <div class="value">@s.ReportingPercent.ToString("0.#")%</div>
+                    <div class="meter" role="img" aria-label="@T["{0}% of polling stations reporting", s.ReportingPercent.ToString("0.#")]"><span style="width:@Pct(s.ReportingPercent)%"></span></div>
+                    <div class="sub">@T["{0} of {1} stations", s.SheetsCounted.ToString("N0"), s.PollingStations.ToString("N0")]</div>
+                </div>
+            }
+            <div class="card stat">
+                <div class="label">@T["Votes counted"]</div>
+                <div class="value">@counted.ToString("N0")</div>
+                <div class="sub">@T["{0} valid", s.ValidVotes.ToString("N0")]</div>
+            </div>
+            <div class="card stat">
+                <div class="label">@T["Blank votes"]</div>
+                <div class="value">@s.BlankVotes.ToString("N0")</div>
+            </div>
+            <div class="card stat">
+                <div class="label">@T["Invalid votes"]</div>
+                <div class="value">@s.InvalidVotes.ToString("N0")</div>
+            </div>
+        </section>
+
+        @* ---------- Headline: what the figures mean so far, by type of election ---------- *@
+        @if (!hasResults)
+        {
+            <div class="alert alert-info">@Icon.Render("info") <div>@T["No polling station sheets have been approved yet. Results appear here as soon as they are."]</div></div>
+        }
+        else if (presidential && s.Presidential != null)
+        {
+            var p = s.Presidential;
+            <section class="live-headline" aria-label="@T["Outcome so far"]">
+                <div>
+                    @switch (p.Outcome)
+                    {
+                        case PresidentialOutcome.Elected when Model.IsLive:
+                            <p class="headline-main">@T.Html("<strong>{0}</strong> has more than half of the valid votes counted so far.", Name(p.WinnerId))</p>
+                            break;
+                        case PresidentialOutcome.Elected:
+                            <p class="headline-main">@T.Html("<strong>{0}</strong> won more than half of the valid votes.", Name(p.WinnerId))</p>
+                            break;
+                        case PresidentialOutcome.Runoff when Model.IsLive:
+                            <p class="headline-main">@T.Html("A runoff would be between <strong>{0}</strong> and <strong>{1}</strong>.", Name(p.RunoffContestantIds[0]), Name(p.RunoffContestantIds[1]))</p>
+                            <p class="muted small">@T["No candidate has more than half of the valid votes counted so far ({0} needed).", p.MajorityThreshold.ToString("N0")]</p>
+                            break;
+                        case PresidentialOutcome.Runoff:
+                            <p class="headline-main">@T.Html("No candidate won more than half of the valid votes. The runoff was between <strong>{0}</strong> and <strong>{1}</strong>.", Name(p.RunoffContestantIds[0]), Name(p.RunoffContestantIds[1]))</p>
+                            break;
+                        case PresidentialOutcome.TieRequiresResolution:
+                            <p class="headline-main">@T["A tie between {0} decides the outcome and must be resolved under the law.", string.Join(", ", p.TiedContestantIds.Select(id => Name(id)))]</p>
+                            break;
+                    }
+                    @if (top.Count == 2)
+                    {
+                        <p class="small">@T["{0} leads {1} by {2} percentage points.", top[0].Name, top[1].Name, (top[0].PercentOfValid - top[1].PercentOfValid).ToString("0.00", CultureInfo.CurrentCulture)]</p>
+                    }
+                    @if (Model.IsLive) { <p class="muted small">@T["Counting continues; this can change."]</p> }
+                </div>
+                @if (runoffRound)
+                {
+                    var share = top[0].Votes + top[1].Votes == 0 ? 50m : top[0].Votes * 100m / (top[0].Votes + top[1].Votes);
+                    // The same colours as the map; a finalist who leads nowhere takes the next free one.
+                    var slot = top.ToDictionary(c => c.ContestantId, c => colours.TryGetValue(c.ContestantId, out var sl) ? SeriesPalette.ForMap(sl) : null);
+                    if (slot[top[1].ContestantId] == null || slot[top[1].ContestantId] == slot[top[0].ContestantId]) slot[top[1].ContestantId] = slot[top[0].ContestantId] == "1" ? "2" : "1";
+                    if (slot[top[0].ContestantId] == null) slot[top[0].ContestantId] = slot[top[1].ContestantId] == "1" ? "2" : "1";
+                    <div class="head-to-head">
+                        <div class="h2h-names"><span><strong>@top[0].Name</strong> @top[0].PercentOfValid.ToString("0.00")%</span><span>@top[1].PercentOfValid.ToString("0.00")% <strong>@top[1].Name</strong></span></div>
+                        <div class="h2h-bar" role="img" aria-label="@T["{0} {1}%, {2} {3}%", top[0].Name, top[0].PercentOfValid.ToString("0.00"), top[1].Name, top[1].PercentOfValid.ToString("0.00")]">
+                            <span class="h2h-a s-@slot[top[0].ContestantId]" style="width:@Pct(share)%"></span><span class="h2h-b s-@slot[top[1].ContestantId]"></span><i class="h2h-mid" aria-hidden="true"></i>
+                        </div>
+                    </div>
+                }
+            </section>
+        }
+        else if (s.Parliamentary != null)
+        {
+            var pr = s.Parliamentary;
+            var seated = s.Contestants.Where(c => c.Seats > 0).OrderByDescending(c => c.Seats).ToList();
+            var majority = pr.TotalSeats / 2 + 1;
+            <section class="live-headline" aria-label="@T["Outcome so far"]">
+                <div>
+                    @if (seated.Count > 0)
+                    {
+                        var leader = seated[0];
+                        <p class="headline-main">@(Model.IsLive
+                            ? T.Html("<strong>{0}</strong> leads with <strong>{1}</strong> projected seats of {2}.", leader.Name, leader.Seats, pr.TotalSeats)
+                            : T.Html("<strong>{0}</strong> won <strong>{1}</strong> seats of {2}.", leader.Name, leader.Seats, pr.TotalSeats))</p>
+                        <p class="small">@(leader.Seats >= majority ? T["That is a majority on its own ({0} seats needed).", majority] : T["No party or coalition has a majority on its own ({0} seats needed).", majority])</p>
+                    }
+                    <p class="muted small">@T["{0} parties and coalitions are above the {1}% threshold.", s.Contestants.Count(c => c.PercentOfValid >= pr.ThresholdPercent), pr.ThresholdPercent.ToString("0.##")]
+                        @if (Model.IsLive) { <span>@T["Counting continues; this can change."]</span> }</p>
+                </div>
+            </section>
+        }
+
+        <div class="live-grid">
+            @* ---------- Column 1: map and reporting over time ---------- *@
+            <div class="live-col">
+                @if (Model.HasMap)
+                {
+                    <section class="card" aria-labelledby="live-map-heading">
+                        <div class="card-header"><h2 id="live-map-heading">@(presidential ? T["Leading candidate by municipality"] : T["Leading party by municipality"])</h2></div>
+                        <div class="card-body live-map">
+                            <partial name="_ResultsMap" model="Model.Map" />
+                        </div>
+                    </section>
+                }
+                @if (!s.IsImported)
+                {
+                    <section class="card" aria-labelledby="live-timeline-heading">
+                        <div class="card-header"><h2 id="live-timeline-heading">@T["Stations reporting over time"]</h2></div>
+                        <div class="card-body">
+                            <partial name="_ReportingTimeline" model="new VotingApp.ViewModels.ReportingTimelineModel(Model.Timeline, s.PollingStations)" />
+                        </div>
+                    </section>
+                }
+            </div>
+
+            @* ---------- Column 2: results ---------- *@
+            <div class="live-col">
+                @if (s.Parliamentary != null && s.Contestants.Any(c => c.Seats > 0))
+                {
+                    @* The seat chart carries its own heading, with the seats needed for a majority. *@
+                    <section class="card" aria-label="@(Model.IsLive ? T["Projected seats"] : T["Seats"])">
+                        <div class="card-body live-seats">
+                            <partial name="_SeatChart" model="s" />
+                        </div>
+                    </section>
+                }
+                <section class="card" aria-labelledby="live-results-heading">
+                    <div class="card-header"><h2 id="live-results-heading">@(presidential ? T["Candidates"] : T["Parties and coalitions"])</h2></div>
+                    <div class="card-body live-bars">
+                        <partial name="_ContestantBars" model="s" />
+                    </div>
+                </section>
+            </div>
+
+            @* ---------- Column 3: latest results and progress by municipality ---------- *@
+            <div class="live-col">
+                @if (!s.IsImported)
+                {
+                    <section class="card" aria-labelledby="latest-heading">
+                        <div class="card-header"><h2 id="latest-heading">@T["Latest results received"]</h2></div>
+                        @if (Model.Latest.Count == 0)
+                        {
+                            <div class="empty">@T["None yet."]</div>
+                        }
+                        else
+                        {
+                            <ol class="latest-list">
+                                @foreach (var l in Model.Latest)
+                                {
+                                    <li>
+                                        <time datetime="@l.ApprovedAtUtc.ToString("o", CultureInfo.InvariantCulture)">@(Dili(l.ApprovedAtUtc)[..5])</time>
+                                        <span><a href="@Url.Action("Municipality", "Results", new { roundId = s.RoundId, id = l.MunicipalityId })">@l.StationName</a>
+                                            <span class="muted small">@l.VillageName · @l.MunicipalityName</span></span>
+                                    </li>
+                                }
+                            </ol>
+                        }
+                    </section>
+                }
+
+                <section class="card" aria-labelledby="live-muni-heading">
+                    <div class="card-header"><h2 id="live-muni-heading">@T["By municipality"]</h2></div>
+                    <ul class="muni-tiles">
+                        @foreach (var m in Model.Breakdown.Municipalities)
+                        {
+                            var leader = Name(m.LeaderId);
+                            <li>
+                                <a href="@Url.Action("Municipality", "Results", new { roundId = s.RoundId, id = m.MunicipalityId })">@m.Name</a>
+                                @if (!m.IsImported)
+                                {
+                                    <div class="meter" role="img" aria-label="@T["{0}% of polling stations reporting", m.ReportingPercent.ToString("0.#")]"><span style="width:@Pct(m.ReportingPercent)%"></span></div>
+                                    <div class="small muted">@T["{0} of {1} stations", m.SheetsCounted.ToString("N0"), m.PollingStations.ToString("N0")]</div>
+                                }
+                                <div class="small">@(leader == null ? T["No leader yet"] : T["Leading: {0}", leader])</div>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            </div>
+        </div>
+
+        <p class="muted small live-foot">
+            @T["Only polling station results approved by the electoral administration are counted. Figures are provisional until certified."]
+            <a asp-controller="Results" asp-action="Round" asp-route-id="@s.RoundId">@T["Full results and open data"]</a>
+        </p>
+    </div>
+</div>

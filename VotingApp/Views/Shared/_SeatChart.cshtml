@@ -4,7 +4,9 @@
     // beyond 8 parties the rest share "Other" (named in the legend).
     var winners = Model.Contestants.Where(c => c.Seats > 0).ToList();
     var ballotPos = Model.Contestants.Select((c, i) => (c.ContestantId, i)).ToDictionary(x => x.ContestantId, x => x.i);
-    var slots = SeriesPalette.Assign(winners.Select(w => (w.ContestantId, ballotPos[w.ContestantId])), SeriesPalette.AdjacentCap);
+    // The round's shared colours when the page provides them (same as the map), otherwise by order.
+    var slots = ViewData["RoundColours"] as IReadOnlyDictionary<Guid, string>
+        ?? SeriesPalette.Assign(winners.Select(w => (w.ContestantId, ballotPos[w.ContestantId])), SeriesPalette.AdjacentCap);
     var ordered = winners.OrderByDescending(w => w.Seats).ToList();
     var total = Model.Parliamentary?.TotalSeats ?? 0;
     var majority = total / 2 + 1;

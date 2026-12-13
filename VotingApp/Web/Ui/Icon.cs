@@ -24,6 +24,7 @@ namespace VotingApp.Web.Ui
             ["check-circle"] = "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/>",
             ["x-circle"] = "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m15 9-6 6\"/><path d=\"m9 9 6 6\"/>",
             ["chevron-right"] = "<path d=\"m9 18 6-6-6-6\"/>",
+            ["arrow-left"] = "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>",
             ["chevron-down"] = "<path d=\"m6 9 6 6 6-6\"/>",
             ["plus"] = "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>",
             ["pencil"] = "<path d=\"M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z\"/>",

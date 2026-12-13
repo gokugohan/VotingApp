@@ -56,6 +56,12 @@ namespace VotingApp.Application.Elections
         public string Label => RoundNumber > 1 ? $"{ElectionName} (round {RoundNumber})" : ElectionName;
     }
 
+    /// <summary>A polling station whose result was published (approved), for the "latest results" list.</summary>
+    public sealed record LatestReport(DateTime ApprovedAtUtc, Guid StationId, string StationName, string VillageName, string MunicipalityId, string MunicipalityName);
+
+    /// <summary>How many polling stations had a published result at a moment of the count.</summary>
+    public sealed record ReportingPoint(DateTime AtUtc, int Stations);
+
     public sealed record RoundBreakdown(Guid RoundId, IReadOnlyList<BallotContestant> Ballot, IReadOnlyList<MunicipalityResult> Municipalities);
 
     public sealed record StationResult(
@@ -131,6 +137,62 @@ namespace VotingApp.Application.Elections
                 var status = await db.ElectionRounds.Where(r => r.Id == roundId).Select(r => (int?)r.Status).FirstOrDefaultAsync();
                 return string.Join("-", count, approved?.Ticks ?? 0, locked?.Ticks ?? 0, corrected?.Ticks ?? 0, status ?? -1);
             });
+
+        /// <summary>The most recently published polling station results of a round, newest first (cached with the round).</summary>
+        public Task<IReadOnlyList<LatestReport>> GetLatestReportsAsync(Guid roundId, int count = 8, CancellationToken ct = default) =>
+            cache.GetOrBuildAsync<IReadOnlyList<LatestReport>>(roundId, "latest:" + count, async () =>
+            {
+                var recent = await db.ResultSheets.AsNoTracking()
+                    .Where(s => s.ElectionRoundId == roundId && s.Status >= ResultSheetStatus.Approved && s.AnnulledAt == null && s.ApprovedAt != null)
+                    .OrderByDescending(s => s.ApprovedAt)
+                    .Take(count)
+                    .Select(s => new { s.PollingStationAreaId, ApprovedAt = s.ApprovedAt.Value })
+                    .ToListAsync();
+                if (recent.Count == 0) return Array.Empty<LatestReport>();
+                var roster = await rosters.GetForRoundAsync(roundId, CancellationToken.None);
+                return recent
+                    .Where(r => roster.ById.ContainsKey(r.PollingStationAreaId))
+                    .Select(r =>
+                    {
+                        var st = roster.ById[r.PollingStationAreaId];
+                        return new LatestReport(r.ApprovedAt, st.PollingStationAreaId, st.StationName, st.VillageName, st.MunicipalityId, st.MunicipalityName);
+                    })
+                    .ToList();
+            });
+
+        /// <summary>
+        /// Stations with a published (approved, not annulled) result over time, as at most <paramref name="points"/>
+        /// steps from the first approval to the last. Cached with the round.
+        /// </summary>
+        public Task<IReadOnlyList<ReportingPoint>> GetReportingTimelineAsync(Guid roundId, int points = 48, CancellationToken ct = default) =>
+            cache.GetOrBuildAsync<IReadOnlyList<ReportingPoint>>(roundId, "timeline:" + points, async () =>
+            {
+                var times = await db.ResultSheets.AsNoTracking()
+                    .Where(s => s.ElectionRoundId == roundId && s.Status >= ResultSheetStatus.Approved && s.AnnulledAt == null && s.ApprovedAt != null)
+                    .Select(s => s.ApprovedAt.Value)
+                    .ToListAsync();
+                return Timeline(times, points);
+            });
+
+        /// <summary>Cumulative counts at evenly spaced moments between the first and the last time (both included).</summary>
+        public static IReadOnlyList<ReportingPoint> Timeline(IReadOnlyList<DateTime> times, int points)
+        {
+            if (times.Count == 0) return Array.Empty<ReportingPoint>();
+            var sorted = times.OrderBy(t => t).ToList();
+            var first = sorted[0];
+            var last = sorted[^1];
+            if (last == first) return new[] { new ReportingPoint(first, sorted.Count) };
+            var steps = Math.Max(2, points);
+            var result = new List<ReportingPoint>(steps);
+            var index = 0;
+            for (var i = 0; i < steps; i++)
+            {
+                var at = i == steps - 1 ? last : first + TimeSpan.FromTicks((last - first).Ticks * i / (steps - 1));
+                while (index < sorted.Count && sorted[index] <= at) index++;
+                result.Add(new ReportingPoint(at, index));
+            }
+            return result;
+        }
 
         /// <summary>Counted votes and reporting progress per municipality (cached briefly).</summary>
         public Task<RoundBreakdown> GetBreakdownAsync(Guid roundId, CancellationToken ct = default) =>

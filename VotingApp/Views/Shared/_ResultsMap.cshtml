@@ -10,7 +10,10 @@
 
     // Leader mode: categorical, at most 3 colours (all pairs touch on a map), rest = Other.
     var leaders = b.Municipalities.Where(m => m.LeaderId.HasValue).Select(m => m.LeaderId.Value).Distinct().ToList();
-    var slots = SeriesPalette.Assign(leaders.Select(id => (id, ballotPos[id])), SeriesPalette.AllPairsCap);
+    var shared = ViewData["RoundColours"] as IReadOnlyDictionary<Guid, string>;
+    var slots = shared != null
+        ? leaders.ToDictionary(id => id, id => shared.TryGetValue(id, out var sl) ? SeriesPalette.ForMap(sl) : "other")
+        : SeriesPalette.Assign(leaders.Select(id => (id, ballotPos[id])), SeriesPalette.AllPairsCap);
 
     // Share mode: sequential single hue, 7 steps up to the highest share.
     decimal Share(MunicipalityResult m) =>

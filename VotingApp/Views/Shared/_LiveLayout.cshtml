@@ -1,0 +1,50 @@
+@using Microsoft.Extensions.Hosting
+@inject Microsoft.Extensions.Options.IOptionsSnapshot<VotingApp.Web.Ui.BrandingOptions> BrandingOptions
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
+@{
+    // The live dashboard: a display screen (TV, projector, phone) rather than a page of the site. A slim bar keeps
+    // the service name, language and the way back; the test and pilot notices always stay visible.
+    var title = ViewData["Title"] as string;
+    var phase = BrandingOptions.Value.Phase?.Trim();
+}
+<!DOCTYPE html>
+<html lang="@T.Lang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>@(string.IsNullOrEmpty(title) ? T["Election Results"] : title + " · " + T["Election Results"]) · Timor-Leste</title>
+    <script nonce="@Context.CspNonce()">
+        try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) { }
+    </script>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" />
+</head>
+<body class="live-page">
+    <a class="skip-link" href="#main">@T["Skip to content"]</a>
+    <header class="live-bar">
+        <a class="live-brand" asp-controller="Home" asp-action="Index">@Icon.Render("arrow-left") <span><strong>@T["Election Results"]</strong> · Timor-Leste</span></a>
+        <div class="live-bar-actions">
+            <partial name="_LanguageSwitch" />
+            <partial name="_ThemeToggle" />
+        </div>
+    </header>
+    @if (!Environment.IsProduction() || !string.IsNullOrEmpty(phase))
+    {
+        <div class="live-notices" role="note">
+            @if (!Environment.IsProduction())
+            {
+                <span class="live-notice-test">@Icon.Render("alert") <strong>@T["Test environment"]</strong> @T["The figures on this site are for testing and are not official results."]</span>
+            }
+            @if (!string.IsNullOrEmpty(phase))
+            {
+                <span><strong class="phase-tag">@T[phase]</strong> @T["This is a new service. It has not been approved by the electoral authorities, and the results it shows are not official."]</span>
+            }
+        </div>
+    }
+    <main id="main" tabindex="-1" class="live-main">
+        @RenderBody()
+    </main>
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
+</body>
+</html>

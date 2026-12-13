@@ -15,7 +15,7 @@ namespace VotingApp.Tests
         /// A parliamentary election with the given parties (name, votes at the Aileu station), opened,
         /// counted and approved. Returns the round id and contestant ids by name.
         /// </summary>
-        private static async Task<(Guid RoundId, Dictionary<string, Guid> Contestants)> ParliamentaryResultAsync(
+        internal static async Task<(Guid RoundId, Dictionary<string, Guid> Contestants)> ParliamentaryResultAsync(
             Fixture f, string name, DateTime date, params (string Party, int Votes)[] parties)
         {
             f.User.IsAdmin = true;

@@ -1,0 +1,20 @@
+@using VotingApp.Web.Localization
+<ul class="lang-switch" aria-label="@T["Language"]">
+    @foreach (var language in TranslationCatalog.Languages)
+    {
+        <li>
+            @if (language.Code == T.Lang)
+            {
+                <span class="lang-current" lang="@language.Code" aria-current="true">@language.NativeName</span>
+            }
+            else
+            {
+                <form method="post" asp-area="" asp-controller="Language" asp-action="Set">
+                    <input type="hidden" name="lang" value="@language.Code" />
+                    <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                    <button type="submit" lang="@language.Code">@language.NativeName</button>
+                </form>
+            }
+        </li>
+    }
+</ul>

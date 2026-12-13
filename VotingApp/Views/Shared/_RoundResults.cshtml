@@ -8,6 +8,7 @@
     var isFinal = s.RoundStatus == ElectionStatus.Certified;
     var typeLabel = s.Type == ElectionType.Presidential ? T["Presidential election"] : T["Parliamentary election"];
     ViewData["Comparison"] = Model.Comparison;
+    ViewData["RoundColours"] = SeriesPalette.ForRound(s, b);
     var h = s.Imported;
     string N(long? v) => v.HasValue ? v.Value.ToString("N0") : "-";
     // Units abroad are counted with the country; the table names them as such.

@@ -129,5 +129,27 @@ namespace VotingApp.Web.Ui
             }
             return map;
         }
+
+        /// <summary>
+        /// One colour per contestant for every chart of a round, so the map and the seat chart agree: contestants
+        /// leading a municipality first (ballot order; a map shows only the first <see cref="AllPairsCap"/>), then
+        /// other seat winners (ballot order).
+        /// </summary>
+        public static IReadOnlyDictionary<Guid, string> ForRound(Application.Elections.RoundSummary summary, Application.Elections.RoundBreakdown breakdown)
+        {
+            var ballot = breakdown.Ballot.ToDictionary(c => c.Id, c => c.BallotPosition);
+            int Pos(Guid id) => ballot.TryGetValue(id, out var p) ? p : int.MaxValue;
+            var leaders = breakdown.Municipalities.Where(m => m.LeaderId.HasValue).Select(m => m.LeaderId.Value).Distinct().OrderBy(Pos).ToList();
+            var others = summary.Contestants.Where(c => c.Seats > 0 && !leaders.Contains(c.ContestantId)).Select(c => c.ContestantId).OrderBy(Pos);
+            var map = new Dictionary<Guid, string>();
+            var slot = 0;
+            foreach (var id in leaders.Concat(others))
+                map[id] = slot < AdjacentCap ? (++slot).ToString(CultureInfo.InvariantCulture) : "other";
+            return map;
+        }
+
+        /// <summary>A map can tell apart only <see cref="AllPairsCap"/> colours; beyond that, "other".</summary>
+        public static string ForMap(string slot) =>
+            int.TryParse(slot, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) && n <= AllPairsCap ? slot : "other";
     }
 }

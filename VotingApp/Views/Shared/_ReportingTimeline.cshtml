@@ -1,0 +1,47 @@
+@model VotingApp.ViewModels.ReportingTimelineModel
+@using System.Globalization
+@{
+    // One series, one colour, a fixed 0-100% scale so the line's height means the same on every screen.
+    // Times are Dili time (UTC+9 all year). The sentence under the chart carries the same information.
+    const double W = 600, H = 220, L = 44, R = 12, Top = 12, B = 30;
+    var pts = Model.Points;
+    var total = Math.Max(Model.TotalStations, 1);
+    string Dili(DateTime utc) => utc.AddHours(9).ToString("HH:mm", CultureInfo.InvariantCulture);
+    string F(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+    double Pct(int n) => Math.Min(100.0, n * 100.0 / total);
+    var first = pts.Count > 0 ? pts[0].AtUtc : DateTime.MinValue;
+    var span = pts.Count > 1 ? (pts[^1].AtUtc - first).TotalSeconds : 0;
+    double X(DateTime t) => span <= 0 ? L + (W - L - R) : L + (t - first).TotalSeconds / span * (W - L - R);
+    double Y(double pct) => Top + (100 - pct) / 100 * (H - Top - B);
+    var line = string.Join(" ", pts.Select(p => F(X(p.AtUtc)) + "," + F(Y(Pct(p.Stations)))));
+    var last = pts.Count > 0 ? pts[^1] : null;
+}
+@if (last == null)
+{
+    <div class="empty">@T["No results received yet."]</div>
+}
+else
+{
+    <figure class="timeline">
+        <svg viewBox="0 0 @F(W) @F(H)" role="img" aria-labelledby="timeline-caption" preserveAspectRatio="xMidYMid meet">
+            @foreach (var g in new[] { 0, 50, 100 })
+            {
+                <g><line class="grid" x1="@F(L)" x2="@F(W - R)" y1="@F(Y(g))" y2="@F(Y(g))" /><text class="axis" x="@F(L - 6)" y="@F(Y(g) + 4)" text-anchor="end">@g%</text></g>
+            }
+            @if (pts.Count == 1)
+            {
+                <circle class="dot" cx="@F(X(last.AtUtc))" cy="@F(Y(Pct(last.Stations)))" r="4" />
+            }
+            else
+            {
+                <polyline class="area" points="@F(L),@F(Y(0)) @line @F(W - R),@F(Y(0))" />
+                <polyline class="line" points="@line" />
+                <g><circle class="dot" cx="@F(X(last.AtUtc))" cy="@F(Y(Pct(last.Stations)))" r="4" /><text class="axis" x="@F(L)" y="@F(H - 8)">@Dili(first)</text></g>
+            }
+            <text class="axis" x="@F(W - R)" y="@F(H - 8)" text-anchor="end">@Dili(last.AtUtc)</text>
+        </svg>
+        <figcaption id="timeline-caption" class="small muted">
+            @T["{0}% of stations reporting at {1} (Dili time); first result at {2}.", Pct(last.Stations).ToString("0.#", CultureInfo.CurrentCulture), Dili(last.AtUtc), Dili(first)]
+        </figcaption>
+    </figure>
+}

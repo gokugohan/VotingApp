@@ -50,30 +50,8 @@
             <div class="container utility-bar">
                 <span class="utility-label">Timor-Leste · @T["Public election results service"]</span>
                 <div class="utility-actions">
-                    <ul class="lang-switch" aria-label="@T["Language"]">
-                        @foreach (var language in TranslationCatalog.Languages)
-                        {
-                            <li>
-                                @if (language.Code == T.Lang)
-                                {
-                                    <span class="lang-current" lang="@language.Code" aria-current="true">@language.NativeName</span>
-                                }
-                                else
-                                {
-                                    <form method="post" asp-area="" asp-controller="Language" asp-action="Set">
-                                        <input type="hidden" name="lang" value="@language.Code" />
-                                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
-                                        <button type="submit" lang="@language.Code">@language.NativeName</button>
-                                    </form>
-                                }
-                            </li>
-                        }
-                    </ul>
-                    <button type="button" class="utility-button theme-toggle" aria-label="@T["Colour theme"]" title="@T["Colour theme"]" data-label="@T["Colour theme"]" data-system="@T["System"]" data-light="@T["Light"]" data-dark="@T["Dark"]">
-                        <span data-theme-icon="system">@Icon.Render("monitor")</span>
-                        <span data-theme-icon="light" hidden>@Icon.Render("sun")</span>
-                        <span data-theme-icon="dark" hidden>@Icon.Render("moon")</span>
-                    </button>
+                    <partial name="_LanguageSwitch" />
+                    <partial name="_ThemeToggle" />
                     @if (signedIn)
                     {
                         <details class="dropdown">
@@ -126,6 +104,7 @@
         <nav id="site-nav" class="primary-nav" aria-label="@T["Main"]">
             <div class="container nav">
                 <a asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(controller == "Results" || (controller == "Home" && action == "Index") ? "page" : null)">@T["Results"]</a>
+                <a asp-area="" asp-controller="Live" asp-action="Index" aria-current="@Current("Live")">@T["Live dashboard"]</a>
                 <a asp-area="" asp-controller="Elections" asp-action="Index" aria-current="@(controller == "Elections" && action != "Scopes" ? "page" : null)">@T["Elections"]</a>
                 <a asp-area="" asp-controller="Parties" asp-action="Index" aria-current="@Current("Parties", "PartyLists")">@T["Parties and coalitions"]</a>
                 <a asp-area="" asp-controller="Candidates" asp-action="Index" aria-current="@Current("Candidates")">@T["Candidates"]</a>

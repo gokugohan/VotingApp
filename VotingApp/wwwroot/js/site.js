@@ -88,19 +88,44 @@
     // Browsers have no Tetun locale; Tetun pages use Portuguese conventions, like the server.
     function locale() { var l = document.documentElement.lang || "en"; return l === "tet" ? "pt-PT" : l === "pt" ? "pt-PT" : "en-GB"; }
 
+    // data-live-interval sets the seconds between checks (default 20). Optional companions anywhere on the page:
+    // [data-live-status] (data-live-updated / data-live-checked texts), [data-live-countdown], a [data-live-pause] button.
     document.querySelectorAll("[data-live]").forEach(function (region) {
         var url = region.getAttribute("data-live");
+        if (!url) return;
         var signature = region.getAttribute("data-live-signature");
-        var status = document.querySelector("[data-live-status]");
-        var busy = false;
-        function setStatus(text) { if (status) status.textContent = text; }
+        var seconds = Math.max(5, parseInt(region.getAttribute("data-live-interval"), 10) || 20);
+        var busy = false, paused = false, next = seconds;
+        var countdown = document.querySelector("[data-live-countdown]");
+        var pause = document.querySelector("[data-live-pause]");
+        function now() { return new Date().toLocaleTimeString(locale()); }
+        // Looked up each time: the status line may sit inside the region that is replaced.
+        function setStatus(attr, fallback) {
+            var status = document.querySelector("[data-live-status]");
+            var text = status && (status.getAttribute(attr) || fallback);
+            if (text) status.textContent = text.replace("{0}", now());
+        }
+        function showCountdown() {
+            if (!countdown) return;
+            countdown.textContent = paused ? countdown.getAttribute("data-label-paused")
+                : (countdown.getAttribute("data-label") || "{0}").replace("{0}", next);
+        }
+        if (pause) pause.addEventListener("click", function () {
+            paused = !paused;
+            pause.setAttribute("aria-pressed", paused ? "true" : "false");
+            pause.textContent = pause.getAttribute(paused ? "data-label-paused" : "data-label-running");
+            if (!paused) { next = 0; tick(); }
+            showCountdown();
+        });
         function tick() {
-            if (document.hidden || busy) return;
+            if (document.hidden || busy || paused) return;
             busy = true;
+            next = seconds;
             fetch(url, { cache: "no-store" })
                 .then(function (r) { return r.ok ? r.text() : signature; })
-                .then(function (next) {
-                    if (next === signature) return null;
+                .then(function (latest) {
+                    setStatus("data-live-checked", "");
+                    if (latest === signature) return null;
                     return fetch(window.location.href, { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (html) {
                         var doc = new DOMParser().parseFromString(html, "text/html");
                         var fresh = doc.querySelector("[data-live]");
@@ -108,20 +133,38 @@
                         var open = Array.prototype.map.call(region.querySelectorAll("details[open][id]"), function (d) { return d.id; });
                         var kept = {};
                         region.querySelectorAll("[data-keep][id]").forEach(function (el) { kept[el.id] = el.value; });
+                        var expanded = Array.prototype.map.call(region.querySelectorAll("[data-toggle-row][aria-expanded=true]"), function (b) { return b.id; });
                         var focused = document.activeElement && region.contains(document.activeElement) ? document.activeElement.id : null;
                         region.innerHTML = fresh.innerHTML;
                         open.forEach(function (id) { var d = document.getElementById(id); if (d) d.open = true; });
+                        expanded.forEach(function (id) { var b = document.getElementById(id); if (b) setRow(b, true); });
                         Object.keys(kept).forEach(function (id) { var el = document.getElementById(id); if (el) { el.value = kept[id]; applyFilter(el); } });
                         if (focused && document.getElementById(focused)) document.getElementById(focused).focus();
                         signature = fresh.getAttribute("data-live-signature");
-                        setStatus((status && status.getAttribute("data-live-updated") || "Results updated {0}").replace("{0}", new Date().toLocaleTimeString(locale())));
+                        setStatus("data-live-updated", "Results updated {0}");
                     });
                 })
                 .catch(function () { /* offline: try again next tick */ })
                 .then(function () { busy = false; });
         }
-        setInterval(tick, 20000);
+        setInterval(function () {
+            if (document.hidden || paused || busy) return;
+            next -= 1;
+            if (next <= 0) tick();
+            showCountdown();
+        }, 1000);
+        showCountdown();
         document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
+    });
+
+    // ---- Full screen: <button data-fullscreen="#target" hidden> shown where the browser supports it ----
+    document.querySelectorAll("[data-fullscreen]").forEach(function (button) {
+        var target = document.querySelector(button.getAttribute("data-fullscreen"));
+        if (!target || !document.fullscreenEnabled) return;
+        button.hidden = false;
+        button.addEventListener("click", function () {
+            if (document.fullscreenElement) document.exitFullscreen(); else target.requestFullscreen();
+        });
     });
     // A search box with data-filter="#container" narrows the [data-filter-group] sections inside it: a <tbody> whose
     // data-filter-text matches shows all its rows; otherwise only matching rows show. Groups with a match open.
@@ -133,14 +176,15 @@
         container.querySelectorAll("[data-filter-group]").forEach(function (group) {
             var groupHit = false;
             group.querySelectorAll("tbody[data-filter-text]").forEach(function (body) {
-                        var expanded = Array.prototype.map.call(region.querySelectorAll("[data-toggle-row][aria-expanded=true]"), function (b) { return b.id; });
                 var bodyHit = !q || body.getAttribute("data-filter-text").indexOf(q) >= 0;
                 var rowHit = false;
                 body.querySelectorAll("tr[data-filter-text]").forEach(function (row) {
-                        expanded.forEach(function (id) { var b = document.getElementById(id); if (b) setRow(b, true); });
                     var show = bodyHit || row.getAttribute("data-filter-text").indexOf(q) >= 0;
                     row.hidden = !show;
                     rowHit = rowHit || show;
+                    // A station's vote row follows it: hidden with it, otherwise as its button says.
+                    var next = row.nextElementSibling, button = row.querySelector("[data-toggle-row]");
+                    if (next && next.classList.contains("votes-row")) next.hidden = !show || !button || button.getAttribute("aria-expanded") !== "true";
                 });
                 body.hidden = !rowHit;
                 groupHit = groupHit || rowHit;
@@ -154,6 +198,17 @@
     }
     document.addEventListener("input", function (e) {
         if (e.target && e.target.matches && e.target.matches("input[data-filter]")) applyFilter(e.target);
+    });
+
+    // A button with data-toggle-row shows or hides the row named by its aria-controls.
+    function setRow(button, expanded) {
+        var row = document.getElementById(button.getAttribute("aria-controls"));
+        button.setAttribute("aria-expanded", expanded ? "true" : "false");
+        if (row) row.hidden = !expanded;
+    }
+    document.addEventListener("click", function (e) {
+        var button = e.target && e.target.closest ? e.target.closest("[data-toggle-row]") : null;
+        if (button) setRow(button, button.getAttribute("aria-expanded") !== "true");
     });
 
     // A link to a closed <details> opens it (the per-post summary links to its section).
@@ -178,17 +233,3 @@
         if (el && el.matches && el.matches("[data-autosubmit]") && el.form) el.form.submit();
     });
 })();
-                    // A station's vote row follows it: hidden with it, otherwise as its button says.
-                    var next = row.nextElementSibling, button = row.querySelector("[data-toggle-row]");
-                    if (next && next.classList.contains("votes-row")) next.hidden = !show || !button || button.getAttribute("aria-expanded") !== "true";
-    // A button with data-toggle-row shows or hides the row named by its aria-controls.
-    function setRow(button, expanded) {
-        var row = document.getElementById(button.getAttribute("aria-controls"));
-        button.setAttribute("aria-expanded", expanded ? "true" : "false");
-        if (row) row.hidden = !expanded;
-    }
-    document.addEventListener("click", function (e) {
-        var button = e.target && e.target.closest ? e.target.closest("[data-toggle-row]") : null;
-        if (button) setRow(button, button.getAttribute("aria-expanded") !== "true");
-    });
-
