@@ -54,6 +54,17 @@ namespace VotingApp.Infrastructure.Persistence
             // Historical table name (was the DbSet name before the refactor).
             builder.Entity<PollingStationArea>().ToTable("PollingStationArea");
             builder.ConfigureElections();
+
+            // The audit log is searched by date, record type and user; bounded columns so they can be indexed.
+            builder.Entity<Audit>(e =>
+            {
+                e.Property(x => x.TableName).HasMaxLength(128);
+                e.Property(x => x.Type).HasMaxLength(16);
+                e.Property(x => x.UserId).HasMaxLength(450);
+                e.HasIndex(x => x.DateTime);
+                e.HasIndex(x => new { x.TableName, x.DateTime });
+                e.HasIndex(x => new { x.UserId, x.DateTime });
+            });
         }
 
         /// <summary>

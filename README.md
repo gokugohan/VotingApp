@@ -71,6 +71,8 @@ The original quick vote entry (one total per candidate per station) has been rem
 
 Only approved and locked sheets are published; stations still being checked show their status only. Sheet scans (JPEG/PNG/PDF, checked by file signature, max 8 MB) are stored under `wwwroot/uploads/sheets` (not in git; back this folder up with the database).
 
+**Audit log** (`/AuditLog`, permission *View the audit log*): every change saved through the application, newest first, 50 a page. Filter by days (Dili time), user (or *System*), action, kind of record and record ID; each entry shows only the fields that changed, before and after, and sign-ins are named as such. *Download CSV* exports what the filter matches (up to 100,000 entries, one line per changed field). Passwords and security stamps are never recorded.
+
 Admins configure roles under *Elections → Users and roles* (suggested: Clerk = enter, Verifier = verify, Municipal supervisor = verify + approve, National tabulation = approve + lock + correct) and limit staff to municipalities under *User municipalities*.
 
 ### Administrative areas

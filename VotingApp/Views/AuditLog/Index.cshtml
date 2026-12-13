@@ -1,38 +1,141 @@
-@model IEnumerable<VotingApp.Domain.Entities.Audit>
+@model VotingApp.Application.AuditLogs.AuditPage
+@using VotingApp.Application.AuditLogs
 @{
     ViewData["Title"] = T["Audit log"];
-    string Change(string type) => type switch { "Create" => T["Created"], "Update" => T["Changed"], "Delete" => T["Deleted"], _ => type };
+    var f = (AuditFilter)ViewData["Filter"];
+    var users = (Dictionary<string, string>)ViewData["Users"];
+    var recordTypes = (List<string>)ViewData["RecordTypes"];
+    string Query(int? page = null) => Url.Action("Index", new { from = f.From?.ToString("yyyy-MM-dd"), to = f.To?.ToString("yyyy-MM-dd"), user = f.User, action = f.Action, record = f.Record, id = f.Id, page = page > 1 ? page : null });
+    var csv = Url.Action("Csv", new { from = f.From?.ToString("yyyy-MM-dd"), to = f.To?.ToString("yyyy-MM-dd"), user = f.User, action = f.Action, record = f.Record, id = f.Id });
+    string UserName(string id) => id == null ? T["System"] : users.TryGetValue(id, out var e) ? e : id;
+    string ActionCss(string type) => type == "Delete" ? "badge-bad" : type == "Create" ? "badge-ok" : "badge-info";
 }
-<div class="page-header">
-    <h1>@T["Audit log"]</h1>
-    <p>@T["Every change saved through the application, newest first (latest 1,000). Times are UTC for entries recorded after the 2026 upgrade."]</p>
+
+<div class="page-header spread">
+    <div>
+        <div class="eyebrow">@T["Accountability"]</div>
+        <h1>@T["Audit log"]</h1>
+        <p>@T["Every change saved through the application: who, what and when. Times are Dili time (UTC+9)."]</p>
+    </div>
+    <a class="btn btn-secondary" href="@csv">@Icon.Render("download") @T["Download CSV"]</a>
 </div>
-<div class="card">
+
+@* Open on wide screens and whenever a filter is applied; folded on phones so the entries come first. *@
+<details class="card audit-filters" open="@(!f.IsEmpty)" data-open-wide>
+    <summary class="card-header"><h2>@T["Filter"]</h2>@if (!f.IsEmpty) { <span class="badge badge-info">@T["Applied"]</span> }</summary>
+    <form method="get" class="card-body">
+        <div class="filter-grid">
+            <div class="field"><label for="from">@T["From"]</label><input id="from" name="from" type="date" value="@f.From?.ToString("yyyy-MM-dd")" /></div>
+            <div class="field"><label for="to">@T["To"]</label><input id="to" name="to" type="date" value="@f.To?.ToString("yyyy-MM-dd")" /></div>
+            <div class="field">
+                <label for="user">@T["User"]</label>
+                <select id="user" name="user">
+                    <option value="">@T["Anyone"]</option>
+                    <option value="@AuditLogService.SystemUser" selected="@(f.User == AuditLogService.SystemUser)">@T["System"]</option>
+                    @foreach (var u in users)
+                    {
+                        <option value="@u.Key" selected="@(u.Key == f.User)">@u.Value</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="action">@T["Action"]</label>
+                <select id="action" name="action">
+                    <option value="">@T["Any"]</option>
+                    <option value="Create" selected="@(f.Action == "Create")">@T["Created"]</option>
+                    <option value="Update" selected="@(f.Action == "Update")">@T["Changed"]</option>
+                    <option value="Delete" selected="@(f.Action == "Delete")">@T["Deleted"]</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="record">@T["Record"]</label>
+                <select id="record" name="record">
+                    <option value="">@T["Any"]</option>
+                    @foreach (var r in recordTypes.OrderBy(r => T[AuditDisplay.RecordName(r)].ToString()))
+                    {
+                        <option value="@r" selected="@(r == f.Record)">@T[AuditDisplay.RecordName(r)]</option>
+                    }
+                </select>
+            </div>
+            <div class="field"><label for="id">@T["Record ID"]</label><input id="id" name="id" type="search" value="@f.Id" /></div>
+        </div>
+        <div class="cluster">
+            <button type="submit" class="btn btn-primary">@Icon.Render("search") @T["Apply"]</button>
+            @if (!f.IsEmpty) { <a class="btn btn-ghost" asp-action="Index">@T["Clear"]</a> }
+        </div>
+    </form>
+</details>
+
+<section class="card" aria-labelledby="entries">
+    <div class="card-header">
+        <h2 id="entries">@T["Entries"]</h2>
+        <span class="muted small">@(Model.Total == 0 ? T["No entries"] : T["{0}–{1} of {2}", Model.First.ToString("N0"), Model.Last.ToString("N0"), Model.Total.ToString("N0")])</span>
+    </div>
     <div class="table-wrap">
-        <table class="table table-compact">
-            <thead><tr><th scope="col">@T["When"]</th><th scope="col">@T["Change"]</th><th scope="col">@T["Record"]</th><th scope="col">@T["User"]</th><th scope="col">@T["Details"]</th></tr></thead>
+        <table class="table audit-table">
+            <caption class="visually-hidden">@T["Audit log entries, newest first"]</caption>
+            <thead><tr><th scope="col">@T["When"]</th><th scope="col">@T["Action"]</th><th scope="col">@T["Record"]</th><th scope="col">@T["By"]</th><th scope="col">@T["What changed"]</th></tr></thead>
             <tbody>
-                @foreach (var a in Model)
+                @foreach (var a in Model.Items)
                 {
+                    var changes = AuditDisplay.Changes(a);
+                    var signIn = AuditDisplay.SignIn(a, changes);
+                    var id = AuditDisplay.RecordId(a.PrimaryKey);
+                    var dili = AuditDisplay.ToDili(a.DateTime);
                     <tr>
-                        <td class="nowrap small">@a.DateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
-                        <td><span class="badge @(a.Type == "Delete" ? "badge-bad" : a.Type == "Create" ? "badge-ok" : "badge-info")">@Change(a.Type)</span></td>
-                        <td>@a.TableName<div class="muted small" style="font-family:var(--mono);overflow-wrap:anywhere">@a.PrimaryKey</div></td>
-                        <td class="small" style="font-family:var(--mono)">@(a.UserId ?? T["system"])</td>
+                        <td class="nowrap"><time datetime="@a.DateTime.ToString("yyyy-MM-ddTHH:mm:ssZ")" title="@a.DateTime.ToString("yyyy-MM-dd HH:mm:ss") UTC">@dili.ToString("d MMM yyyy")<span class="muted small audit-time">@dili.ToString("HH:mm:ss")</span></time></td>
+                        <td><span class="badge @(signIn != null ? "" : ActionCss(a.Type))">@T[signIn ?? AuditDisplay.Action(a.Type)]</span></td>
+                        <td>@T[AuditDisplay.RecordName(a.TableName)]@if (!string.IsNullOrEmpty(id.Full)) { <div class="small"><a class="mono" href="@Url.Action("Index", new { id = id.Full })" title="@T["All changes to this record"]: @id.Full">@id.Short</a></div> }</td>
+                        <td class="audit-user">@UserName(a.UserId)</td>
                         <td>
-                            <details>
-                                <summary class="small" style="cursor:pointer">@(string.IsNullOrEmpty(a.AffectedColumns) ? T["Values"] : a.AffectedColumns)</summary>
-                                @if (!string.IsNullOrEmpty(a.OldValues)) { <div class="small"><strong>@T["Before:"]</strong> <code style="overflow-wrap:anywhere">@a.OldValues</code></div> }
-                                @if (!string.IsNullOrEmpty(a.NewValues)) { <div class="small"><strong>@T["After:"]</strong> <code style="overflow-wrap:anywhere">@a.NewValues</code></div> }
-                            </details>
+                            @if (signIn != null || changes.Count == 0)
+                            {
+                                <span class="muted small">–</span>
+                            }
+                            else
+                            {
+                                <details class="audit-changes">
+                                    <summary>@(changes.Count == 1 ? T["1 field"] : T["{0} fields", changes.Count]): <span class="muted">@string.Join(", ", changes.Take(4).Select(c => c.Field))@(changes.Count > 4 ? "…" : "")</span></summary>
+                                    <table class="table table-compact">
+                                        <thead><tr><th scope="col">@T["Field"]</th>@if (a.Type != "Create") { <th scope="col">@T["Before"]</th> }@if (a.Type != "Delete") { <th scope="col">@T["After"]</th> }</tr></thead>
+                                        <tbody>
+                                            @foreach (var c in changes)
+                                            {
+                                                <tr><th scope="row" class="mono">@c.Field</th>@if (a.Type != "Create") { <td class="audit-value">@(c.Before ?? "–")</td> }@if (a.Type != "Delete") { <td class="audit-value">@(c.After ?? "–")</td> }</tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </details>
+                            }
                         </td>
                     </tr>
                 }
-                @if (!Model.Any())
+                @if (Model.Total == 0)
                 {
-                    <tr><td colspan="5" class="empty">@T["No changes recorded yet."]</td></tr>
+                    <tr><td colspan="5" class="empty">@(f.IsEmpty ? T["No changes recorded yet."] : T["No entries match the filter."])</td></tr>
                 }
             </tbody>
         </table>
     </div>
-</div>
+    @if (Model.Pages > 1)
+    {
+        <nav class="pager" aria-label="@T["Pages"]">
+            <span class="muted small">@T["Page {0} of {1}", Model.Page, Model.Pages.ToString("N0")]</span>
+            <span class="cluster" style="gap:.25rem">
+                @if (Model.Page > 1) { <a class="btn btn-ghost btn-sm" href="@Query(Model.Page - 1)" rel="prev">@T["Previous"]</a> }
+                @for (var i = 1; i <= Model.Pages; i++)
+                {
+                    if (i == 1 || i == Model.Pages || Math.Abs(i - Model.Page) <= 2)
+                    {
+                        <a class="btn btn-sm @(i == Model.Page ? "btn-secondary" : "btn-ghost")" href="@Query(i)" aria-current="@(i == Model.Page ? "page" : null)">@i</a>
+                    }
+                    else if (Math.Abs(i - Model.Page) == 3)
+                    {
+                        <span class="muted" aria-hidden="true">…</span>
+                    }
+                }
+                @if (Model.Page < Model.Pages) { <a class="btn btn-ghost btn-sm" href="@Query(Model.Page + 1)" rel="next">@T["Next"]</a> }
+            </span>
+        </nav>
+    }
+</section>

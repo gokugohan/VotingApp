@@ -464,6 +464,29 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 /* Secondary table columns left out on phones, where the table would otherwise scroll sideways. */
 @media (max-width: 599px) { .hide-narrow { display: none; } }
 
+/* ---- Audit log ---- */
+.audit-filters { margin-bottom: 1.5rem; }
+.audit-filters > summary { cursor: pointer; list-style: none; justify-content: flex-start; gap: .75rem; }
+.audit-filters > summary::-webkit-details-marker { display: none; }
+.audit-filters > summary::before { content: "▸"; color: var(--muted); }
+.audit-filters[open] > summary::before { content: "▾"; }
+/* Phones: each entry is a compact block (time and action, record, user, changes) instead of a five-column row. */
+@media (max-width: 699px) {
+  .audit-table thead { display: none; }
+  .audit-table > tbody > tr { display: grid; grid-template-columns: auto 1fr; gap: .15rem .6rem; padding: .6rem .75rem; border-bottom: 1px solid var(--border); }
+  .audit-table > tbody > tr > td { display: block; padding: 0; border: 0; max-width: none; }
+  .audit-table > tbody > tr > td:nth-child(n+3) { grid-column: 1 / -1; }
+  .audit-table .audit-time { display: inline; margin-left: .35rem; }
+}
+.filter-grid { display: grid; gap: 0 1rem; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
+.audit-table td { vertical-align: top; }
+.audit-time { display: block; }
+.audit-user { overflow-wrap: anywhere; max-width: 16rem; }
+.audit-changes summary { cursor: pointer; }
+.audit-changes table { margin-top: .5rem; }
+.audit-value { overflow-wrap: anywhere; max-width: 28rem; font-family: var(--mono); font-size: .8125rem; }
+.mono { font-family: var(--mono); }
+
 /* ---- Error pages (404, 403, 400, 500) ---- */
 .status-page { max-width: 40rem; margin: 2rem 0 3rem; }
 .status-page h1 { margin: .25rem 0 1rem; }

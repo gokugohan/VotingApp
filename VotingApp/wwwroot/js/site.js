@@ -232,4 +232,9 @@
         var el = e.target;
         if (el && el.matches && el.matches("[data-autosubmit]") && el.form) el.form.submit();
     });
+
+    // Panels marked data-open-wide start open on wide screens; on phones they stay folded unless already open.
+    if (window.matchMedia && window.matchMedia("(min-width: 700px)").matches) {
+        document.querySelectorAll("details[data-open-wide]").forEach(function (d) { d.open = true; });
+    }
 })();
