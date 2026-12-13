@@ -852,7 +852,6 @@
   "This service": "Servisu ida-ne'e",
   "Pilot": "Pilotu",
   "Presidential elections": "Eleisaun prezidensiál sira",
-  "Not yet on the ballot of a presidential election that has started counting.": "Seidauk iha boletim eleisaun prezidensiál ne'ebé nia apuramentu hahú ona.",
   "Stood in the presidential election of {0}.": "Kandidata aan iha eleisaun prezidensiál {0}.",
   "Stood in {0} presidential elections: {1}.": "Kandidata aan iha eleisaun prezidensiál {0}: {1}.",
   "Elected President of the Republic for the term {0}–{1}.": "Eleitu Prezidente Repúblika ba mandatu {0}–{1}.",
@@ -871,7 +870,6 @@
   "Candidates in {0}, by place in the first round": "Kandidatu iha {0}, tuir fatin iha volta dahuluk",
   "Place": "Fatin",
   "Profiles not yet on a ballot": "Perfil sira ne'ebé seidauk iha boletim",
-  "These profiles are not linked to a presidential election that has started counting.": "Perfil sira-ne'e la liga ho eleisaun prezidensiál ne'ebé nia apuramentu hahú ona.",
   "Elected": "Eleitu",
   "In the second round": "Iha volta daruak",
   "Lost the second round": "Lakon iha volta daruak",
@@ -1106,5 +1104,9 @@
   "Version {0}": "Versaun {0}",
   "build {0}": "kompilasaun {0}",
   "Expand all": "Loke hotu",
-  "Collapse all": "Taka hotu"
+  "Collapse all": "Taka hotu",
+  "Not yet on the ballot of a presidential election.": "Seidauk iha boletin eleisaun prezidensiál ida.",
+  "On the ballot of the {0}, not yet voted on.": "Iha boletin {0}, seidauk vota.",
+  "Not yet voted on": "Seidauk vota",
+  "These profiles are not on the ballot of any presidential election.": "Perfil sira-ne'e la iha boletin eleisaun prezidensiál ida."
 }

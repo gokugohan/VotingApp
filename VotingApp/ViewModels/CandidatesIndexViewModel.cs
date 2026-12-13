@@ -16,6 +16,9 @@ namespace VotingApp.ViewModels
 
         public Guid? SelectedElectionId { get; init; }
 
+        /// <summary>Every election is shown (the page opens on the latest one).</summary>
+        public bool ShowAll { get; init; }
+
         /// <summary>Profiles that are on no counted ballot yet (shown only without a filter).</summary>
         public IReadOnlyList<Candidate> ProfilesWithoutElection { get; init; }
     }

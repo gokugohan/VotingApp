@@ -24,6 +24,8 @@ namespace VotingApp.Application.Elections
         LostRunoff,
         /// <summary>Not elected and not in a second round.</summary>
         NotElected,
+        /// <summary>On the ballot of an election that has not been voted on yet.</summary>
+        Upcoming,
     }
 
     /// <summary>One round a candidate stood in: votes, share of valid votes and place.</summary>
@@ -32,16 +34,20 @@ namespace VotingApp.Application.Elections
     /// <summary>A candidate on the ballot of one presidential election, linked to their profile when there is one.</summary>
     public sealed record CandidateEntry(
         Guid ContestantId, string NameOnBallot, Candidate Profile,
-        IReadOnlyList<CandidateRoundResult> Rounds, CandidateOutcome Outcome)
+        IReadOnlyList<CandidateRoundResult> Rounds, CandidateOutcome Outcome, string Note = null)
     {
         public CandidateRoundResult FirstRound => Rounds.FirstOrDefault(r => r.RoundNumber == 1);
         public CandidateRoundResult SecondRound => Rounds.FirstOrDefault(r => r.RoundNumber == 2);
     }
 
-    /// <summary>A presidential election with the term it elects for and everyone on its ballot, by first-round place.</summary>
+    /// <summary>
+    /// A presidential election with the term it elects for and everyone on its ballot, by first-round place;
+    /// before voting (<see cref="IsUpcoming"/>), in ballot order with no figures.
+    /// </summary>
     public sealed record PresidentialElectionCandidates(
         Guid ElectionId, string ElectionName, DateTime ElectionDate, int TermStartYear, int TermEndYear,
-        bool IsImported, bool IsFinal, decimal ReportingPercent, Guid FirstRoundId, IReadOnlyList<CandidateEntry> Candidates);
+        bool IsImported, bool IsFinal, decimal ReportingPercent, Guid FirstRoundId, IReadOnlyList<CandidateEntry> Candidates,
+        bool IsUpcoming = false);
 
     /// <summary>A candidate profile with every presidential election the person stood in, newest first.</summary>
     public sealed record CandidateRecord(PresidentialElectionCandidates Election, CandidateEntry Entry);
@@ -64,17 +70,20 @@ namespace VotingApp.Application.Elections
             this.results = results;
         }
 
-        /// <summary>Every presidential election that has started counting, newest first.</summary>
+        /// <summary>
+        /// Every presidential election with a ballot, newest first: counted ones with their results, and ones not yet
+        /// voted on with their ballot only.
+        /// </summary>
         public async Task<List<PresidentialElectionCandidates>> GetElectionsAsync(CancellationToken ct = default)
         {
             var rounds = await db.ElectionRounds.AsNoTracking()
-                .Where(r => r.Election.Type == ElectionType.Presidential && r.Status >= ElectionStatus.Counting)
-                .Select(r => new { r.Id, r.ElectionId, r.Number, r.VotingDate, r.Election.Name, r.Election.ElectionDate, Imported = r.Election.ImportKey != null })
+                .Where(r => r.Election.Type == ElectionType.Presidential)
+                .Select(r => new { r.Id, r.ElectionId, r.Number, r.VotingDate, r.Status, r.Election.Name, r.Election.ElectionDate, Imported = r.Election.ImportKey != null })
                 .ToListAsync(ct);
 
             var ballot = await db.RoundContestants.AsNoTracking()
-                .Where(rc => rc.ElectionRound.Election.Type == ElectionType.Presidential && rc.ElectionRound.Status >= ElectionStatus.Counting)
-                .Select(rc => new { rc.ElectionRoundId, rc.ContestantId, rc.Contestant.Name, rc.Contestant.CandidateId })
+                .Where(rc => rc.ElectionRound.Election.Type == ElectionType.Presidential)
+                .Select(rc => new { rc.ElectionRoundId, rc.ContestantId, rc.BallotPosition, rc.Contestant.Name, rc.Contestant.CandidateId, rc.Contestant.Description })
                 .ToListAsync(ct);
 
             var profileIds = ballot.Where(b => b.CandidateId != null).Select(b => b.CandidateId.Value).Distinct().ToList();
@@ -84,6 +93,21 @@ namespace VotingApp.Application.Elections
             foreach (var election in rounds.GroupBy(r => r.ElectionId))
             {
                 var ordered = election.OrderBy(r => r.Number).ToList();
+                if (ordered[0].Status < ElectionStatus.Counting)
+                {
+                    // Not voted on yet: the ballot in its order, no figures. An election with an empty ballot is not listed.
+                    var upcoming = ballot.Where(b => b.ElectionRoundId == ordered[0].Id).OrderBy(b => b.BallotPosition)
+                        .Select(b => new CandidateEntry(b.ContestantId, b.Name,
+                            b.CandidateId != null && profiles.TryGetValue(b.CandidateId.Value, out var pr) ? pr : null,
+                            Array.Empty<CandidateRoundResult>(), CandidateOutcome.Upcoming, b.Description))
+                        .ToList();
+                    if (upcoming.Count == 0) continue;
+                    var e0 = ordered[0];
+                    elections.Add(new PresidentialElectionCandidates(e0.ElectionId, e0.Name, e0.ElectionDate, e0.ElectionDate.Year, e0.ElectionDate.Year + TermYears,
+                        false, false, 0, e0.Id, upcoming, IsUpcoming: true));
+                    continue;
+                }
+                ordered = ordered.Where(r => r.Status >= ElectionStatus.Counting).ToList();
                 var summaries = new Dictionary<Guid, RoundSummary>();
                 foreach (var round in ordered)
                 {

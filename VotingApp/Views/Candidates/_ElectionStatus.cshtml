@@ -1,5 +1,9 @@
 @model PresidentialElectionCandidates
-@if (Model.IsImported)
+@if (Model.IsUpcoming)
+{
+    <span class="badge badge-info">@T["Upcoming"]</span>
+}
+else if (Model.IsImported)
 {
     <span class="badge">@Icon.Render("file") @T["Historical record"]</span>
 }

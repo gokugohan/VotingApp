@@ -2,7 +2,10 @@
 @{
     ViewData["Title"] = Model.Name;
     var record = (List<CandidateRecord>)ViewData["Record"];
-    var years = string.Join(", ", record.Select(r => r.Election.ElectionDate.Year).OrderBy(y => y));
+    // Elections already voted on; one not yet held is listed in the table but not counted as "stood in".
+    var stood = record.Where(r => !r.Election.IsUpcoming).ToList();
+    var upcoming = record.Where(r => r.Election.IsUpcoming).ToList();
+    var years = string.Join(", ", stood.Select(r => r.Election.ElectionDate.Year).OrderBy(y => y));
     var elected = record.Where(r => r.Entry.Outcome == CandidateOutcome.Elected).OrderBy(r => r.Election.ElectionDate).ToList();
     var hasRunoff = record.Any(r => r.Entry.SecondRound != null);
 }
@@ -30,15 +33,19 @@
         <p class="record-summary">
             @if (record.Count == 0)
             {
-                @T["Not yet on the ballot of a presidential election that has started counting."]
+                @T["Not yet on the ballot of a presidential election."]
             }
-            else if (record.Count == 1)
+            else if (stood.Count == 1)
             {
                 @T["Stood in the presidential election of {0}.", years]
             }
-            else
+            else if (stood.Count > 1)
             {
-                @T["Stood in {0} presidential elections: {1}.", record.Count, years]
+                @T["Stood in {0} presidential elections: {1}.", stood.Count, years]
+            }
+            @foreach (var u in upcoming)
+            {
+                <span> @T["On the ballot of the {0}, not yet voted on.", u.Election.ElectionName]</span>
             }
             @foreach (var r in elected)
             {

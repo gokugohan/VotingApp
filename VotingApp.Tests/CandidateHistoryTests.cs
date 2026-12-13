@@ -49,5 +49,45 @@ namespace VotingApp.Tests
             Assert.Equal(new[] { 2022, 2017 }, record.Select(r => r.Election.ElectionDate.Year));
             Assert.Equal(new[] { CandidateOutcome.LostRunoff, CandidateOutcome.Elected }, record.Select(r => r.Entry.Outcome));
         }
+
+        [Fact]
+        public async Task An_election_not_yet_voted_on_lists_its_ballot_without_figures()
+        {
+            var f = new Fixture();
+            await new HistoricalResultsImporter(f.Db, f.Cache).ImportAllAsync();
+            var lere = await f.Db.Candidates.SingleAsync(c => c.Name.Contains("Lere Anan Timur"));
+            var election = new VotingApp.Domain.Elections.Election
+            {
+                Id = System.Guid.NewGuid(), Name = "Presidential Election 2027", Type = VotingApp.Domain.Elections.ElectionType.Presidential,
+                ElectionDate = new System.DateTime(2027, 3, 20), Status = VotingApp.Domain.Elections.ElectionStatus.Setup,
+            };
+            var round = new VotingApp.Domain.Elections.ElectionRound { Id = System.Guid.NewGuid(), ElectionId = election.Id, Number = 1, VotingDate = election.ElectionDate };
+            var announced = new VotingApp.Domain.Elections.Contestant
+            {
+                Id = System.Guid.NewGuid(), ElectionId = election.Id, Type = VotingApp.Domain.Elections.ContestantType.Candidate,
+                Name = lere.Name, CandidateId = lere.Id, Description = "Announced; not yet filed.",
+            };
+            f.Db.Elections.Add(election);
+            f.Db.ElectionRounds.Add(round);
+            f.Db.Contestants.Add(announced);
+            f.Db.RoundContestants.Add(new VotingApp.Domain.Elections.RoundContestant { ElectionRoundId = round.Id, ContestantId = announced.Id, BallotPosition = 1 });
+            await f.Db.SaveChangesAsync();
+
+            var history = new CandidateHistoryService(f.Db, f.Results);
+            var elections = await history.GetElectionsAsync();
+            Assert.Equal(new[] { 2027, 2022, 2017 }, elections.Select(e => e.ElectionDate.Year));
+            var upcoming = elections[0];
+            Assert.True(upcoming.IsUpcoming);
+            Assert.False(upcoming.IsFinal);
+            Assert.Equal((2027, 2032), (upcoming.TermStartYear, upcoming.TermEndYear));
+            var entry = Assert.Single(upcoming.Candidates);
+            Assert.Equal(CandidateOutcome.Upcoming, entry.Outcome);
+            Assert.Empty(entry.Rounds);
+            Assert.Equal("Announced; not yet filed.", entry.Note);
+
+            // On the profile: the 2027 ballot first, then the 2022 result.
+            var record = await history.GetRecordAsync(lere.Id);
+            Assert.Equal(new[] { 2027, 2022 }, record.Select(r => r.Election.ElectionDate.Year));
+        }
     }
 }

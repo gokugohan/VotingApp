@@ -25,19 +25,25 @@ namespace VotingApp.Controllers
             this.history = history;
         }
 
-        /// <summary>Candidates by presidential election, newest first, with the term and the result.</summary>
+        /// <summary>
+        /// Candidates of one presidential election, with the term and the result: the latest by default, another
+        /// chosen by id, or every election with <c>election=all</c>.
+        /// </summary>
         [AllowAnonymous]
-        public async Task<IActionResult> Index(Guid? election)
+        public async Task<IActionResult> Index(string election)
         {
             var ct = HttpContext.RequestAborted;
             var elections = await history.GetElectionsAsync(ct);
-            var selected = election != null && elections.Any(e => e.ElectionId == election) ? election : null;
+            Guid? selected = Guid.TryParse(election, out var id) && elections.Any(e => e.ElectionId == id) ? id
+                : election == "all" ? null
+                : elections.FirstOrDefault()?.ElectionId;
             var onBallot = elections.SelectMany(e => e.Candidates).Where(c => c.Profile != null).Select(c => c.Profile.Id).ToHashSet();
             return View(new CandidatesIndexViewModel
             {
                 AllElections = elections,
                 Elections = selected == null ? elections : elections.Where(e => e.ElectionId == selected).ToList(),
                 SelectedElectionId = selected,
+                ShowAll = selected == null,
                 ProfilesWithoutElection = selected == null
                     ? (await candidates.ListAsync(ct)).Where(c => !onBallot.Contains(c.Id)).ToList()
                     : Array.Empty<VotingApp.Domain.Entities.Candidate>(),

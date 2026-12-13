@@ -852,7 +852,6 @@
   "This service": "Este serviço",
   "Pilot": "Piloto",
   "Presidential elections": "Eleições presidenciais",
-  "Not yet on the ballot of a presidential election that has started counting.": "Ainda não consta do boletim de uma eleição presidencial cujo apuramento tenha começado.",
   "Stood in the presidential election of {0}.": "Candidatou-se na eleição presidencial de {0}.",
   "Stood in {0} presidential elections: {1}.": "Candidatou-se em {0} eleições presidenciais: {1}.",
   "Elected President of the Republic for the term {0}–{1}.": "Eleito Presidente da República para o mandato {0}–{1}.",
@@ -871,7 +870,6 @@
   "Candidates in {0}, by place in the first round": "Candidatos em {0}, por lugar na primeira volta",
   "Place": "Lugar",
   "Profiles not yet on a ballot": "Perfis ainda sem boletim",
-  "These profiles are not linked to a presidential election that has started counting.": "Estes perfis não estão ligados a uma eleição presidencial cujo apuramento tenha começado.",
   "Elected": "Eleito",
   "In the second round": "Na segunda volta",
   "Lost the second round": "Perdeu a segunda volta",
@@ -1106,5 +1104,9 @@
   "Version {0}": "Versão {0}",
   "build {0}": "compilação {0}",
   "Expand all": "Expandir tudo",
-  "Collapse all": "Recolher tudo"
+  "Collapse all": "Recolher tudo",
+  "Not yet on the ballot of a presidential election.": "Ainda não consta do boletim de uma eleição presidencial.",
+  "On the ballot of the {0}, not yet voted on.": "No boletim da {0}, ainda por votar.",
+  "Not yet voted on": "Ainda por votar",
+  "These profiles are not on the ballot of any presidential election.": "Estes perfis não constam do boletim de nenhuma eleição presidencial."
 }
