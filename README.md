@@ -72,6 +72,8 @@ The published results of the 2017 presidential, 2017 parliamentary, 2018 early p
 
 ## User interface
 
+A neutral public-service design, in the manner of government digital services: a utility bar (language, theme, staff sign-in), a masthead with the service name and a place for the official mark, one primary navigation, flat high-contrast components and a footer with service information. Outside production a banner says the site is a test environment. Until the electoral body approves the service, a phase banner (`Branding:Phase`, default "Pilot") says its results are not official; set it to empty once approved. *About this service* (`/Home/About`) explains how results are counted, where past results come from, and the accessibility statement; `Branding:ContactEmail` adds an address for reporting problems.
+
 Server-rendered Razor pages with one hand-written stylesheet (`wwwroot/css/app.css`) and a small script (`wwwroot/js/site.js`); no CSS framework, chart library or web fonts, so pages stay light on slow and expensive mobile connections.
 
 - **Accessible**: WCAG AA contrast, visible focus, keyboard navigation, 44 px touch targets, skip link, reduced-motion support, tables as the alternative to every chart.

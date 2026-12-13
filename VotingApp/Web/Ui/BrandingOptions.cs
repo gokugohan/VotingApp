@@ -26,6 +26,15 @@ namespace VotingApp.Web.Ui
 
         public string PlaceholderPath { get; set; } = "/images/brand/placeholder-emblem.png";
 
+        /// <summary>
+        /// The service's phase, shown in a banner under the navigation until the electoral body has approved it:
+        /// "Pilot" (default) or "Beta". Empty hides the banner, once the service is approved and official.
+        /// </summary>
+        public string Phase { get; set; } = "Pilot";
+
+        /// <summary>Where the public reports a problem (accessibility, wrong figures). Optional.</summary>
+        public string ContactEmail { get; set; }
+
         public bool HasEmblem => !string.IsNullOrWhiteSpace(EmblemPath);
     }
 }

@@ -1,21 +1,23 @@
 @using Microsoft.AspNetCore.Authorization
 @using VotingApp.Application.Security
 @using VotingApp.Web.Localization
+@using Microsoft.Extensions.Hosting
 @inject IAuthorizationService Authz
 @inject Microsoft.Extensions.Options.IOptionsSnapshot<VotingApp.Web.Ui.BrandingOptions> BrandingOptions
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Environment
 @{
     var signedIn = User.Identity?.IsAuthenticated == true;
     var isAdmin = signedIn && User.IsInRole(Permissions.AdminRole);
     async Task<bool> Can(string policy) => signedIn && (await Authz.AuthorizeAsync(User, policy)).Succeeded;
     var canResults = await Can(Permissions.EnterResults + "|" + Permissions.VerifyResults + "|" + Permissions.ApproveResults + "|" + Permissions.LockResults);
     var canElections = await Can(Permissions.ManageElections);
-    var canCandidates = await Can(Permissions.ManageCandidates);
-    var canStations = await Can(Permissions.ManagePollingStations);
     var canAudit = await Can(Permissions.ViewAuditLog);
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
     string Current(params string[] names) => names.Contains(controller) ? "page" : null;
     var title = ViewData["Title"] as string;
     var branding = BrandingOptions.Value;
+    var phase = branding.Phase?.Trim();
 }
 <!DOCTYPE html>
 <html lang="@T.Lang">
@@ -23,7 +25,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>@(string.IsNullOrEmpty(title) ? T["Election Results"] : title + " · " + T["Election Results"])</title>
+    <title>@(string.IsNullOrEmpty(title) ? T["Election Results"] : title + " · " + T["Election Results"]) · Timor-Leste</title>
     <script>
         // Apply the saved theme before first paint (no flash).
         try { var t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) { }
@@ -35,56 +37,119 @@
 <body>
     <a class="skip-link" href="#main">@T["Skip to content"]</a>
 
+    @if (!Environment.IsProduction())
+    {
+        <div class="env-banner" role="note">
+            <div class="container">@Icon.Render("alert") <strong>@T["Test environment"]</strong> <span>@T["The figures on this site are for testing and are not official results."]</span></div>
+        </div>
+    }
+
     <header class="site-header">
-        <div class="container bar">
-            <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
-                @if (branding.HasEmblem)
-                {
-                    <img class="brand-emblem" src="@Url.Content("~" + branding.EmblemPath)" alt="@branding.EmblemAlt" width="40" height="40" />
-                }
-                else if (branding.ShowPlaceholder)
-                {
-                    @* Development only: marks where the approved official emblem will go. *@
-                    <img class="brand-emblem" src="@Url.Content("~" + branding.PlaceholderPath)" alt="@T["Placeholder for the official emblem"]" title="@T["Placeholder for the official emblem"]" width="40" height="40" />
-                }
-                else
-                {
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4" /><path d="M5 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12H5V7Z" /><path d="M22 19H2" /></svg>
-                }
-                <span class="brand-text">
-                    @if (!string.IsNullOrWhiteSpace(branding.InstitutionName))
+        @* ---------- Utility bar: language, theme, staff account ---------- *@
+        <div class="utility">
+            <div class="container utility-bar">
+                <span class="utility-label">Timor-Leste · @T["Public election results service"]</span>
+                <div class="utility-actions">
+                    <ul class="lang-switch" aria-label="@T["Language"]">
+                        @foreach (var language in TranslationCatalog.Languages)
+                        {
+                            <li>
+                                @if (language.Code == T.Lang)
+                                {
+                                    <span class="lang-current" lang="@language.Code" aria-current="true">@language.NativeName</span>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-area="" asp-controller="Language" asp-action="Set">
+                                        <input type="hidden" name="lang" value="@language.Code" />
+                                        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                                        <button type="submit" lang="@language.Code">@language.NativeName</button>
+                                    </form>
+                                }
+                            </li>
+                        }
+                    </ul>
+                    <button type="button" class="utility-button theme-toggle" aria-label="@T["Colour theme"]" title="@T["Colour theme"]" data-label="@T["Colour theme"]" data-system="@T["System"]" data-light="@T["Light"]" data-dark="@T["Dark"]">
+                        <span data-theme-icon="system">@Icon.Render("monitor")</span>
+                        <span data-theme-icon="light" hidden>@Icon.Render("sun")</span>
+                        <span data-theme-icon="dark" hidden>@Icon.Render("moon")</span>
+                    </button>
+                    @if (signedIn)
                     {
-                        <span class="brand-institution">@branding.InstitutionName</span>
+                        <details class="dropdown">
+                            <summary class="utility-button">@Icon.Render("user") <span class="utility-text">@(User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity!.Name)</span> @Icon.Render("chevron-down")</summary>
+                            <div class="menu menu-right">
+                                <a asp-area="Identity" asp-page="/Account/Manage/Index">@Icon.Render("user") @T["My account"]</a>
+                                <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                    <button type="submit">@Icon.Render("log-out") @T["Sign out"]</button>
+                                </form>
+                            </div>
+                        </details>
                     }
-                    <span>@T["Election Results"] <span class="visually-hidden">Timor-Leste</span></span>
-                </span>
-            </a>
+                    else
+                    {
+                        <a class="utility-button" asp-area="Identity" asp-page="/Account/Login">@Icon.Render("log-in") <span class="utility-text">@T["Staff sign in"]</span></a>
+                    }
+                </div>
+            </div>
+        </div>
 
-            <button type="button" class="btn btn-ghost nav-toggle" aria-controls="site-nav" aria-expanded="false" style="color:#fff">
-                @Icon.Render("menu") <span>@T["Menu"]</span>
-            </button>
+        @* ---------- Masthead: official mark (once approved) and the service name ---------- *@
+        <div class="masthead">
+            <div class="container masthead-bar">
+                <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    @if (branding.HasEmblem)
+                    {
+                        <img class="brand-emblem" src="@Url.Content("~" + branding.EmblemPath)" alt="@branding.EmblemAlt" width="56" height="56" />
+                    }
+                    else if (branding.ShowPlaceholder)
+                    {
+                        @* Development only: marks where the approved official emblem will go. *@
+                        <img class="brand-emblem" src="@Url.Content("~" + branding.PlaceholderPath)" alt="@T["Placeholder for the official emblem"]" title="@T["Placeholder for the official emblem"]" width="56" height="56" />
+                    }
+                    <span class="brand-text">
+                        @if (!string.IsNullOrWhiteSpace(branding.InstitutionName))
+                        {
+                            <span class="brand-institution">@branding.InstitutionName</span>
+                        }
+                        <span class="brand-name">@T["Election Results"]</span>
+                        <span class="brand-country">Timor-Leste</span>
+                    </span>
+                </a>
+                <button type="button" class="nav-toggle" aria-controls="site-nav" aria-expanded="false">
+                    @Icon.Render("menu") <span>@T["Menu"]</span>
+                </button>
+            </div>
+        </div>
 
-            <nav id="site-nav" class="nav" aria-label="@T["Main"]">
-                <a asp-area="" asp-controller="Home" asp-action="Index" aria-current="@Current("Home", "Results")">@Icon.Render("chart") @T["Results"]</a>
-                <a asp-area="" asp-controller="Elections" asp-action="Index" aria-current="@Current("Elections", "ResultSheets")">@Icon.Render("vote") @T["Elections"]</a>
+        @* ---------- Primary navigation ---------- *@
+        <nav id="site-nav" class="primary-nav" aria-label="@T["Main"]">
+            <div class="container nav">
+                <a asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(controller == "Results" || (controller == "Home" && action == "Index") ? "page" : null)">@T["Results"]</a>
+                <a asp-area="" asp-controller="Elections" asp-action="Index" aria-current="@(controller == "Elections" && action != "Scopes" ? "page" : null)">@T["Elections"]</a>
+                <a asp-area="" asp-controller="Parties" asp-action="Index" aria-current="@Current("Parties", "PartyLists")">@T["Parties and coalitions"]</a>
+                <a asp-area="" asp-controller="Candidates" asp-action="Index" aria-current="@Current("Candidates")">@T["Candidates"]</a>
+                <a asp-area="" asp-controller="PollingStationAreas" asp-action="Index" aria-current="@Current("PollingStationAreas", "PollingStations", "Areas")">@T["Polling stations"]</a>
+                <a asp-area="" asp-controller="Home" asp-action="About" aria-current="@(controller == "Home" && action == "About" ? "page" : null)">@T["About"]</a>
 
-                @if (signedIn && (canResults || canElections || canCandidates || canStations || canAudit || isAdmin))
+                @if (canResults || canElections || canAudit || isAdmin)
                 {
-                    <details>
-                        <summary>@Icon.Render("database") @T["Manage"] @Icon.Render("chevron-down")</summary>
-                        <div class="menu">
+                    <details class="dropdown nav-staff">
+                        <summary aria-current="@Current("ResultSheets", "OfflineEntry", "Admin", "AuditLog")">@Icon.Render("lock") @T["Staff"] @Icon.Render("chevron-down")</summary>
+                        <div class="menu menu-right">
                             @if (canResults || canElections)
                             {
+                                <span class="menu-label">@T["Results"]</span>
                                 <a asp-area="" asp-controller="Elections" asp-action="Index">@Icon.Render("file") @T["Result sheets"]</a>
                             }
+                            @if (canElections)
+                            {
+                                <a asp-area="" asp-controller="Elections" asp-action="History">@Icon.Render("history") @T["Historical results"]</a>
+                            }
                             <span class="menu-label">@T["Reference data"]</span>
-                            <a asp-area="" asp-controller="Candidates" asp-action="Index">@Icon.Render("user") @T["Candidates"]</a>
-                            <a asp-area="" asp-controller="Parties" asp-action="Index">@Icon.Render("landmark") @T["Parties and coalitions"]</a>
-                            <a asp-area="" asp-controller="PollingStationAreas" asp-action="Index">@Icon.Render("pin") @T["Polling stations"]</a>
                             <a asp-area="" asp-controller="Areas" asp-action="Index">@Icon.Render("map") @T["Areas"]</a>
                             @if (isAdmin || canAudit)
                             {
-                                <hr />
                                 <span class="menu-label">@T["Administration"]</span>
                                 @if (isAdmin)
                                 {
@@ -99,49 +164,19 @@
                         </div>
                     </details>
                 }
-
-                <details>
-                    <summary aria-label="@T["Language"]">@Icon.Render("globe") <span>@TranslationCatalog.Languages.First(l => l.Code == T.Lang).NativeName</span></summary>
-                    <div class="menu">
-                        @foreach (var language in TranslationCatalog.Languages)
-                        {
-                            <form method="post" asp-area="" asp-controller="Language" asp-action="Set">
-                                <input type="hidden" name="lang" value="@language.Code" />
-                                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
-                                <button type="submit" class="linklike" lang="@language.Code" style="text-decoration:none;display:flex;gap:.45rem;align-items:center" aria-current="@(language.Code == T.Lang ? "true" : null)">
-                                    @if (language.Code == T.Lang) { @Icon.Render("check") } else { <span style="width:1.1em"></span> }
-                                    @language.NativeName
-                                </button>
-                            </form>
-                        }
-                    </div>
-                </details>
-
-                <button type="button" class="linklike theme-toggle" aria-label="@T["Colour theme"]" title="@T["Colour theme"]" data-label="@T["Colour theme"]" data-system="@T["System"]" data-light="@T["Light"]" data-dark="@T["Dark"]" style="color:#dbe5f1;text-decoration:none;min-height:44px;padding:0 .75rem">
-                    <span data-theme-icon="system">@Icon.Render("monitor")</span>
-                    <span data-theme-icon="light" hidden>@Icon.Render("sun")</span>
-                    <span data-theme-icon="dark" hidden>@Icon.Render("moon")</span>
-                </button>
-
-                @if (signedIn)
-                {
-                    <details>
-                        <summary>@Icon.Render("user") <span>@(User.FindFirst(System.Security.Claims.ClaimTypes.GivenName)?.Value ?? User.Identity!.Name)</span> @Icon.Render("chevron-down")</summary>
-                        <div class="menu">
-                            <a asp-area="Identity" asp-page="/Account/Manage/Index">@Icon.Render("user") @T["My account"]</a>
-                            <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-                                <button type="submit" class="linklike" style="text-decoration:none;display:flex;gap:.45rem;align-items:center">@Icon.Render("log-out") @T["Sign out"]</button>
-                            </form>
-                        </div>
-                    </details>
-                }
-                else
-                {
-                    <a asp-area="Identity" asp-page="/Account/Login">@Icon.Render("log-in") @T["Staff sign in"]</a>
-                }
-            </nav>
-        </div>
+            </div>
+        </nav>
     </header>
+
+    @if (!string.IsNullOrEmpty(phase))
+    {
+        <div class="phase-banner">
+            <div class="container">
+                <strong class="phase-tag">@T[phase]</strong>
+                <span>@T["This is a new service. It has not been approved by the electoral authorities, and the results it shows are not official."] <a asp-area="" asp-controller="Home" asp-action="About">@T["About this service"]</a></span>
+            </div>
+        </div>
+    }
 
     <main id="main" tabindex="-1">
         <div class="container page">
@@ -151,12 +186,33 @@
     </main>
 
     <footer class="site-footer">
-        <div class="container spread">
-            <span>@T["Provisional results are unofficial until certified by the competent electoral authorities."]</span>
-            <span class="cluster">
-                <a asp-area="" asp-controller="Elections" asp-action="Index">@T["Open data"]</a>
-                <a asp-area="" asp-controller="Home" asp-action="Privacy">@T["Privacy"]</a>
-            </span>
+        <div class="container">
+            <div class="footer-grid">
+                <section aria-labelledby="footer-service">
+                    <h2 id="footer-service">@T["Election Results"] · Timor-Leste</h2>
+                    <p>@T["Provisional results are unofficial until certified by the competent electoral authorities."]</p>
+                </section>
+                <section aria-labelledby="footer-data">
+                    <h2 id="footer-data">@T["Results and data"]</h2>
+                    <ul>
+                        <li><a asp-area="" asp-controller="Elections" asp-action="Index">@T["Elections and open data"]</a></li>
+                        <li><a asp-area="" asp-controller="Parties" asp-action="Index">@T["Parties and coalitions"]</a></li>
+                        <li><a asp-area="" asp-controller="Areas" asp-action="Index">@T["Areas"]</a></li>
+                    </ul>
+                </section>
+                <section aria-labelledby="footer-help">
+                    <h2 id="footer-help">@T["This service"]</h2>
+                    <ul>
+                        <li><a asp-area="" asp-controller="Home" asp-action="About">@T["About this service"]</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="About" asp-fragment="accessibility">@T["Accessibility"]</a></li>
+                        <li><a asp-area="" asp-controller="Home" asp-action="Privacy">@T["Privacy"]</a></li>
+                        @if (!signedIn)
+                        {
+                            <li><a asp-area="Identity" asp-page="/Account/Login">@T["Staff sign in"]</a></li>
+                        }
+                    </ul>
+                </section>
+            </div>
         </div>
     </footer>
 

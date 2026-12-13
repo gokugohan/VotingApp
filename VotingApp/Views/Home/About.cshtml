@@ -1,0 +1,72 @@
+@inject Microsoft.Extensions.Options.IOptionsSnapshot<VotingApp.Web.Ui.BrandingOptions> BrandingOptions
+@{
+    ViewData["Title"] = T["About this service"];
+    var contact = BrandingOptions.Value.ContactEmail;
+    var approved = string.IsNullOrWhiteSpace(BrandingOptions.Value.Phase);
+}
+<nav class="breadcrumbs" aria-label="@T["Breadcrumb"]">
+    <a asp-action="Index">@T["Results"]</a><span aria-hidden="true">/</span><span>@T["About this service"]</span>
+</nav>
+<div class="page-header">
+    <h1>@T["About this service"]</h1>
+    <p class="lead">@T["This service publishes the results of elections in Timor-Leste: provisional results as polling stations report, and the record of past elections."]</p>
+</div>
+
+<div class="grid grid-side">
+    <article class="prose">
+        @if (!approved)
+        {
+            <section aria-labelledby="status">
+                <h2 id="status">@T["Status of this service"]</h2>
+                <p>@T["This is a pilot. The electoral authorities have not yet approved it, so nothing it shows is an official result. Official results are the ones announced by the National Election Commission (CNE) and validated by the Court of Appeal."]</p>
+            </section>
+        }
+
+        <section aria-labelledby="counting">
+            <h2 id="counting">@T["How results are counted"]</h2>
+            <ol>
+                <li>@T["Each polling station's result sheet is entered by one clerk and entered again, without seeing the first entry, by a second clerk. The two must match."]</li>
+                <li>@T["A municipal supervisor approves the sheet. Only approved sheets appear in the public results."]</li>
+                <li>@T["National tabulation locks the sheets. A locked sheet changes only through a formal correction, which records its legal basis and keeps the figures before and after."]</li>
+            </ol>
+            <p>@T["A presidential candidate is elected with more than half of the valid votes; otherwise the two leading candidates go to a second round. The 65 seats of the National Parliament are shared by the D'Hondt method among lists with at least 4% of the valid votes."]</p>
+        </section>
+
+        <section aria-labelledby="history">
+            <h2 id="history">@T["Past elections"]</h2>
+            <p>@T["Results of the elections from 2017 to 2023 are copied from what the CNE published, per municipality and country abroad, with the source of each. Results for each polling station were not published for those elections and are not shown."]</p>
+        </section>
+
+        <section aria-labelledby="open-data">
+            <h2 id="open-data">@T["Open data"]</h2>
+            <p>@T["Every election round can be downloaded as CSV and JSON from its results page, free and without an account."]</p>
+        </section>
+
+        <section aria-labelledby="accessibility" id="accessibility">
+            <h2>@T["Accessibility"]</h2>
+            <p>@T["This service aims to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA:"]</p>
+            <ul>
+                <li>@T["every page works with a keyboard and a screen reader;"]</li>
+                <li>@T["text and controls have enough contrast, in the light and the dark theme;"]</li>
+                <li>@T["every chart and map has a table with the same figures;"]</li>
+                <li>@T["results can be read in Tetun, Portuguese and English, and pages stay light on slow mobile connections."]</li>
+            </ul>
+            <p>@T["Known limitations: the Tetun and Portuguese texts are still being reviewed by native speakers, and the printable results record is designed for A4 paper."]</p>
+        </section>
+    </article>
+
+    <aside class="card" aria-labelledby="report">
+        <div class="card-body stack">
+            <h2 id="report" class="h3">@T["Report a problem"]</h2>
+            <p>@T["If a figure looks wrong or a page is hard to use, tell us which page and what you expected."]</p>
+            @if (!string.IsNullOrWhiteSpace(contact))
+            {
+                <p><a href="mailto:@contact">@contact</a></p>
+            }
+            else
+            {
+                <p class="muted">@T["Contact the electoral body that runs this service."]</p>
+            }
+        </div>
+    </aside>
+</div>

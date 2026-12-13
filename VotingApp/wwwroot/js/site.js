@@ -34,7 +34,7 @@
     }
 
     // Close other open menus when one opens; close on Escape.
-    var menus = document.querySelectorAll(".nav details");
+    var menus = document.querySelectorAll(".site-header details");
     menus.forEach(function (d) {
         d.addEventListener("toggle", function () {
             if (d.open) menus.forEach(function (o) { if (o !== d) o.open = false; });
@@ -42,6 +42,10 @@
     });
     document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") menus.forEach(function (d) { d.open = false; });
+    });
+    // A click outside an open menu closes it.
+    document.addEventListener("click", function (e) {
+        menus.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false; });
     });
 
     // ---- Signing out clears pages saved for offline entry (queued sheets stay with the offline page) ----

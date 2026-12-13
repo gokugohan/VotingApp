@@ -1,4 +1,5 @@
 @model OfficialResultsDocument
+@inject Microsoft.Extensions.Options.IOptionsSnapshot<VotingApp.Web.Ui.BrandingOptions> BrandingOptions
 @{
     Layout = null;
     var s = Model.Summary;
@@ -10,6 +11,8 @@
     string Short(OfficialContestantRow c) => string.IsNullOrEmpty(c.Acronym) ? c.Name : c.Acronym;
     string N(long v) => v.ToString("N0");
     string P(decimal v) => v.ToString("0.00");
+    var branding = BrandingOptions.Value;
+    var emblem = branding.HasEmblem ? branding.EmblemPath : branding.ShowPlaceholder ? branding.PlaceholderPath : null;
     var title = Model.IsNational ? T["National results record"] : T["Municipal results record"];
     var round = s.RoundNumber > 1 ? T["Runoff"] : (s.Type == ElectionType.Presidential ? T["First round"] : null);
     var csvUrl = Url.Action("Csv", "Results", new { id = s.RoundId }, Context.Request.Scheme);
@@ -39,6 +42,8 @@
         .toolbar button { background: #111; color: #fff; border-color: #111; }
         .page { max-width: 210mm; margin: 0 auto 24px; padding: 14mm 14mm 16mm; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
         header.doc { text-align: center; border-bottom: 2px solid var(--ink); padding-bottom: 8px; margin-bottom: 12px; }
+        .emblem { display: block; width: 18mm; height: 18mm; object-fit: contain; margin: 0 auto 4px; }
+        .institution { font-size: 10pt; font-weight: 600; }
         .country { font-size: 9pt; letter-spacing: .12em; text-transform: uppercase; }
         h1 { font-size: 16pt; margin: 6px 0 2px; }
         h2 { font-size: 11pt; margin: 16px 0 6px; padding-bottom: 2px; border-bottom: 1px solid var(--line); text-transform: uppercase; letter-spacing: .04em; }
@@ -90,6 +95,14 @@
 
     <main class="page">
         <header class="doc">
+            @if (emblem != null)
+            {
+                <img class="emblem" src="@Url.Content("~" + emblem)" alt="@(branding.HasEmblem ? branding.EmblemAlt : T["Placeholder for the official emblem"])" width="64" height="64" />
+            }
+            @if (!string.IsNullOrWhiteSpace(branding.InstitutionName))
+            {
+                <div class="institution">@branding.InstitutionName</div>
+            }
             <div class="country">República Democrática de Timor-Leste</div>
             <h1>@title</h1>
             <div><strong>@s.ElectionName</strong>@(round == null ? "" : " · " + round)</div>

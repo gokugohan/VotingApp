@@ -50,6 +50,10 @@ namespace VotingApp.Controllers
         [AllowAnonymous]
         public IActionResult Privacy() => View();
 
+        /// <summary>What the service is, where its figures come from, and its accessibility statement.</summary>
+        [AllowAnonymous]
+        public IActionResult About() => View();
+
         [AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error() =>
