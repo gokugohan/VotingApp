@@ -360,7 +360,31 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 .post-group[open] > summary { background: var(--surface-2); }
 .table tr.village-row th { background: var(--surface-2); font-weight: 700; border-top: 2px solid var(--border); }
 .table tr.village-row th .muted { font-weight: 400; }
-.post-group tbody th[scope="row"] { white-space: nowrap; }
+.station-cell { white-space: nowrap; }
+.link-button { background: none; border: 0; padding: 0; min-height: 0; font: inherit; font-weight: 600; color: var(--action); cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; text-align: left; box-shadow: none; }
+.link-button:hover { text-decoration: underline; background: none; }
+.link-button svg { width: 1rem; height: 1rem; transition: transform .15s; flex: none; }
+.link-button[aria-expanded="true"] svg { transform: rotate(90deg); }
+.votes-row td { background: var(--surface-2); padding: .6rem 1rem .9rem 2rem; }
+.vote-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .15rem 1.25rem; font-weight: 400; white-space: normal; }
+.vote-list li { display: flex; justify-content: space-between; gap: .75rem; border-bottom: 1px dotted var(--border); padding: .1rem 0; }
+.vote-list strong { font-variant-numeric: tabular-nums; }
+
+/* Phones: each station becomes a small card; no sideways scrolling. */
+@media (max-width: 700px) {
+  .station-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .station-table, .station-table tbody, .station-table tr, .station-table th, .station-table td { display: block; width: 100%; }
+  .station-table [hidden], .station-table[hidden] { display: none; }
+  .station-table tr:not(.village-row) { padding: .6rem .9rem; border-bottom: 1px solid var(--border); }
+  .station-table td, .station-table th[scope="row"] { border: 0; padding: .15rem 0; text-align: left; }
+  .station-table td[data-label] { display: flex; justify-content: space-between; gap: 1rem; }
+  .station-table td[data-label]::before { content: attr(data-label); color: var(--muted); font-weight: 600; }
+  .station-table .station-cell { white-space: normal; font-weight: 700; }
+  .vote-list { grid-template-columns: 1fr; }
+  .station-table tr.votes-row { padding: .25rem .9rem .75rem; }
+  .votes-row td { padding: .5rem .75rem; }
+  .station-table td[data-label] > span { text-align: right; }
+}
 @media print { .post-group > summary::before { display: none; } }
 .empty { padding: 3rem 1rem; text-align: center; color: var(--muted); }
 .empty h3 { color: var(--text-2); }

@@ -906,5 +906,7 @@
   "Polling stations in {0} by administrative post": "Estasaun votasaun iha {0} tuir postu administrativu",
   "Find a polling station or village": "Buka estasaun votasaun ka suku",
   "No polling station or village matches.": "La iha estasaun votasaun ka suku ne'ebé hanesan.",
-  "{0} of {1} stations reporting": "estasaun {0} husi {1} relata ona"
+  "{0} of {1} stations reporting": "estasaun {0} husi {1} relata ona",
+  "(show the votes of every candidate)": "(hatudu votu kandidatu ida-idak nian)",
+  "Votes at {0}": "Votu iha {0}"
 }

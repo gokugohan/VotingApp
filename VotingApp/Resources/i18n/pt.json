@@ -906,5 +906,7 @@
   "Polling stations in {0} by administrative post": "Mesas de voto em {0} por posto administrativo",
   "Find a polling station or village": "Procurar uma mesa de voto ou suco",
   "No polling station or village matches.": "Nenhuma mesa de voto ou suco corresponde.",
-  "{0} of {1} stations reporting": "{0} de {1} mesas reportadas"
+  "{0} of {1} stations reporting": "{0} de {1} mesas reportadas",
+  "(show the votes of every candidate)": "(mostrar os votos de cada candidato)",
+  "Votes at {0}": "Votos em {0}"
 }

@@ -133,9 +133,11 @@
         container.querySelectorAll("[data-filter-group]").forEach(function (group) {
             var groupHit = false;
             group.querySelectorAll("tbody[data-filter-text]").forEach(function (body) {
+                        var expanded = Array.prototype.map.call(region.querySelectorAll("[data-toggle-row][aria-expanded=true]"), function (b) { return b.id; });
                 var bodyHit = !q || body.getAttribute("data-filter-text").indexOf(q) >= 0;
                 var rowHit = false;
                 body.querySelectorAll("tr[data-filter-text]").forEach(function (row) {
+                        expanded.forEach(function (id) { var b = document.getElementById(id); if (b) setRow(b, true); });
                     var show = bodyHit || row.getAttribute("data-filter-text").indexOf(q) >= 0;
                     row.hidden = !show;
                     rowHit = rowHit || show;
@@ -176,3 +178,17 @@
         if (el && el.matches && el.matches("[data-autosubmit]") && el.form) el.form.submit();
     });
 })();
+                    // A station's vote row follows it: hidden with it, otherwise as its button says.
+                    var next = row.nextElementSibling, button = row.querySelector("[data-toggle-row]");
+                    if (next && next.classList.contains("votes-row")) next.hidden = !show || !button || button.getAttribute("aria-expanded") !== "true";
+    // A button with data-toggle-row shows or hides the row named by its aria-controls.
+    function setRow(button, expanded) {
+        var row = document.getElementById(button.getAttribute("aria-controls"));
+        button.setAttribute("aria-expanded", expanded ? "true" : "false");
+        if (row) row.hidden = !expanded;
+    }
+    document.addEventListener("click", function (e) {
+        var button = e.target && e.target.closest ? e.target.closest("[data-toggle-row]") : null;
+        if (button) setRow(button, button.getAttribute("aria-expanded") !== "true");
+    });
+
