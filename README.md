@@ -78,6 +78,7 @@ Server-rendered Razor pages with one hand-written stylesheet (`wwwroot/css/app.c
 - **Light and dark** themes (follows the device, with a toggle).
 - **Charts without a library**: contestant results are sorted HTML bars (one series, one colour, 50% majority marker for presidential rounds); the municipality map is SVG drawn on the server from `wwwroot/data/tl-all.topo.json`; parliament seats are a dot grid.
 - **Neutral colours**: navy and blue interface; contestant colours come from a colourblind-validated palette assigned in ballot order (never by rank, never party colours), at most 3 on the map and 8 for seats, with the rest shown as "Other" and named in the legend.
+- **No official insignia until approved**: the header has a place for the official emblem and the institution's name (`Branding` in `appsettings.json`: `EmblemPath`, `EmblemAlt`, `InstitutionName`). Both stay empty until the electoral body formally approves the system; the header then shows only the system name. In development, `Branding:ShowPlaceholder` fills the place with a placeholder image (`wwwroot/images/brand/placeholder-emblem.png`) so the layout can be reviewed. Production never shows it.
 
 ## Languages
 

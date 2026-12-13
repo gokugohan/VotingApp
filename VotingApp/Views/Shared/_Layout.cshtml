@@ -2,6 +2,7 @@
 @using VotingApp.Application.Security
 @using VotingApp.Web.Localization
 @inject IAuthorizationService Authz
+@inject Microsoft.Extensions.Options.IOptionsSnapshot<VotingApp.Web.Ui.BrandingOptions> BrandingOptions
 @{
     var signedIn = User.Identity?.IsAuthenticated == true;
     var isAdmin = signedIn && User.IsInRole(Permissions.AdminRole);
@@ -14,6 +15,7 @@
     var controller = ViewContext.RouteData.Values["controller"]?.ToString();
     string Current(params string[] names) => names.Contains(controller) ? "page" : null;
     var title = ViewData["Title"] as string;
+    var branding = BrandingOptions.Value;
 }
 <!DOCTYPE html>
 <html lang="@T.Lang">
@@ -36,8 +38,26 @@
     <header class="site-header">
         <div class="container bar">
             <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4" /><path d="M5 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12H5V7Z" /><path d="M22 19H2" /></svg>
-                <span>@T["Election Results"] <span class="visually-hidden">Timor-Leste</span></span>
+                @if (branding.HasEmblem)
+                {
+                    <img class="brand-emblem" src="@Url.Content("~" + branding.EmblemPath)" alt="@branding.EmblemAlt" width="40" height="40" />
+                }
+                else if (branding.ShowPlaceholder)
+                {
+                    @* Development only: marks where the approved official emblem will go. *@
+                    <img class="brand-emblem" src="@Url.Content("~" + branding.PlaceholderPath)" alt="@T["Placeholder for the official emblem"]" title="@T["Placeholder for the official emblem"]" width="40" height="40" />
+                }
+                else
+                {
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 12 2 2 4-4" /><path d="M5 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12H5V7Z" /><path d="M22 19H2" /></svg>
+                }
+                <span class="brand-text">
+                    @if (!string.IsNullOrWhiteSpace(branding.InstitutionName))
+                    {
+                        <span class="brand-institution">@branding.InstitutionName</span>
+                    }
+                    <span>@T["Election Results"] <span class="visually-hidden">Timor-Leste</span></span>
+                </span>
             </a>
 
             <button type="button" class="btn btn-ghost nav-toggle" aria-controls="site-nav" aria-expanded="false" style="color:#fff">

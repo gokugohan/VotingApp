@@ -840,5 +840,6 @@
   "Nothing to import: every historical election is already there.": "Nada a importar: todas as eleições históricas já existem.",
   "Historical elections imported: {0}.": "Eleições históricas importadas: {0}.",
   "Not imported because an election with the same name already exists: {0}": "Não importado porque já existe uma eleição com o mesmo nome: {0}",
-  "Imported historical results cannot be changed.": "Os resultados históricos importados não podem ser alterados."
+  "Imported historical results cannot be changed.": "Os resultados históricos importados não podem ser alterados.",
+  "Placeholder for the official emblem": "Espaço reservado para o emblema oficial"
 }

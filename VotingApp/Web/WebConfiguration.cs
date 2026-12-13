@@ -53,6 +53,7 @@ namespace VotingApp.Web
             services.AddScoped<ImageStorage>();
             services.AddScoped<SheetScanStorage>();
             services.AddSingleton<VotingApp.Web.Ui.TimorMap>();
+            services.Configure<VotingApp.Web.Ui.BrandingOptions>(configuration.GetSection(VotingApp.Web.Ui.BrandingOptions.Section));
             services.AddSingleton<VotingApp.Web.Localization.TranslationCatalog>();
             services.AddScoped<VotingApp.Web.Localization.Texts>();
             services.AddDatabaseDeveloperPageExceptionFilter();

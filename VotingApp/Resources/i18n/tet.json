@@ -840,5 +840,6 @@
   "Nothing to import: every historical election is already there.": "Laiha buat ruma atu importa: eleisaun istóriku hotu iha ona.",
   "Historical elections imported: {0}.": "Eleisaun istóriku ne'ebé importa ona: {0}.",
   "Not imported because an election with the same name already exists: {0}": "La importa tanba iha ona eleisaun ho naran hanesan: {0}",
-  "Imported historical results cannot be changed.": "Rezultadu istóriku ne'ebé importa labele muda."
+  "Imported historical results cannot be changed.": "Rezultadu istóriku ne'ebé importa labele muda.",
+  "Placeholder for the official emblem": "Fatin ba emblema ofisiál"
 }

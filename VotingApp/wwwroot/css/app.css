@@ -132,6 +132,9 @@ img { max-width: 100%; height: auto; }
 .brand { display: inline-flex; align-items: center; gap: .6rem; color: var(--brand-text); text-decoration: none; font-weight: 700; font-size: 1.05rem; }
 .brand:hover { color: var(--brand-text); }
 .brand svg { flex: none; }
+.brand-emblem { flex: none; width: 40px; height: 40px; object-fit: contain; }
+.brand-text { display: inline-flex; flex-direction: column; line-height: 1.2; }
+.brand-institution { font-size: .75rem; font-weight: 500; opacity: .85; }
 .nav { display: flex; align-items: center; gap: .25rem; margin-left: auto; }
 .nav a, .nav summary, .nav button.linklike {
   color: #dbe5f1; text-decoration: none; padding: .6rem .75rem; border-radius: var(--radius-sm);
