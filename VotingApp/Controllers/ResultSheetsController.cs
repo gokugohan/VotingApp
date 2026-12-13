@@ -11,7 +11,7 @@ using VotingApp.Models;
 
 namespace VotingApp.Controllers
 {
-    /// <summary>Polling station results sheets: entry, blind verification, approval and locking.</summary>
+    /// <summary>Polling station results sheets: entry, blind verification, approval, locking and formal correction.</summary>
     public class ResultSheetsController : BaseController
     {
         private const string AnyResultsRole =
@@ -150,6 +150,86 @@ namespace VotingApp.Controllers
             var result = await sheets.LockApprovedAsync(roundId, HttpContext.RequestAborted);
             Flash(result.Succeeded ? $"{result.Value} approved sheet(s) locked." : result.Error, error: !result.Succeeded);
             return RedirectToAction(nameof(Index), new { roundId });
+        }
+
+        // ---------- Formal corrections of locked sheets ----------
+
+        [Authorize(Policy = Permissions.CorrectResults)]
+        public async Task<IActionResult> Correct(Guid roundId, Guid sheetId)
+        {
+            var page = await sheets.GetCorrectionPageAsync(sheetId, HttpContext.RequestAborted);
+            if (!page.Succeeded) return FailurePage(page, roundId);
+            return View(new CorrectionPageModel { Page = page.Value, Form = SheetFormModel.From(page.Value.Sheet, page.Value.Ballot) });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = Permissions.CorrectResults)]
+        public async Task<IActionResult> CorrectFigures([Bind(Prefix = "Form")] SheetFormModel form, [Bind(Prefix = "Meta")] CorrectionMetaModel meta)
+        {
+            if (ModelState.IsValid && form.SheetId.HasValue)
+            {
+                var result = await sheets.CorrectFiguresAsync(form.SheetId.Value, meta.ToInput(), form.ToInput(), HttpContext.RequestAborted);
+                if (result.Succeeded)
+                {
+                    Flash("Correction recorded. The published results now use the corrected figures.");
+                    return RedirectToAction(nameof(Correct), new { roundId = form.RoundId, sheetId = form.SheetId });
+                }
+                if (result.Failure == FailureKind.Forbidden || result.Failure == FailureKind.NotFound) return FailurePage(result, form.RoundId);
+                AddErrors(result);
+            }
+            return await RedisplayCorrectionAsync(form.RoundId, form.SheetId ?? Guid.Empty, form, meta, "figures");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = Permissions.CorrectResults)]
+        public Task<IActionResult> Annul(Guid roundId, Guid sheetId, [Bind(Prefix = "Meta")] CorrectionMetaModel meta) =>
+            AnnulmentAsync(roundId, sheetId, meta, "annul");
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = Permissions.CorrectResults)]
+        public Task<IActionResult> Reinstate(Guid roundId, Guid sheetId, [Bind(Prefix = "Meta")] CorrectionMetaModel meta) =>
+            AnnulmentAsync(roundId, sheetId, meta, "reinstate");
+
+        private async Task<IActionResult> AnnulmentAsync(Guid roundId, Guid sheetId, CorrectionMetaModel meta, string action)
+        {
+            if (ModelState.IsValid)
+            {
+                var result = action == "annul"
+                    ? await sheets.AnnulAsync(sheetId, meta.ToInput(), HttpContext.RequestAborted)
+                    : await sheets.ReinstateAsync(sheetId, meta.ToInput(), HttpContext.RequestAborted);
+                if (result.Succeeded)
+                {
+                    Flash(action == "annul"
+                        ? "The station's result is annulled and no longer counted."
+                        : "The station's result is reinstated and counted again.");
+                    return RedirectToAction(nameof(Correct), new { roundId, sheetId });
+                }
+                if (result.Failure == FailureKind.Forbidden || result.Failure == FailureKind.NotFound) return FailurePage(result, roundId);
+                AddErrors(result);
+            }
+            return await RedisplayCorrectionAsync(roundId, sheetId, null, meta, action);
+        }
+
+        private async Task<IActionResult> RedisplayCorrectionAsync(Guid roundId, Guid sheetId, SheetFormModel form, CorrectionMetaModel meta, string submitted)
+        {
+            var page = await sheets.GetCorrectionPageAsync(sheetId, HttpContext.RequestAborted);
+            if (!page.Succeeded) return FailurePage(page, roundId);
+            if (form != null)
+            {
+                // Keep contestant names in sync with the ballot (only ids/votes are posted back).
+                var names = page.Value.Ballot.ToDictionary(c => c.Id, c => c.Name);
+                foreach (var v in form.Votes) v.Name = names.TryGetValue(v.ContestantId, out var n) ? n : v.Name;
+            }
+            return View("Correct", new CorrectionPageModel
+            {
+                Page = page.Value,
+                Form = form ?? SheetFormModel.From(page.Value.Sheet, page.Value.Ballot),
+                Meta = meta ?? new CorrectionMetaModel(),
+                Submitted = submitted,
+            });
         }
 
         private async Task<IActionResult> RedisplayAsync(SheetFormModel model, bool isVerification)

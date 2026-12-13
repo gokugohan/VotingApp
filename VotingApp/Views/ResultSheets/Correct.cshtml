@@ -1,0 +1,192 @@
+@model CorrectionPageModel
+@{
+    var info = Model.Page;
+    var sheet = info.Sheet;
+    var station = info.Station;
+    ViewData["Title"] = T["Correct a locked sheet"] + " · " + station.StationName;
+    var locked = sheet.Status == ResultSheetStatus.Locked;
+    var open = Model.CanCorrect && locked;
+    string N(int? v) => v.HasValue ? v.Value.ToString("N0") : "–";
+    // Each form shows back what was typed only if it was the one submitted.
+    CorrectionMetaModel Meta(string form) => Model.Submitted == form ? Model.Meta : new CorrectionMetaModel();
+}
+
+<nav class="breadcrumbs" aria-label="@T["Breadcrumb"]">
+    <a asp-controller="Elections" asp-action="Index">@T["Elections"]</a><span aria-hidden="true">/</span>
+    <a asp-action="Index" asp-route-roundId="@info.Round.Id">@T["Result sheets"]</a><span aria-hidden="true">/</span>
+    <span>@station.StationName</span>
+</nav>
+<div class="page-header">
+    <div class="eyebrow">@T["Correct a locked sheet"] · @info.Round.Election.Name</div>
+    <h1>@station.StationName</h1>
+    <p>@station.VillageName · @station.AdministrativePostName · @station.MunicipalityName</p>
+    <div class="cluster small">
+        @if (sheet.IsAnnulled)
+        {
+            <span class="badge badge-bad">@T["Annulled"]</span>
+        }
+        else if (locked)
+        {
+            <span class="badge badge-ok">@T["Locked"]</span>
+        }
+        @if (info.History.Count > 0)
+        {
+            <span class="badge badge-info">@(info.History.Count == 1 ? T["1 correction"] : T["{0} corrections", info.History.Count])</span>
+        }
+    </div>
+</div>
+
+<div class="alert alert-info" style="margin-bottom:1.5rem">@Icon.Render("info")
+    <div>@T.Html("Use this page only to carry out a <strong>formal decision</strong>: a recount, an annulled station, or a ruling of the CNE or the court. Every correction records its legal basis, the reference of the decision, and the figures before and after. The open data marks the station as corrected or annulled, and corrections cannot be deleted.")</div>
+</div>
+
+@if (!locked)
+{
+    <div class="alert alert-warn" style="margin-bottom:1.5rem">@Icon.Render("alert")
+        <div>@T["This sheet is not locked yet. A supervisor can reopen it from the result sheets list instead."]</div>
+    </div>
+}
+else if (!Model.CanCorrect)
+{
+    <div class="alert alert-warn" style="margin-bottom:1.5rem">@Icon.Render("lock")
+        <div>@T["The round is certified: its results can no longer be corrected."]</div>
+    </div>
+}
+
+@if (Model.Submitted != null)
+{
+    <div asp-validation-summary="All" class="errors" style="margin-bottom:1.5rem"></div>
+}
+
+<section class="card" aria-labelledby="history-heading" style="margin-bottom:1.5rem">
+    <div class="card-header"><h2 id="history-heading">@T["Correction history"]</h2></div>
+    @if (info.History.Count == 0)
+    {
+        <div class="card-body"><p class="muted" style="margin:0">@T["No corrections. The figures are those of the original count."]</p></div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <caption class="visually-hidden">@T["Corrections of this sheet, oldest first"]</caption>
+                <thead>
+                    <tr><th scope="col">@T["Date"]</th><th scope="col">@T["Correction"]</th><th scope="col">@T["Basis and reference"]</th><th scope="col">@T["Changes"]</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in info.History)
+                    {
+                        var c = record.Correction;
+                        <tr>
+                            <td>@c.CorrectedAt.ToString("d MMM yyyy HH:mm") UTC</td>
+                            <th scope="row">@T[CorrectionPageModel.KindText(c.Kind)]<div class="muted small" style="font-weight:400">@c.Reason</div></th>
+                            <td>@T[CorrectionPageModel.BasisText(c.Basis)]<div class="small">@c.Reference</div></td>
+                            <td>
+                                @if (record.Changes.Count == 0)
+                                {
+                                    <span class="muted">–</span>
+                                }
+                                else
+                                {
+                                    <ul style="margin:0;padding-left:1.1rem" class="small">
+                                        @foreach (var ch in record.Changes)
+                                        {
+                                            <li>@T[ch.Field]: @N(ch.Before) → <strong>@N(ch.After)</strong></li>
+                                        }
+                                    </ul>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@if (open && !sheet.IsAnnulled)
+{
+    var meta = Meta("figures");
+    <form asp-action="CorrectFigures" method="post" autocomplete="off" class="stack-lg" novalidate
+          data-confirm="@T["Record this correction? The published results will change and the correction stays on record."]">
+        <input type="hidden" asp-for="Form.RoundId" />
+        <input type="hidden" asp-for="Form.StationId" />
+        <input type="hidden" asp-for="Form.SheetId" />
+
+        <div class="grid grid-2">
+            <fieldset class="card" style="margin:0">
+                <legend class="visually-hidden">@T["Ballots"]</legend>
+                <div class="card-header"><h2>1. @T["Ballots"]</h2></div>
+                <div class="card-body">
+                    <div class="field"><label asp-for="Form.RegisteredVoters"></label><input asp-for="Form.RegisteredVoters" type="number" min="0" inputmode="numeric" /></div>
+                    <div class="field"><label asp-for="Form.BallotsReceived"></label><input asp-for="Form.BallotsReceived" type="number" min="0" inputmode="numeric" required /></div>
+                    <div class="field"><label asp-for="Form.BallotsUsed"></label><input asp-for="Form.BallotsUsed" type="number" min="0" inputmode="numeric" required /></div>
+                    <div class="form-grid">
+                        <div class="field"><label asp-for="Form.BallotsSpoiled"></label><input asp-for="Form.BallotsSpoiled" type="number" min="0" inputmode="numeric" required /></div>
+                        <div class="field"><label asp-for="Form.BallotsUnused"></label><input asp-for="Form.BallotsUnused" type="number" min="0" inputmode="numeric" required /></div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="card" style="margin:0">
+                <legend class="visually-hidden">@T["Votes"]</legend>
+                <div class="card-header"><h2>2. @T["Votes"]</h2></div>
+                <div class="card-body">
+                    @for (var i = 0; i < Model.Form.Votes.Count; i++)
+                    {
+                        <div class="field" style="grid-template-columns:1fr 9rem;align-items:center">
+                            <input type="hidden" asp-for="Form.Votes[i].ContestantId" />
+                            <input type="hidden" asp-for="Form.Votes[i].Name" />
+                            <label for="Form_Votes_@(i)__Votes" style="font-weight:600">@Model.Form.Votes[i].Name</label>
+                            <input asp-for="Form.Votes[i].Votes" type="number" min="0" inputmode="numeric" required />
+                        </div>
+                    }
+                    <div class="field" style="grid-template-columns:1fr 9rem;align-items:center;border-top:1px solid var(--border);padding-top:1rem">
+                        <label asp-for="Form.BlankVotes"></label><input asp-for="Form.BlankVotes" type="number" min="0" inputmode="numeric" required />
+                    </div>
+                    <div class="field" style="grid-template-columns:1fr 9rem;align-items:center">
+                        <label asp-for="Form.InvalidVotes"></label><input asp-for="Form.InvalidVotes" type="number" min="0" inputmode="numeric" required />
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+
+        <section class="card">
+            <div class="card-header"><h2>3. @T["Authority for the correction"]</h2></div>
+            <div class="card-body">
+                <partial name="_CorrectionMeta" model="@(("figures", meta))" />
+                <div class="actions"><button type="submit" class="btn btn-primary">@T["Record the corrected figures"]</button></div>
+                <p class="hint">@T["The new figures must add up, like any sheet. They replace the locked figures in every published result."]</p>
+            </div>
+        </section>
+    </form>
+
+    <section class="card" aria-labelledby="annul-heading" style="margin-top:1.5rem">
+        <div class="card-header"><h2 id="annul-heading">@T["Annul this station's result"]</h2></div>
+        <div class="card-body">
+            <p>@T["Only when the competent body has annulled the vote at this station. The sheet stays on record but is no longer counted, and the station is shown as annulled."]</p>
+            <form asp-action="Annul" method="post" autocomplete="off" class="stack" novalidate
+                  data-confirm="@T["Annul this station's result? It will no longer be counted."]">
+                <input type="hidden" name="roundId" value="@info.Round.Id" />
+                <input type="hidden" name="sheetId" value="@sheet.Id" />
+                <partial name="_CorrectionMeta" model="@(("annul", Meta("annul")))" />
+                <div class="actions"><button type="submit" class="btn btn-danger">@T["Annul the result"]</button></div>
+            </form>
+        </div>
+    </section>
+}
+else if (open && sheet.IsAnnulled)
+{
+    <section class="card" aria-labelledby="reinstate-heading">
+        <div class="card-header"><h2 id="reinstate-heading">@T["Reinstate this station's result"]</h2></div>
+        <div class="card-body">
+            <p>@T["When the annulment is overturned (for example by the court). The station's last figures count again."]</p>
+            <form asp-action="Reinstate" method="post" autocomplete="off" class="stack" novalidate
+                  data-confirm="@T["Reinstate this station's result? It will be counted again."]">
+                <input type="hidden" name="roundId" value="@info.Round.Id" />
+                <input type="hidden" name="sheetId" value="@sheet.Id" />
+                <partial name="_CorrectionMeta" model="@(("reinstate", Meta("reinstate")))" />
+                <div class="actions"><button type="submit" class="btn btn-primary">@T["Reinstate the result"]</button></div>
+            </form>
+        </div>
+    </section>
+}

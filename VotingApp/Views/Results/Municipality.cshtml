@@ -105,6 +105,10 @@
                                 <td class="num">@st.BlankVotes.ToString("N0")</td>
                                 <td class="num">@st.InvalidVotes.ToString("N0")</td>
                                 <td>
+                                    @if (st.IsCorrected)
+                                    {
+                                        <span class="badge badge-info" title="@T["Figures changed after national tabulation by a recount or a formal decision."]">@T["Corrected"]</span>
+                                    }
                                     @if (!string.IsNullOrEmpty(st.ScanPath))
                                     {
                                         <a href="@st.ScanPath" target="_blank" rel="noopener">@T["View"] @Icon.Render("external")<span class="visually-hidden"> @T["signed sheet for {0} (opens in a new tab)", st.Station]</span></a>
@@ -118,7 +122,7 @@
                             else
                             {
                                 <td colspan="@(Model.Ballot.Count + 3)">
-                                    <span class="badge">@(st.Status == null ? T["Not yet received"] : T["Received, being checked"])</span>
+                                    <span class="badge">@(st.IsAnnulled ? T["Annulled by a formal decision: not counted"] : st.Status == null ? T["Not yet received"] : T["Received, being checked"])</span>
                                 </td>
                             }
                         </tr>

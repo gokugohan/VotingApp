@@ -19,14 +19,17 @@ namespace VotingApp.Application.Elections
         long ValidVotes,
         long BlankVotes,
         long InvalidVotes,
-        long BallotsUsedWhereRegistered)
+        long BallotsUsedWhereRegistered,
+        int StationsAnnulled = 0,
+        int StationsCorrected = 0)
     {
         /// <summary>
         /// Ballots used as a share of registered voters, over counted stations that report registered
         /// voters (the field is optional on the sheet). Null when no counted station reports it.
         /// </summary>
         public decimal? TurnoutPercent => RegisteredVoters == 0 ? null : Math.Round(BallotsUsedWhereRegistered * 100m / RegisteredVoters, 2);
-        public int StationsMissing => PollingStations - SheetsCounted;
+        /// <summary>Stations not yet counted. Annulled stations are decided and not included here.</summary>
+        public int StationsMissing => PollingStations - SheetsCounted - StationsAnnulled;
     }
 
     public sealed record OfficialContestantRow(
@@ -50,7 +53,9 @@ namespace VotingApp.Application.Elections
         long BallotsUsed,
         long BlankVotes,
         long InvalidVotes,
-        IReadOnlyDictionary<Guid, long> Votes)
+        IReadOnlyDictionary<Guid, long> Votes,
+        bool IsAnnulled = false,
+        bool IsCorrected = false)
     {
         public long ValidVotes => Votes.Values.Sum();
     }
@@ -129,7 +134,9 @@ namespace VotingApp.Application.Elections
                 votes.Values.Sum(),
                 counted.Sum(s => (long)s.BlankVotes),
                 counted.Sum(s => (long)s.InvalidVotes),
-                counted.Where(s => s.RegisteredVoters > 0).Sum(s => (long)(s.BallotsUsed ?? 0)));
+                counted.Where(s => s.RegisteredVoters > 0).Sum(s => (long)(s.BallotsUsed ?? 0)),
+                allStations.Count(s => s.IsAnnulled),
+                counted.Count(s => s.IsCorrected));
 
             // Seats and the threshold are national; a municipal record shows votes only.
             var national = summary.Contestants.ToDictionary(c => c.ContestantId);
@@ -167,7 +174,9 @@ namespace VotingApp.Application.Elections
                     done.Sum(s => (long)(s.BallotsUsed ?? 0)),
                     done.Sum(s => (long)s.BlankVotes),
                     done.Sum(s => (long)s.InvalidVotes),
-                    ballot.ToDictionary(c => c.Id, c => done.Sum(s => s.Votes.TryGetValue(c.Id, out var v) ? (long)v : 0)));
+                    ballot.ToDictionary(c => c.Id, c => done.Sum(s => s.Votes.TryGetValue(c.Id, out var v) ? (long)v : 0)),
+                    status != null && list.All(s => s.IsAnnulled),
+                    status != null && done.Any(s => s.IsCorrected));
             }
         }
     }

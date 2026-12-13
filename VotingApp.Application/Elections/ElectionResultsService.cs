@@ -62,7 +62,7 @@ namespace VotingApp.Application.Elections
 
         /// <summary>
         /// Summary counting sheets at or beyond <paramref name="minimumStatus"/>
-        /// (Approved = provisional official count; Entered = everything received so far).
+        /// (Approved = provisional official count; Entered = everything received so far). Annulled sheets never count.
         /// </summary>
         public async Task<RoundSummary> GetSummaryAsync(Guid roundId, ResultSheetStatus minimumStatus = ResultSheetStatus.Approved, CancellationToken ct = default)
         {
@@ -85,13 +85,13 @@ namespace VotingApp.Application.Elections
                 .Select(g => new { Status = g.Key, Count = g.Count() })
                 .ToListAsync(ct);
 
-            var counted = db.ResultSheets.AsNoTracking().Where(s => s.ElectionRoundId == roundId && s.Status >= minimumStatus);
+            var counted = db.ResultSheets.AsNoTracking().Where(s => s.ElectionRoundId == roundId && s.Status >= minimumStatus && s.AnnulledAt == null);
             var sheetsCounted = await counted.CountAsync(ct);
             var blank = await counted.SumAsync(s => (long)s.BlankVotes, ct);
             var invalid = await counted.SumAsync(s => (long)s.InvalidVotes, ct);
 
             var votes = await db.ResultSheetEntries.AsNoTracking()
-                .Where(e => e.ResultSheet.ElectionRoundId == roundId && e.ResultSheet.Status >= minimumStatus)
+                .Where(e => e.ResultSheet.ElectionRoundId == roundId && e.ResultSheet.Status >= minimumStatus && e.ResultSheet.AnnulledAt == null)
                 .GroupBy(e => e.ContestantId)
                 .Select(g => new { ContestantId = g.Key, Votes = g.Sum(e => (long)e.Votes) })
                 .ToDictionaryAsync(x => x.ContestantId, x => x.Votes, ct);

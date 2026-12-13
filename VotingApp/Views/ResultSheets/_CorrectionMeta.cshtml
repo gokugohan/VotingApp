@@ -1,0 +1,24 @@
+@model (string Form, CorrectionMetaModel Meta)
+@* Legal basis, reference and reason of a correction. Several forms on one page use it: ids carry the form name. *@
+@{
+    var id = "meta-" + Model.Form;
+}
+<div class="field">
+    <label for="@id-basis">@T["Legal basis"]</label>
+    <select id="@id-basis" name="Meta.Basis" required>
+        <option value="">@T["Choose…"]</option>
+        @foreach (var b in Enum.GetValues<CorrectionBasis>())
+        {
+            <option value="@b" selected="@(b == Model.Meta.Basis)">@T[CorrectionPageModel.BasisText(b)]</option>
+        }
+    </select>
+</div>
+<div class="field">
+    <label for="@id-reference">@T["Reference of the decision or record"]</label>
+    <input id="@id-reference" name="Meta.Reference" value="@Model.Meta.Reference" maxlength="200" required />
+    <span class="hint">@T["For example: CNE deliberation no. 12/2027 of 30 March, or recount minutes of 28 March."]</span>
+</div>
+<div class="field">
+    <label for="@id-reason">@T["Reason"]</label>
+    <textarea id="@id-reason" name="Meta.Reason" maxlength="1000" required>@Model.Meta.Reason</textarea>
+</div>

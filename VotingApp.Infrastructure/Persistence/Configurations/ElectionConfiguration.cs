@@ -72,6 +72,19 @@ namespace VotingApp.Infrastructure.Persistence.Configurations
                 e.HasIndex(x => new { x.ElectionRoundId, x.Status });
                 e.HasOne(x => x.PollingStationArea).WithMany().HasForeignKey(x => x.PollingStationAreaId).OnDelete(DeleteBehavior.Restrict);
                 e.HasMany(x => x.Entries).WithOne(en => en.ResultSheet).HasForeignKey(en => en.ResultSheetId).OnDelete(DeleteBehavior.Cascade);
+                e.HasMany(x => x.Corrections).WithOne(c => c.ResultSheet).HasForeignKey(c => c.ResultSheetId).OnDelete(DeleteBehavior.Restrict);
+                e.Ignore(x => x.IsAnnulled);
+                e.Ignore(x => x.IsCounted);
+            });
+
+            builder.Entity<ResultSheetCorrection>(e =>
+            {
+                e.Property(x => x.Reference).IsRequired().HasMaxLength(200);
+                e.Property(x => x.Reason).IsRequired().HasMaxLength(1000);
+                e.Property(x => x.Before).IsRequired();
+                e.Property(x => x.After).IsRequired();
+                e.Property(x => x.CorrectedByUserId).HasMaxLength(450);
+                e.HasIndex(x => new { x.ResultSheetId, x.CorrectedAt });
             });
 
             builder.Entity<ResultSheetEntry>(e =>

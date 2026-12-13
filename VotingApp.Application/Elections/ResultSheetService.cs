@@ -34,7 +34,9 @@ namespace VotingApp.Application.Elections
         int ErrorCount,
         int WarningCount,
         int VerificationMismatches,
-        string LastMismatchFields);
+        string LastMismatchFields,
+        bool IsAnnulled = false,
+        bool IsCorrected = false);
 
     public sealed record EntryForm(
         ElectionRound Round,
@@ -54,7 +56,7 @@ namespace VotingApp.Application.Elections
     /// user that matches) → Approved (municipal tabulation, no arithmetic errors) → Locked (national).
     /// Users only reach sheets inside their municipality scope.
     /// </summary>
-    public class ResultSheetService
+    public partial class ResultSheetService
     {
         private static readonly ElectionStatus[] EntryOpenStatuses = { ElectionStatus.Counting, ElectionStatus.Provisional };
 
@@ -102,7 +104,8 @@ namespace VotingApp.Application.Elections
                     st.VillageName, st.StationName, sheet?.Id, sheet?.Status,
                     validation?.Issues.Count(i => i.Severity == IssueSeverity.Error) ?? 0,
                     validation?.Issues.Count(i => i.Severity == IssueSeverity.Warning) ?? 0,
-                    sheet?.VerificationMismatches ?? 0, sheet?.LastMismatchFields));
+                    sheet?.VerificationMismatches ?? 0, sheet?.LastMismatchFields,
+                    sheet?.IsAnnulled ?? false, sheet?.LastCorrectedAt != null));
             }
             return list.OrderBy(s => s.MunicipalityName).ThenBy(s => s.VillageName).ThenBy(s => s.StationName).ToList();
         }

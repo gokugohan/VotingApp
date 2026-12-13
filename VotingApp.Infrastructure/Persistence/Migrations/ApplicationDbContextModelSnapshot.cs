@@ -403,6 +403,9 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTime?>("AnnulledAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime?>("ApprovedAt")
                         .HasColumnType("datetime2");
 
@@ -437,6 +440,9 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("InvalidVotes")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastCorrectedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("LastMismatchFields")
                         .HasMaxLength(1000)
@@ -491,6 +497,53 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
                     b.HasIndex("ElectionRoundId", "Status");
 
                     b.ToTable("ResultSheets");
+                });
+
+            modelBuilder.Entity("VotingApp.Domain.Elections.ResultSheetCorrection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("After")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Basis")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Before")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CorrectedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CorrectedByUserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("ResultSheetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResultSheetId", "CorrectedAt");
+
+                    b.ToTable("ResultSheetCorrections");
                 });
 
             modelBuilder.Entity("VotingApp.Domain.Elections.ResultSheetEntry", b =>
@@ -947,6 +1000,17 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
                     b.Navigation("PollingStationArea");
                 });
 
+            modelBuilder.Entity("VotingApp.Domain.Elections.ResultSheetCorrection", b =>
+                {
+                    b.HasOne("VotingApp.Domain.Elections.ResultSheet", "ResultSheet")
+                        .WithMany("Corrections")
+                        .HasForeignKey("ResultSheetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ResultSheet");
+                });
+
             modelBuilder.Entity("VotingApp.Domain.Elections.ResultSheetEntry", b =>
                 {
                     b.HasOne("VotingApp.Domain.Elections.Contestant", "Contestant")
@@ -1055,6 +1119,8 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("VotingApp.Domain.Elections.ResultSheet", b =>
                 {
+                    b.Navigation("Corrections");
+
                     b.Navigation("Entries");
                 });
 #pragma warning restore 612, 618

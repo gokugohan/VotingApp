@@ -109,6 +109,52 @@ namespace VotingApp.Models
         };
     }
 
+    /// <summary>Why and on what authority a locked sheet is corrected.</summary>
+    public class CorrectionMetaModel
+    {
+        [Required(ErrorMessage = "Choose the legal basis of the correction.")]
+        public CorrectionBasis? Basis { get; set; }
+
+        [Required(ErrorMessage = "Give the reference of the decision or record (for example its number and date).")]
+        [StringLength(200)]
+        public string Reference { get; set; }
+
+        [Required(ErrorMessage = "Explain the reason for the correction.")]
+        [StringLength(1000)]
+        public string Reason { get; set; }
+
+        public CorrectionInput ToInput() => new(Basis ?? 0, Reference, Reason);
+    }
+
+    public class CorrectionPageModel
+    {
+        public CorrectionPage Page { get; set; }
+        /// <summary>The figures form, filled with the sheet's current figures.</summary>
+        public SheetFormModel Form { get; set; }
+        public CorrectionMetaModel Meta { get; set; } = new();
+        /// <summary>Which form the user last submitted ("figures", "annul", "reinstate"), to show its errors.</summary>
+        public string Submitted { get; set; }
+
+        public bool CanCorrect => Page.Round.Status is ElectionStatus.Counting or ElectionStatus.Provisional;
+
+        public static string BasisText(CorrectionBasis basis) => basis switch
+        {
+            CorrectionBasis.Recount => "Recount",
+            CorrectionBasis.ElectoralCommissionDecision => "Electoral commission (CNE) decision",
+            CorrectionBasis.CourtRuling => "Court ruling",
+            CorrectionBasis.TranscriptionError => "Transcription error (typed figures differ from the signed sheet)",
+            _ => basis.ToString(),
+        };
+
+        public static string KindText(CorrectionKind kind) => kind switch
+        {
+            CorrectionKind.Figures => "Figures corrected",
+            CorrectionKind.Annulment => "Annulled",
+            CorrectionKind.Reinstatement => "Reinstated",
+            _ => kind.ToString(),
+        };
+    }
+
     public class SheetPageModel
     {
         public EntryForm Context { get; set; }

@@ -32,6 +32,7 @@ namespace VotingApp.Application.Security
         public const string VerifyResults = "PERMISSION.RESULTS.VERIFY";
         public const string ApproveResults = "PERMISSION.RESULTS.APPROVE";
         public const string LockResults = "PERMISSION.RESULTS.LOCK";
+        public const string CorrectResults = "PERMISSION.RESULTS.CORRECT";
 
         public static IReadOnlyList<PermissionItem> All { get; } = new List<PermissionItem>
         {
@@ -47,6 +48,7 @@ namespace VotingApp.Application.Security
             new(VerifyResults, "Verify result sheets (second entry)", "Results"),
             new(ApproveResults, "Approve result sheets (municipal tabulation)", "Results"),
             new(LockResults, "Lock result sheets (national tabulation)", "Results"),
+            new(CorrectResults, "Correct locked result sheets (recount, annulment, court or CNE decision)", "Results"),
         };
 
         public static bool IsKnown(string permission) => All.Any(p => p.Name == permission);

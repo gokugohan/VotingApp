@@ -35,6 +35,7 @@ Package versions are managed centrally in `Directory.Packages.props`.
 3. **Verify**: a *different* person re-types the sheet blind. Matching entries mark it Verified; differences are named for a supervisor.
 4. **Approve**: municipal supervisor. Only approved/locked sheets count in the public results (`/Results/Round/{roundId}`, JSON at `/Results/Summary/{roundId}`).
 5. **Lock**: national tabulation. Presidential runoffs are created from approved first-round results.
+   A locked sheet is never reopened. If a recount, the CNE or a court changes a station's result, a user with *Correct locked result sheets* records a **formal correction** (*Result sheets → Formal correction*): new figures (which must add up), an annulment (the station stops counting) or a reinstatement. Each one needs its legal basis (recount, CNE decision, court ruling, transcription error), the reference of the decision and a reason; the figures before and after are kept and cannot be deleted. Only national-scope users can correct, and only until the round is certified. Public pages and the results record mark such stations as *Corrected* or *Annulled*.
 6. **Elected members** (parliamentary): each party's projected seats are filled from the top of its effective list and shown on the public results; a party that wins more seats than it has candidates is flagged.
 7. **Replacements** (parliamentary): once results are provisional or certified, an election manager records on the party's *Seats* page that a member stepped down (joined the government, resigned, died, did not take up the seat, lost the mandate), with a date and note. The seat passes to the next available person: first the effective candidates who were not elected, then the substitutes, in list order. Public results show who replaced whom. A member who returns (for example, leaving the government) can be reinstated. The order of succession should be checked against the electoral law in force.
 
@@ -52,7 +53,7 @@ Package versions are managed centrally in `Directory.Packages.props`.
 | `/Results/Municipality?roundId=…&id=TLS001` | Every polling station in a municipality with its published figures and a link to the photo/scan of the signed sheet |
 | `/Results/Summary/{roundId}` | National summary (JSON) |
 | `/Results/Municipalities/{roundId}` | Per-municipality results (JSON) |
-| `/Results/Csv/{roundId}` | One row per counted station sheet (CSV, UTF-8) |
+| `/Results/Csv/{roundId}` | One row per counted station sheet (CSV, UTF-8); `status` is `Approved`, `Locked`, `Corrected` (changed by a formal correction) or `Annulled` (listed without figures) |
 | `/Results/Official/{roundId}` (`?municipality=TLS001`) | Printable results record, national or municipal, to sign and publish (see below) |
 
 **Results record.** *Results record* (on the results, municipality and election pages) opens a printable A4 document for a round: participation, results with threshold and seats (or the presidential outcome), elected members, a breakdown by municipality (national record) or by polling station (municipal record), and signature blocks for the tabulation body. It says PROVISIONAL until the round is certified, and states how many stations are not yet counted. It carries the SHA-256 of the CSV exactly as downloaded, so anyone can check that a signed paper and the published data match (`certutil -hashfile file.csv SHA256` or `sha256sum file.csv`). Print it from the browser or save it as PDF.
@@ -63,7 +64,7 @@ The original quick vote entry (one total per candidate per station) has been rem
 
 Only approved and locked sheets are published; stations still being checked show their status only. Sheet scans (JPEG/PNG/PDF, checked by file signature, max 8 MB) are stored under `wwwroot/uploads/sheets`.
 
-Admins configure roles under *Elections → Users and roles* (suggested: Clerk = enter, Verifier = verify, Municipal supervisor = verify + approve, National tabulation = approve + lock) and limit staff to municipalities under *User municipalities*.
+Admins configure roles under *Elections → Users and roles* (suggested: Clerk = enter, Verifier = verify, Municipal supervisor = verify + approve, National tabulation = approve + lock + correct) and limit staff to municipalities under *User municipalities*.
 
 ## User interface
 

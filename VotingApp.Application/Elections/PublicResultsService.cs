@@ -56,9 +56,11 @@ namespace VotingApp.Application.Elections
         int BlankVotes,
         int InvalidVotes,
         IReadOnlyDictionary<Guid, int> Votes,
-        string ScanPath)
+        string ScanPath,
+        bool IsAnnulled = false,
+        bool IsCorrected = false)
     {
-        public bool IsCounted => Status >= ResultSheetStatus.Approved;
+        public bool IsCounted => Status >= ResultSheetStatus.Approved && !IsAnnulled;
     }
 
     /// <summary>
@@ -108,12 +110,13 @@ namespace VotingApp.Application.Elections
         public Task<string> GetSignatureAsync(Guid roundId, CancellationToken ct = default) =>
             cache.GetOrBuildAsync(roundId, "signature", async () =>
             {
-                var counted = db.ResultSheets.Where(s => s.ElectionRoundId == roundId && s.Status >= ResultSheetStatus.Approved);
-                var count = await counted.CountAsync();
-                var approved = await counted.MaxAsync(s => (DateTime?)s.ApprovedAt);
-                var locked = await counted.MaxAsync(s => (DateTime?)s.LockedAt);
+                var published = db.ResultSheets.Where(s => s.ElectionRoundId == roundId && s.Status >= ResultSheetStatus.Approved);
+                var count = await published.CountAsync(s => s.AnnulledAt == null);
+                var approved = await published.MaxAsync(s => (DateTime?)s.ApprovedAt);
+                var locked = await published.MaxAsync(s => (DateTime?)s.LockedAt);
+                var corrected = await published.MaxAsync(s => (DateTime?)s.LastCorrectedAt);
                 var status = await db.ElectionRounds.Where(r => r.Id == roundId).Select(r => (int?)r.Status).FirstOrDefaultAsync();
-                return string.Join("-", count, approved?.Ticks ?? 0, locked?.Ticks ?? 0, status ?? -1);
+                return string.Join("-", count, approved?.Ticks ?? 0, locked?.Ticks ?? 0, corrected?.Ticks ?? 0, status ?? -1);
             });
 
         /// <summary>Counted votes and reporting progress per municipality (cached briefly).</summary>
@@ -123,9 +126,10 @@ namespace VotingApp.Application.Elections
         /// <summary>A round's sheets, read once per change and shared by the breakdown, station pages and CSV.</summary>
         private sealed record SheetSnapshot(
             ResultSheetStatus Status, int? RegisteredVoters, int? BallotsReceived, int? BallotsUsed, int? BallotsSpoiled,
-            int? BallotsUnused, int BlankVotes, int InvalidVotes, string ScanPath, IReadOnlyDictionary<Guid, int> Votes)
+            int? BallotsUnused, int BlankVotes, int InvalidVotes, string ScanPath, IReadOnlyDictionary<Guid, int> Votes,
+            bool IsAnnulled, bool IsCorrected)
         {
-            public bool IsCounted => Status >= ResultSheetStatus.Approved;
+            public bool IsCounted => Status >= ResultSheetStatus.Approved && !IsAnnulled;
         }
 
         private Task<IReadOnlyDictionary<Guid, SheetSnapshot>> GetSheetIndexAsync(Guid roundId) =>
@@ -137,7 +141,8 @@ namespace VotingApp.Application.Elections
                     .ToListAsync();
                 return sheets.ToDictionary(s => s.PollingStationAreaId, s => new SheetSnapshot(
                     s.Status, s.RegisteredVoters, s.BallotsReceived, s.BallotsUsed, s.BallotsSpoiled, s.BallotsUnused,
-                    s.BlankVotes, s.InvalidVotes, s.ScanPath, s.Entries.ToDictionary(e => e.ContestantId, e => e.Votes)));
+                    s.BlankVotes, s.InvalidVotes, s.ScanPath, s.Entries.ToDictionary(e => e.ContestantId, e => e.Votes),
+                    s.AnnulledAt.HasValue, s.LastCorrectedAt.HasValue));
             });
 
         private async Task<RoundBreakdown> BuildBreakdownAsync(Guid roundId, CancellationToken ct)
@@ -192,13 +197,19 @@ namespace VotingApp.Application.Elections
                         published ? sheet.BlankVotes : 0,
                         published ? sheet.InvalidVotes : 0,
                         published ? sheet.Votes : new Dictionary<Guid, int>(),
-                        published ? sheet.ScanPath : null);
+                        published ? sheet.ScanPath : null,
+                        sheet?.IsAnnulled ?? false,
+                        published && sheet.IsCorrected);
                 })
                 .OrderBy(s => s.AdministrativePost).ThenBy(s => s.Village).ThenBy(s => s.Station)
                 .ToList();
         }
 
-        /// <summary>Open data: one CSV row per counted (approved or locked) sheet, one column per contestant.</summary>
+        /// <summary>
+        /// Open data: one CSV row per counted (approved or locked) sheet, one column per contestant. A sheet
+        /// changed by a formal correction has status "Corrected"; an annulled station is listed with status
+        /// "Annulled" and no figures.
+        /// </summary>
         public Task<string> ExportCountedSheetsCsvAsync(Guid roundId, CancellationToken ct = default) =>
             cache.GetOrBuildAsync(roundId, "csv", () => BuildCsvAsync(roundId, CancellationToken.None));
 
@@ -230,11 +241,18 @@ namespace VotingApp.Application.Elections
 
             foreach (var st in roster.Stations.OrderBy(st => st.AreaId).ThenBy(st => st.StationName))
             {
-                if (!sheets.TryGetValue(st.PollingStationAreaId, out var s) || !s.IsCounted) continue;
+                if (!sheets.TryGetValue(st.PollingStationAreaId, out var s) || s.Status < ResultSheetStatus.Approved) continue;
+                if (s.IsAnnulled)
+                {
+                    var annulled = new List<string> { st.MunicipalityId, st.MunicipalityName, st.AdministrativePostName, st.VillageName, st.StationName, "Annulled" };
+                    annulled.AddRange(Enumerable.Repeat(string.Empty, header.Count - annulled.Count));
+                    csv.AppendLine(string.Join(",", annulled.Select(Escape)));
+                    continue;
+                }
                 var row = new List<string>
                 {
                     st.MunicipalityId, st.MunicipalityName, st.AdministrativePostName, st.VillageName, st.StationName,
-                    s.Status.ToString(),
+                    s.IsCorrected ? "Corrected" : s.Status.ToString(),
                     N(s.RegisteredVoters), N(s.BallotsReceived), N(s.BallotsUsed), N(s.BallotsSpoiled), N(s.BallotsUnused),
                     N(s.BlankVotes), N(s.InvalidVotes),
                 };

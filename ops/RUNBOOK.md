@@ -29,6 +29,7 @@ For the people who run VotingApp for a presidential or parliamentary election: w
 
 - **Watch.** `/health/ready` (database reachable) from outside the server; the *Problems* tab of each round's result sheets; the audit log for unexpected changes.
 - **A wrong sheet was approved.** A supervisor reopens it from the result sheets list; it leaves the results until it is approved again. Every step is in the audit log.
+- **A locked sheet must change** (recount, annulled station, CNE or court decision). Do not edit the database. Someone with *Correct locked result sheets* opens *Formal correction* on the sheet and records the new figures, the annulment or the reinstatement, with the legal basis and the decision's reference. Keep the decision with the paper sheet. After a correction, print the results record again: its CSV fingerprint changes.
 - **An account may be compromised.** An admin removes its roles under *Users and roles*, then checks the audit log for what it changed.
 - **The app stops responding.** `docker compose ps`, then `docker compose logs --tail 200 app`. `docker compose restart app` is safe: nothing is kept only in memory.
 - **The database is lost or damaged.** Restore the latest good backup (below). Sheets saved after that backup must be entered again; the paper sheets are the reference.
@@ -36,7 +37,7 @@ For the people who run VotingApp for a presidential or parliamentary election: w
 ## After results night
 
 - **Provisional results.** Move the round to *Provisional*. Print the national and municipal results records, sign them, and publish them with the CSV; the fingerprint on the paper must match the published CSV.
-- **Certification.** Once the results are final, move the round to *Certified* (this cannot be undone), print and sign the final records, and take a last backup that is kept with the election archive.
+- **Certification.** Once the results are final, and every recount and decision has been recorded as a formal correction, move the round to *Certified* (this cannot be undone; corrections stop), print and sign the final records, and take a last backup that is kept with the election archive.
 - **Seat changes** (parliamentary) are recorded on each party's *Seats* page as they happen.
 - **Accounts.** Remove roles from temporary staff.
 

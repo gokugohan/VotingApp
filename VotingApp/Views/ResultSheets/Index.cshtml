@@ -10,6 +10,7 @@
     var canVerify = (await Authz.AuthorizeAsync(User, Permissions.VerifyResults)).Succeeded;
     var canApprove = (await Authz.AuthorizeAsync(User, Permissions.ApproveResults)).Succeeded;
     var canLock = (await Authz.AuthorizeAsync(User, Permissions.LockResults)).Succeeded;
+    var canCorrect = (await Authz.AuthorizeAsync(User, Permissions.CorrectResults)).Succeeded;
     var entryOpen = round.Status == ElectionStatus.Counting || round.Status == ElectionStatus.Provisional;
     var municipalities = Model.Select(s => new { s.MunicipalityId, s.MunicipalityName }).Distinct().OrderBy(m => m.MunicipalityName).ToList();
     var selectedMunicipality = (string)ViewData["MunicipalityId"];
@@ -112,11 +113,11 @@
             <tbody>
                 @foreach (var s in rows)
                 {
-                    var stage = Stage(s.Status);
+                    var stage = s.IsAnnulled ? ("badge-bad", T["Annulled"]) : Stage(s.Status);
                     <tr>
                         <th scope="row">@s.StationName<div class="muted small" style="font-weight:400">@s.MunicipalityName</div></th>
                         <td>@s.VillageName</td>
-                        <td><span class="badge @stage.Css">@stage.Text</span></td>
+                        <td><span class="badge @stage.Item1">@stage.Item2</span>@if (s.IsCorrected) { <span class="badge badge-info">@T["Corrected"]</span> }</td>
                         <td>
                             <div class="cluster" style="gap:.3rem">
                                 @if (s.ErrorCount > 0) { <span class="badge badge-bad">@Icon.Render("x-circle") @(s.ErrorCount == 1 ? T["1 error"] : T["{0} errors", s.ErrorCount])</span> }
@@ -142,6 +143,10 @@
                                         <input type="hidden" name="sheetId" value="@s.SheetId" />
                                         <button type="submit" class="btn btn-sm btn-primary" disabled="@(s.ErrorCount > 0)" title="@(s.ErrorCount > 0 ? T["Fix arithmetic errors first"] : null)">@T["Approve"]</button>
                                     </form>
+                                }
+                                @if (canCorrect && s.Status == ResultSheetStatus.Locked && s.SheetId.HasValue)
+                                {
+                                    <a class="btn btn-sm btn-ghost" asp-action="Correct" asp-route-roundId="@round.Id" asp-route-sheetId="@s.SheetId">@(s.IsCorrected ? T["Corrections"] : T["Formal correction"])</a>
                                 }
                                 @if (canApprove && (s.Status == ResultSheetStatus.Verified || s.Status == ResultSheetStatus.Approved) && s.SheetId.HasValue)
                                 {

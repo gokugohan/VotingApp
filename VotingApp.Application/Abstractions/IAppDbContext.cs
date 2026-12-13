@@ -26,6 +26,7 @@ namespace VotingApp.Application.Abstractions
         DbSet<PartyListCandidate> PartyListCandidates { get; }
         DbSet<ResultSheet> ResultSheets { get; }
         DbSet<ResultSheetEntry> ResultSheetEntries { get; }
+        DbSet<ResultSheetCorrection> ResultSheetCorrections { get; }
         DbSet<UserAreaAssignment> UserAreaAssignments { get; }
         DbSet<ElectionStation> ElectionStations { get; }
         DbSet<Party> Parties { get; }

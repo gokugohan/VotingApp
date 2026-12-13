@@ -13,7 +13,7 @@
     var title = Model.IsNational ? T["National results record"] : T["Municipal results record"];
     var round = s.RoundNumber > 1 ? T["Runoff"] : (s.Type == ElectionType.Presidential ? T["First round"] : null);
     var csvUrl = Url.Action("Csv", "Results", new { id = s.RoundId }, Context.Request.Scheme);
-    (string Css, string Text) Stage(ResultSheetStatus? st) => st switch
+    (string Css, string Text) Stage(OfficialBreakdownRow r) => r.IsAnnulled ? ("missing", T["Annulled"]) : r.IsCorrected ? ("ok", T["Corrected"]) : r.Status switch
     {
         ResultSheetStatus.Approved => ("ok", T["Approved"]),
         ResultSheetStatus.Locked => ("ok", T["Locked"]),
@@ -111,6 +111,14 @@
         @if (t.StationsMissing > 0)
         {
             <p class="statement"><strong>@T["{0} of {1} polling stations are not included because their sheets are not yet approved.", N(t.StationsMissing), N(t.PollingStations)]</strong></p>
+        }
+        @if (t.StationsAnnulled > 0)
+        {
+            <p class="statement"><strong>@T["The results of {0} polling station(s) were annulled by a formal decision and are not counted.", N(t.StationsAnnulled)]</strong></p>
+        }
+        @if (t.StationsCorrected > 0)
+        {
+            <p class="statement">@T["{0} counted polling station(s) were corrected after national tabulation (recount or decision). The open data marks them as Corrected.", N(t.StationsCorrected)]</p>
         }
 
         <h2>@T["Participation"]</h2>
@@ -240,7 +248,7 @@
                         }
                         else
                         {
-                            var st = Stage(r.Status);
+                            var st = Stage(r);
                             <td class="@st.Css">@st.Text</td>
                         }
                         @if (counted)

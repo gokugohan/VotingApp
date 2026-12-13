@@ -53,10 +53,24 @@ namespace VotingApp.Domain.Elections
         /// <summary>Fields that differed on the last failed second entry (for the supervisor).</summary>
         public string LastMismatchFields { get; set; }
 
+        /// <summary>Set when the station's result was annulled by a formal decision. Annulled sheets are not counted.</summary>
+        public DateTime? AnnulledAt { get; set; }
+
+        /// <summary>When the last formal correction (see <see cref="Corrections"/>) was recorded.</summary>
+        public DateTime? LastCorrectedAt { get; set; }
+
         /// <summary>Optimistic concurrency: two clerks saving the same sheet cannot silently overwrite each other.</summary>
         public byte[] RowVersion { get; set; }
 
+        public bool IsAnnulled => AnnulledAt.HasValue;
+
+        /// <summary>Counted in the published results: approved or locked, and not annulled.</summary>
+        public bool IsCounted => Status >= ResultSheetStatus.Approved && !IsAnnulled;
+
         public ICollection<ResultSheetEntry> Entries { get; set; } = new List<ResultSheetEntry>();
+
+        /// <summary>Formal corrections made after the sheet was locked, oldest first.</summary>
+        public ICollection<ResultSheetCorrection> Corrections { get; set; } = new List<ResultSheetCorrection>();
 
         public ResultSheetFigures ToFigures() => new()
         {
