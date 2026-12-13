@@ -1,0 +1,3130 @@
+{
+ "source": "Administrative areas of Timor-Leste (municipality, administrative post, suco), area table export",
+ "counts": {
+  "municipalities": 13,
+  "administrativePosts": 65,
+  "villages": 442
+ },
+ "areas": [
+  {
+   "code": "TLS001",
+   "name": "Ainaro",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS002",
+   "name": "Aileu",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS003",
+   "name": "Baucau",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS004",
+   "name": "Bobonaro",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS005",
+   "name": "Covalima",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS006",
+   "name": "Dili",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS007",
+   "name": "Ermera",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS008",
+   "name": "Liquiçá",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS009",
+   "name": "Lautém",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS010",
+   "name": "Manufahi",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS011",
+   "name": "Manatuto",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS012",
+   "name": "Oe-Cusse Ambeno (RAEOA)",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS013",
+   "name": "Viqueque",
+   "parent": null,
+   "level": 2
+  },
+  {
+   "code": "TLS001001",
+   "name": "Ainaro",
+   "parent": "TLS001",
+   "level": 3
+  },
+  {
+   "code": "TLS001002",
+   "name": "Hato-Builico",
+   "parent": "TLS001",
+   "level": 3
+  },
+  {
+   "code": "TLS001003",
+   "name": "Hato-Udo",
+   "parent": "TLS001",
+   "level": 3
+  },
+  {
+   "code": "TLS001004",
+   "name": "Maubisse",
+   "parent": "TLS001",
+   "level": 3
+  },
+  {
+   "code": "TLS002001",
+   "name": "Aileu Vila",
+   "parent": "TLS002",
+   "level": 3
+  },
+  {
+   "code": "TLS002002",
+   "name": "Laulara",
+   "parent": "TLS002",
+   "level": 3
+  },
+  {
+   "code": "TLS002003",
+   "name": "Lequidoe",
+   "parent": "TLS002",
+   "level": 3
+  },
+  {
+   "code": "TLS002004",
+   "name": "Remexio",
+   "parent": "TLS002",
+   "level": 3
+  },
+  {
+   "code": "TLS003001",
+   "name": "Baguia",
+   "parent": "TLS003",
+   "level": 3
+  },
+  {
+   "code": "TLS003002",
+   "name": "Baucau",
+   "parent": "TLS003",
+   "level": 3
+  },
+  {
+   "code": "TLS003003",
+   "name": "Laga",
+   "parent": "TLS003",
+   "level": 3
+  },
+  {
+   "code": "TLS003004",
+   "name": "Quelicai",
+   "parent": "TLS003",
+   "level": 3
+  },
+  {
+   "code": "TLS003005",
+   "name": "Vemasse",
+   "parent": "TLS003",
+   "level": 3
+  },
+  {
+   "code": "TLS003006",
+   "name": "Venilale",
+   "parent": "TLS003",
+   "level": 3
+  },
+  {
+   "code": "TLS004001",
+   "name": "Atabae",
+   "parent": "TLS004",
+   "level": 3
+  },
+  {
+   "code": "TLS004002",
+   "name": "Balibo",
+   "parent": "TLS004",
+   "level": 3
+  },
+  {
+   "code": "TLS004003",
+   "name": "Bobonaro",
+   "parent": "TLS004",
+   "level": 3
+  },
+  {
+   "code": "TLS004004",
+   "name": "Cailaco",
+   "parent": "TLS004",
+   "level": 3
+  },
+  {
+   "code": "TLS004005",
+   "name": "Lolotoe",
+   "parent": "TLS004",
+   "level": 3
+  },
+  {
+   "code": "TLS004006",
+   "name": "Maliana",
+   "parent": "TLS004",
+   "level": 3
+  },
+  {
+   "code": "TLS005001",
+   "name": "Fatululic",
+   "parent": "TLS005",
+   "level": 3
+  },
+  {
+   "code": "TLS005002",
+   "name": "Fatumean",
+   "parent": "TLS005",
+   "level": 3
+  },
+  {
+   "code": "TLS005003",
+   "name": "Fohorem",
+   "parent": "TLS005",
+   "level": 3
+  },
+  {
+   "code": "TLS005004",
+   "name": "Maucatar",
+   "parent": "TLS005",
+   "level": 3
+  },
+  {
+   "code": "TLS005005",
+   "name": "Suai",
+   "parent": "TLS005",
+   "level": 3
+  },
+  {
+   "code": "TLS005006",
+   "name": "Tilomar",
+   "parent": "TLS005",
+   "level": 3
+  },
+  {
+   "code": "TLS005007",
+   "name": "Zumalai",
+   "parent": "TLS005",
+   "level": 3
+  },
+  {
+   "code": "TLS006001",
+   "name": "Atauro",
+   "parent": "TLS006",
+   "level": 3
+  },
+  {
+   "code": "TLS006002",
+   "name": "Cristo Rei",
+   "parent": "TLS006",
+   "level": 3
+  },
+  {
+   "code": "TLS006003",
+   "name": "Dom Aleixo",
+   "parent": "TLS006",
+   "level": 3
+  },
+  {
+   "code": "TLS006004",
+   "name": "Metinaro",
+   "parent": "TLS006",
+   "level": 3
+  },
+  {
+   "code": "TLS006005",
+   "name": "Nain Feto",
+   "parent": "TLS006",
+   "level": 3
+  },
+  {
+   "code": "TLS006006",
+   "name": "Vera Cruz",
+   "parent": "TLS006",
+   "level": 3
+  },
+  {
+   "code": "TLS007001",
+   "name": "Atsabe",
+   "parent": "TLS007",
+   "level": 3
+  },
+  {
+   "code": "TLS007002",
+   "name": "Ermera",
+   "parent": "TLS007",
+   "level": 3
+  },
+  {
+   "code": "TLS007003",
+   "name": "Hatulia",
+   "parent": "TLS007",
+   "level": 3
+  },
+  {
+   "code": "TLS007004",
+   "name": "Letefoho",
+   "parent": "TLS007",
+   "level": 3
+  },
+  {
+   "code": "TLS007005",
+   "name": "Railaco",
+   "parent": "TLS007",
+   "level": 3
+  },
+  {
+   "code": "TLS008001",
+   "name": "Bazartete",
+   "parent": "TLS008",
+   "level": 3
+  },
+  {
+   "code": "TLS008002",
+   "name": "Liquica",
+   "parent": "TLS008",
+   "level": 3
+  },
+  {
+   "code": "TLS008003",
+   "name": "Maubara",
+   "parent": "TLS008",
+   "level": 3
+  },
+  {
+   "code": "TLS009001",
+   "name": "Iliomar",
+   "parent": "TLS009",
+   "level": 3
+  },
+  {
+   "code": "TLS009002",
+   "name": "Lautem",
+   "parent": "TLS009",
+   "level": 3
+  },
+  {
+   "code": "TLS009003",
+   "name": "Lospalos",
+   "parent": "TLS009",
+   "level": 3
+  },
+  {
+   "code": "TLS009004",
+   "name": "Luro",
+   "parent": "TLS009",
+   "level": 3
+  },
+  {
+   "code": "TLS009005",
+   "name": "Tutuala",
+   "parent": "TLS009",
+   "level": 3
+  },
+  {
+   "code": "TLS010001",
+   "name": "Alas",
+   "parent": "TLS010",
+   "level": 3
+  },
+  {
+   "code": "TLS010002",
+   "name": "Fatuberlio",
+   "parent": "TLS010",
+   "level": 3
+  },
+  {
+   "code": "TLS010003",
+   "name": "Same",
+   "parent": "TLS010",
+   "level": 3
+  },
+  {
+   "code": "TLS010004",
+   "name": "Turiscai",
+   "parent": "TLS010",
+   "level": 3
+  },
+  {
+   "code": "TLS011001",
+   "name": "Barique",
+   "parent": "TLS011",
+   "level": 3
+  },
+  {
+   "code": "TLS011002",
+   "name": "Laclubar",
+   "parent": "TLS011",
+   "level": 3
+  },
+  {
+   "code": "TLS011003",
+   "name": "Laleia",
+   "parent": "TLS011",
+   "level": 3
+  },
+  {
+   "code": "TLS011004",
+   "name": "Manatuto",
+   "parent": "TLS011",
+   "level": 3
+  },
+  {
+   "code": "TLS011005",
+   "name": "Soibada",
+   "parent": "TLS011",
+   "level": 3
+  },
+  {
+   "code": "TLS011006",
+   "name": "Laclo",
+   "parent": "TLS011",
+   "level": 3
+  },
+  {
+   "code": "TLS012001",
+   "name": "Nitibe",
+   "parent": "TLS012",
+   "level": 3
+  },
+  {
+   "code": "TLS012002",
+   "name": "Oesilo",
+   "parent": "TLS012",
+   "level": 3
+  },
+  {
+   "code": "TLS012003",
+   "name": "Pante Macassar",
+   "parent": "TLS012",
+   "level": 3
+  },
+  {
+   "code": "TLS012004",
+   "name": "Passabe",
+   "parent": "TLS012",
+   "level": 3
+  },
+  {
+   "code": "TLS013001",
+   "name": "Lacluta",
+   "parent": "TLS013",
+   "level": 3
+  },
+  {
+   "code": "TLS013002",
+   "name": "Ossu",
+   "parent": "TLS013",
+   "level": 3
+  },
+  {
+   "code": "TLS013003",
+   "name": "Uato-Lari",
+   "parent": "TLS013",
+   "level": 3
+  },
+  {
+   "code": "TLS013004",
+   "name": "Uatucarbau",
+   "parent": "TLS013",
+   "level": 3
+  },
+  {
+   "code": "TLS013005",
+   "name": "Viqueque",
+   "parent": "TLS013",
+   "level": 3
+  },
+  {
+   "code": "TLS001001001",
+   "name": "Ainaro",
+   "parent": "TLS001001",
+   "level": 4
+  },
+  {
+   "code": "TLS001001002",
+   "name": "Cassa",
+   "parent": "TLS001001",
+   "level": 4
+  },
+  {
+   "code": "TLS001001003",
+   "name": "Manutaci",
+   "parent": "TLS001001",
+   "level": 4
+  },
+  {
+   "code": "TLS001001004",
+   "name": "Mau-Nuno",
+   "parent": "TLS001001",
+   "level": 4
+  },
+  {
+   "code": "TLS001001005",
+   "name": "Mau-Ulo",
+   "parent": "TLS001001",
+   "level": 4
+  },
+  {
+   "code": "TLS001001006",
+   "name": "Soro",
+   "parent": "TLS001001",
+   "level": 4
+  },
+  {
+   "code": "TLS001001007",
+   "name": "Suro-Craic",
+   "parent": "TLS001001",
+   "level": 4
+  },
+  {
+   "code": "TLS001002001",
+   "name": "Mauchiga",
+   "parent": "TLS001002",
+   "level": 4
+  },
+  {
+   "code": "TLS001002002",
+   "name": "Mulo",
+   "parent": "TLS001002",
+   "level": 4
+  },
+  {
+   "code": "TLS001002003",
+   "name": "Nuno-Mogue",
+   "parent": "TLS001002",
+   "level": 4
+  },
+  {
+   "code": "TLS001003001",
+   "name": "Foho-Ai-Lico",
+   "parent": "TLS001003",
+   "level": 4
+  },
+  {
+   "code": "TLS001003002",
+   "name": "Leolima",
+   "parent": "TLS001003",
+   "level": 4
+  },
+  {
+   "code": "TLS001004001",
+   "name": "Aituto",
+   "parent": "TLS001004",
+   "level": 4
+  },
+  {
+   "code": "TLS001004002",
+   "name": "Edi",
+   "parent": "TLS001004",
+   "level": 4
+  },
+  {
+   "code": "TLS001004003",
+   "name": "Fatubessi",
+   "parent": "TLS001004",
+   "level": 4
+  },
+  {
+   "code": "TLS001004004",
+   "name": "Horai-Quic",
+   "parent": "TLS001004",
+   "level": 4
+  },
+  {
+   "code": "TLS001004005",
+   "name": "Liurai",
+   "parent": "TLS001004",
+   "level": 4
+  },
+  {
+   "code": "TLS001004006",
+   "name": "Manelobas",
+   "parent": "TLS001004",
+   "level": 4
+  },
+  {
+   "code": "TLS001004007",
+   "name": "Manetu",
+   "parent": "TLS001004",
+   "level": 4
+  },
+  {
+   "code": "TLS001004008",
+   "name": "Maubisse",
+   "parent": "TLS001004",
+   "level": 4
+  },
+  {
+   "code": "TLS001004009",
+   "name": "Maulau",
+   "parent": "TLS001004",
+   "level": 4
+  },
+  {
+   "code": "TLS002001001",
+   "name": "Aissirimou",
+   "parent": "TLS002001",
+   "level": 4
+  },
+  {
+   "code": "TLS002001002",
+   "name": "Bandudato",
+   "parent": "TLS002001",
+   "level": 4
+  },
+  {
+   "code": "TLS002001003",
+   "name": "Fahiria",
+   "parent": "TLS002001",
+   "level": 4
+  },
+  {
+   "code": "TLS002001004",
+   "name": "Fatubossa",
+   "parent": "TLS002001",
+   "level": 4
+  },
+  {
+   "code": "TLS002001005",
+   "name": "Hoholau",
+   "parent": "TLS002001",
+   "level": 4
+  },
+  {
+   "code": "TLS002001006",
+   "name": "Lahae",
+   "parent": "TLS002001",
+   "level": 4
+  },
+  {
+   "code": "TLS002001007",
+   "name": "Lauisi",
+   "parent": "TLS002001",
+   "level": 4
+  },
+  {
+   "code": "TLS002001008",
+   "name": "Saboria",
+   "parent": "TLS002001",
+   "level": 4
+  },
+  {
+   "code": "TLS002001009",
+   "name": "Seloi Craic",
+   "parent": "TLS002001",
+   "level": 4
+  },
+  {
+   "code": "TLS002001010",
+   "name": "Seloi Malere",
+   "parent": "TLS002001",
+   "level": 4
+  },
+  {
+   "code": "TLS002001011",
+   "name": "Suco Liurai",
+   "parent": "TLS002001",
+   "level": 4
+  },
+  {
+   "code": "TLS002002001",
+   "name": "Cotolau",
+   "parent": "TLS002002",
+   "level": 4
+  },
+  {
+   "code": "TLS002002002",
+   "name": "Fatisi",
+   "parent": "TLS002002",
+   "level": 4
+  },
+  {
+   "code": "TLS002002003",
+   "name": "Madabeno",
+   "parent": "TLS002002",
+   "level": 4
+  },
+  {
+   "code": "TLS002002004",
+   "name": "Talitu",
+   "parent": "TLS002002",
+   "level": 4
+  },
+  {
+   "code": "TLS002002005",
+   "name": "Tohumeta",
+   "parent": "TLS002002",
+   "level": 4
+  },
+  {
+   "code": "TLS002003001",
+   "name": "Acubilitoho",
+   "parent": "TLS002003",
+   "level": 4
+  },
+  {
+   "code": "TLS002003002",
+   "name": "Bereleu",
+   "parent": "TLS002003",
+   "level": 4
+  },
+  {
+   "code": "TLS002003003",
+   "name": "Betulau",
+   "parent": "TLS002003",
+   "level": 4
+  },
+  {
+   "code": "TLS002003004",
+   "name": "Fahisoi",
+   "parent": "TLS002003",
+   "level": 4
+  },
+  {
+   "code": "TLS002003005",
+   "name": "Faturilau",
+   "parent": "TLS002003",
+   "level": 4
+  },
+  {
+   "code": "TLS002003006",
+   "name": "Manucassa",
+   "parent": "TLS002003",
+   "level": 4
+  },
+  {
+   "code": "TLS002003007",
+   "name": "Namolesso",
+   "parent": "TLS002003",
+   "level": 4
+  },
+  {
+   "code": "TLS002004001",
+   "name": "Acumau",
+   "parent": "TLS002004",
+   "level": 4
+  },
+  {
+   "code": "TLS002004002",
+   "name": "Fadabloco",
+   "parent": "TLS002004",
+   "level": 4
+  },
+  {
+   "code": "TLS002004003",
+   "name": "Fahisoi",
+   "parent": "TLS002004",
+   "level": 4
+  },
+  {
+   "code": "TLS002004004",
+   "name": "Faturasa",
+   "parent": "TLS002004",
+   "level": 4
+  },
+  {
+   "code": "TLS002004005",
+   "name": "Hautoho",
+   "parent": "TLS002004",
+   "level": 4
+  },
+  {
+   "code": "TLS002004006",
+   "name": "Maumeta",
+   "parent": "TLS002004",
+   "level": 4
+  },
+  {
+   "code": "TLS002004007",
+   "name": "Suco Liurai",
+   "parent": "TLS002004",
+   "level": 4
+  },
+  {
+   "code": "TLS002004008",
+   "name": "Tulataqueo",
+   "parent": "TLS002004",
+   "level": 4
+  },
+  {
+   "code": "TLS003001001",
+   "name": "Afaloicai",
+   "parent": "TLS003001",
+   "level": 4
+  },
+  {
+   "code": "TLS003001002",
+   "name": "Alawa Craik",
+   "parent": "TLS003001",
+   "level": 4
+  },
+  {
+   "code": "TLS003001003",
+   "name": "Alawa Leten",
+   "parent": "TLS003001",
+   "level": 4
+  },
+  {
+   "code": "TLS003001004",
+   "name": "Defawasi",
+   "parent": "TLS003001",
+   "level": 4
+  },
+  {
+   "code": "TLS003001005",
+   "name": "Hae Coni",
+   "parent": "TLS003001",
+   "level": 4
+  },
+  {
+   "code": "TLS003001006",
+   "name": "Larisula",
+   "parent": "TLS003001",
+   "level": 4
+  },
+  {
+   "code": "TLS003001007",
+   "name": "Lavateri",
+   "parent": "TLS003001",
+   "level": 4
+  },
+  {
+   "code": "TLS003001008",
+   "name": "Osso Huna",
+   "parent": "TLS003001",
+   "level": 4
+  },
+  {
+   "code": "TLS003001009",
+   "name": "Samalari",
+   "parent": "TLS003001",
+   "level": 4
+  },
+  {
+   "code": "TLS003001010",
+   "name": "Uacala",
+   "parent": "TLS003001",
+   "level": 4
+  },
+  {
+   "code": "TLS003002001",
+   "name": "Bahu",
+   "parent": "TLS003002",
+   "level": 4
+  },
+  {
+   "code": "TLS003002002",
+   "name": "Bucoli",
+   "parent": "TLS003002",
+   "level": 4
+  },
+  {
+   "code": "TLS003002003",
+   "name": "Buibau",
+   "parent": "TLS003002",
+   "level": 4
+  },
+  {
+   "code": "TLS003002004",
+   "name": "Buruma",
+   "parent": "TLS003002",
+   "level": 4
+  },
+  {
+   "code": "TLS003002005",
+   "name": "Caibada",
+   "parent": "TLS003002",
+   "level": 4
+  },
+  {
+   "code": "TLS003002006",
+   "name": "Gariuai",
+   "parent": "TLS003002",
+   "level": 4
+  },
+  {
+   "code": "TLS003002007",
+   "name": "Samalari",
+   "parent": "TLS003002",
+   "level": 4
+  },
+  {
+   "code": "TLS003002008",
+   "name": "Seical",
+   "parent": "TLS003002",
+   "level": 4
+  },
+  {
+   "code": "TLS003002009",
+   "name": "Tirilolo",
+   "parent": "TLS003002",
+   "level": 4
+  },
+  {
+   "code": "TLS003002010",
+   "name": "Triloca",
+   "parent": "TLS003002",
+   "level": 4
+  },
+  {
+   "code": "TLS003002011",
+   "name": "Uailili",
+   "parent": "TLS003002",
+   "level": 4
+  },
+  {
+   "code": "TLS003003001",
+   "name": "Atelari",
+   "parent": "TLS003003",
+   "level": 4
+  },
+  {
+   "code": "TLS003003002",
+   "name": "Libagua",
+   "parent": "TLS003003",
+   "level": 4
+  },
+  {
+   "code": "TLS003003003",
+   "name": "Nunira",
+   "parent": "TLS003003",
+   "level": 4
+  },
+  {
+   "code": "TLS003003004",
+   "name": "Saelari",
+   "parent": "TLS003003",
+   "level": 4
+  },
+  {
+   "code": "TLS003003005",
+   "name": "Sagadate",
+   "parent": "TLS003003",
+   "level": 4
+  },
+  {
+   "code": "TLS003003006",
+   "name": "Samalari",
+   "parent": "TLS003003",
+   "level": 4
+  },
+  {
+   "code": "TLS003003007",
+   "name": "Soba",
+   "parent": "TLS003003",
+   "level": 4
+  },
+  {
+   "code": "TLS003003008",
+   "name": "Tequinomata",
+   "parent": "TLS003003",
+   "level": 4
+  },
+  {
+   "code": "TLS003004001",
+   "name": "Abafala",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004002",
+   "name": "Abo",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004003",
+   "name": "Afaca",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004004",
+   "name": "Baguia",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004005",
+   "name": "Bualale",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004006",
+   "name": "Guruca",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004007",
+   "name": "Lacoliu",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004008",
+   "name": "Laisorolai De Baixo",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004009",
+   "name": "Laisorolai De Cima",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004010",
+   "name": "Lelalai",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004011",
+   "name": "Letemumo",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004012",
+   "name": "Macalaco",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004013",
+   "name": "Maluro",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004014",
+   "name": "Namanei",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003004015",
+   "name": "Uaitame",
+   "parent": "TLS003004",
+   "level": 4
+  },
+  {
+   "code": "TLS003005001",
+   "name": "Caicua",
+   "parent": "TLS003005",
+   "level": 4
+  },
+  {
+   "code": "TLS003005002",
+   "name": "Loilubo",
+   "parent": "TLS003005",
+   "level": 4
+  },
+  {
+   "code": "TLS003005003",
+   "name": "Ossouala",
+   "parent": "TLS003005",
+   "level": 4
+  },
+  {
+   "code": "TLS003005004",
+   "name": "Ostico",
+   "parent": "TLS003005",
+   "level": 4
+  },
+  {
+   "code": "TLS003005005",
+   "name": "Uaigae",
+   "parent": "TLS003005",
+   "level": 4
+  },
+  {
+   "code": "TLS003005006",
+   "name": "Uato-Lari",
+   "parent": "TLS003005",
+   "level": 4
+  },
+  {
+   "code": "TLS003005007",
+   "name": "Vemasse",
+   "parent": "TLS003005",
+   "level": 4
+  },
+  {
+   "code": "TLS003006001",
+   "name": "Bado-Ho'o",
+   "parent": "TLS003006",
+   "level": 4
+  },
+  {
+   "code": "TLS003006002",
+   "name": "Baha Mori",
+   "parent": "TLS003006",
+   "level": 4
+  },
+  {
+   "code": "TLS003006003",
+   "name": "Fatulia",
+   "parent": "TLS003006",
+   "level": 4
+  },
+  {
+   "code": "TLS003006004",
+   "name": "Uai Oli",
+   "parent": "TLS003006",
+   "level": 4
+  },
+  {
+   "code": "TLS003006005",
+   "name": "Uailaha",
+   "parent": "TLS003006",
+   "level": 4
+  },
+  {
+   "code": "TLS003006006",
+   "name": "Uatu Haco",
+   "parent": "TLS003006",
+   "level": 4
+  },
+  {
+   "code": "TLS003006007",
+   "name": "Uma Ana Ico",
+   "parent": "TLS003006",
+   "level": 4
+  },
+  {
+   "code": "TLS003006008",
+   "name": "Uma Ana Ulo",
+   "parent": "TLS003006",
+   "level": 4
+  },
+  {
+   "code": "TLS004001001",
+   "name": "Aidabaleten",
+   "parent": "TLS004001",
+   "level": 4
+  },
+  {
+   "code": "TLS004001002",
+   "name": "Atabae",
+   "parent": "TLS004001",
+   "level": 4
+  },
+  {
+   "code": "TLS004001003",
+   "name": "Hataz",
+   "parent": "TLS004001",
+   "level": 4
+  },
+  {
+   "code": "TLS004001004",
+   "name": "Rairobo",
+   "parent": "TLS004001",
+   "level": 4
+  },
+  {
+   "code": "TLS004002001",
+   "name": "Balibo Vila",
+   "parent": "TLS004002",
+   "level": 4
+  },
+  {
+   "code": "TLS004002002",
+   "name": "Batugade",
+   "parent": "TLS004002",
+   "level": 4
+  },
+  {
+   "code": "TLS004002003",
+   "name": "Cowa",
+   "parent": "TLS004002",
+   "level": 4
+  },
+  {
+   "code": "TLS004002004",
+   "name": "Leohito",
+   "parent": "TLS004002",
+   "level": 4
+  },
+  {
+   "code": "TLS004002005",
+   "name": "Leolima",
+   "parent": "TLS004002",
+   "level": 4
+  },
+  {
+   "code": "TLS004002006",
+   "name": "Sanirin",
+   "parent": "TLS004002",
+   "level": 4
+  },
+  {
+   "code": "TLS004003001",
+   "name": "Ai-Assa",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003002",
+   "name": "Atu-Aben",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003003",
+   "name": "Bobonaro",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003004",
+   "name": "Carabau",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003005",
+   "name": "Colimau",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003006",
+   "name": "Cota Bo'ot",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003007",
+   "name": "Ilat-Laun",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003008",
+   "name": "Leber",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003009",
+   "name": "Lour",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003010",
+   "name": "Lourba",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003011",
+   "name": "Maliubu",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003012",
+   "name": "Malilait",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003013",
+   "name": "Molop",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003014",
+   "name": "Oeleo",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003015",
+   "name": "Sibuni",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003016",
+   "name": "Soileco",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003017",
+   "name": "Tapo",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004003018",
+   "name": "Tebabui",
+   "parent": "TLS004003",
+   "level": 4
+  },
+  {
+   "code": "TLS004004001",
+   "name": "Atudara",
+   "parent": "TLS004004",
+   "level": 4
+  },
+  {
+   "code": "TLS004004002",
+   "name": "Dau Udo",
+   "parent": "TLS004004",
+   "level": 4
+  },
+  {
+   "code": "TLS004004003",
+   "name": "Goulolo",
+   "parent": "TLS004004",
+   "level": 4
+  },
+  {
+   "code": "TLS004004004",
+   "name": "Guenu Lai",
+   "parent": "TLS004004",
+   "level": 4
+  },
+  {
+   "code": "TLS004004005",
+   "name": "Manapa",
+   "parent": "TLS004004",
+   "level": 4
+  },
+  {
+   "code": "TLS004004006",
+   "name": "Meligo",
+   "parent": "TLS004004",
+   "level": 4
+  },
+  {
+   "code": "TLS004004007",
+   "name": "Purugua",
+   "parent": "TLS004004",
+   "level": 4
+  },
+  {
+   "code": "TLS004004008",
+   "name": "Raiheu",
+   "parent": "TLS004004",
+   "level": 4
+  },
+  {
+   "code": "TLS004005001",
+   "name": "Deudet",
+   "parent": "TLS004005",
+   "level": 4
+  },
+  {
+   "code": "TLS004005002",
+   "name": "Gildapil",
+   "parent": "TLS004005",
+   "level": 4
+  },
+  {
+   "code": "TLS004005003",
+   "name": "Guda",
+   "parent": "TLS004005",
+   "level": 4
+  },
+  {
+   "code": "TLS004005004",
+   "name": "Lebos",
+   "parent": "TLS004005",
+   "level": 4
+  },
+  {
+   "code": "TLS004005005",
+   "name": "Lontas",
+   "parent": "TLS004005",
+   "level": 4
+  },
+  {
+   "code": "TLS004005006",
+   "name": "Lupal",
+   "parent": "TLS004005",
+   "level": 4
+  },
+  {
+   "code": "TLS004005007",
+   "name": "Opa",
+   "parent": "TLS004005",
+   "level": 4
+  },
+  {
+   "code": "TLS004006001",
+   "name": "Holsa",
+   "parent": "TLS004006",
+   "level": 4
+  },
+  {
+   "code": "TLS004006002",
+   "name": "Lahomea",
+   "parent": "TLS004006",
+   "level": 4
+  },
+  {
+   "code": "TLS004006003",
+   "name": "Odomau",
+   "parent": "TLS004006",
+   "level": 4
+  },
+  {
+   "code": "TLS004006004",
+   "name": "Raifun",
+   "parent": "TLS004006",
+   "level": 4
+  },
+  {
+   "code": "TLS004006005",
+   "name": "Ritabou",
+   "parent": "TLS004006",
+   "level": 4
+  },
+  {
+   "code": "TLS004006006",
+   "name": "Saburai",
+   "parent": "TLS004006",
+   "level": 4
+  },
+  {
+   "code": "TLS004006007",
+   "name": "Tapo/Memo",
+   "parent": "TLS004006",
+   "level": 4
+  },
+  {
+   "code": "TLS005001001",
+   "name": "Fatululic",
+   "parent": "TLS005001",
+   "level": 4
+  },
+  {
+   "code": "TLS005001002",
+   "name": "Taroman",
+   "parent": "TLS005001",
+   "level": 4
+  },
+  {
+   "code": "TLS005002001",
+   "name": "Belulic Leten",
+   "parent": "TLS005002",
+   "level": 4
+  },
+  {
+   "code": "TLS005002002",
+   "name": "Fatumea",
+   "parent": "TLS005002",
+   "level": 4
+  },
+  {
+   "code": "TLS005002003",
+   "name": "Nanu",
+   "parent": "TLS005002",
+   "level": 4
+  },
+  {
+   "code": "TLS005003001",
+   "name": "Dato Rua",
+   "parent": "TLS005003",
+   "level": 4
+  },
+  {
+   "code": "TLS005003002",
+   "name": "Dato Tolu",
+   "parent": "TLS005003",
+   "level": 4
+  },
+  {
+   "code": "TLS005003003",
+   "name": "Fohoren",
+   "parent": "TLS005003",
+   "level": 4
+  },
+  {
+   "code": "TLS005003004",
+   "name": "Lactos",
+   "parent": "TLS005003",
+   "level": 4
+  },
+  {
+   "code": "TLS005004001",
+   "name": "Belecasac",
+   "parent": "TLS005004",
+   "level": 4
+  },
+  {
+   "code": "TLS005004002",
+   "name": "Holpilat",
+   "parent": "TLS005004",
+   "level": 4
+  },
+  {
+   "code": "TLS005004003",
+   "name": "Matai",
+   "parent": "TLS005004",
+   "level": 4
+  },
+  {
+   "code": "TLS005004004",
+   "name": "Ogues",
+   "parent": "TLS005004",
+   "level": 4
+  },
+  {
+   "code": "TLS005005001",
+   "name": "Beco",
+   "parent": "TLS005005",
+   "level": 4
+  },
+  {
+   "code": "TLS005005002",
+   "name": "Camenaca",
+   "parent": "TLS005005",
+   "level": 4
+  },
+  {
+   "code": "TLS005005003",
+   "name": "Debos",
+   "parent": "TLS005005",
+   "level": 4
+  },
+  {
+   "code": "TLS005005004",
+   "name": "Labarai",
+   "parent": "TLS005005",
+   "level": 4
+  },
+  {
+   "code": "TLS005005005",
+   "name": "Suai Loro",
+   "parent": "TLS005005",
+   "level": 4
+  },
+  {
+   "code": "TLS005006001",
+   "name": "Beiseuc",
+   "parent": "TLS005006",
+   "level": 4
+  },
+  {
+   "code": "TLS005006002",
+   "name": "Casabauc",
+   "parent": "TLS005006",
+   "level": 4
+  },
+  {
+   "code": "TLS005006003",
+   "name": "Lalawa",
+   "parent": "TLS005006",
+   "level": 4
+  },
+  {
+   "code": "TLS005006004",
+   "name": "Maudemo",
+   "parent": "TLS005006",
+   "level": 4
+  },
+  {
+   "code": "TLS005007001",
+   "name": "Fatuleto",
+   "parent": "TLS005007",
+   "level": 4
+  },
+  {
+   "code": "TLS005007002",
+   "name": "Lepo",
+   "parent": "TLS005007",
+   "level": 4
+  },
+  {
+   "code": "TLS005007003",
+   "name": "Lour",
+   "parent": "TLS005007",
+   "level": 4
+  },
+  {
+   "code": "TLS005007004",
+   "name": "Mape",
+   "parent": "TLS005007",
+   "level": 4
+  },
+  {
+   "code": "TLS005007005",
+   "name": "Raimea",
+   "parent": "TLS005007",
+   "level": 4
+  },
+  {
+   "code": "TLS005007006",
+   "name": "Tashilin",
+   "parent": "TLS005007",
+   "level": 4
+  },
+  {
+   "code": "TLS005007007",
+   "name": "Ucecai",
+   "parent": "TLS005007",
+   "level": 4
+  },
+  {
+   "code": "TLS005007008",
+   "name": "Zulo",
+   "parent": "TLS005007",
+   "level": 4
+  },
+  {
+   "code": "TLS006001001",
+   "name": "Beloi",
+   "parent": "TLS006001",
+   "level": 4
+  },
+  {
+   "code": "TLS006001002",
+   "name": "Biqueli",
+   "parent": "TLS006001",
+   "level": 4
+  },
+  {
+   "code": "TLS006001003",
+   "name": "Macadade",
+   "parent": "TLS006001",
+   "level": 4
+  },
+  {
+   "code": "TLS006001004",
+   "name": "Maquili",
+   "parent": "TLS006001",
+   "level": 4
+  },
+  {
+   "code": "TLS006001005",
+   "name": "Vila Maumeta",
+   "parent": "TLS006001",
+   "level": 4
+  },
+  {
+   "code": "TLS006002001",
+   "name": "Balibar",
+   "parent": "TLS006002",
+   "level": 4
+  },
+  {
+   "code": "TLS006002002",
+   "name": "Becora",
+   "parent": "TLS006002",
+   "level": 4
+  },
+  {
+   "code": "TLS006002003",
+   "name": "Bidau Santana",
+   "parent": "TLS006002",
+   "level": 4
+  },
+  {
+   "code": "TLS006002004",
+   "name": "Camea",
+   "parent": "TLS006002",
+   "level": 4
+  },
+  {
+   "code": "TLS006002005",
+   "name": "Culu Hun",
+   "parent": "TLS006002",
+   "level": 4
+  },
+  {
+   "code": "TLS006002006",
+   "name": "Hera",
+   "parent": "TLS006002",
+   "level": 4
+  },
+  {
+   "code": "TLS006002007",
+   "name": "Meti Aut",
+   "parent": "TLS006002",
+   "level": 4
+  },
+  {
+   "code": "TLS006003001",
+   "name": "Bairro Pite",
+   "parent": "TLS006003",
+   "level": 4
+  },
+  {
+   "code": "TLS006003002",
+   "name": "Comoro",
+   "parent": "TLS006003",
+   "level": 4
+  },
+  {
+   "code": "TLS006003003",
+   "name": "Fatuhada",
+   "parent": "TLS006003",
+   "level": 4
+  },
+  {
+   "code": "TLS006003004",
+   "name": "Kampung Alor",
+   "parent": "TLS006003",
+   "level": 4
+  },
+  {
+   "code": "TLS006004001",
+   "name": "Duyung",
+   "parent": "TLS006004",
+   "level": 4
+  },
+  {
+   "code": "TLS006004002",
+   "name": "Sabuli",
+   "parent": "TLS006004",
+   "level": 4
+  },
+  {
+   "code": "TLS006005001",
+   "name": "Acadiru Hun",
+   "parent": "TLS006005",
+   "level": 4
+  },
+  {
+   "code": "TLS006005002",
+   "name": "Bemori",
+   "parent": "TLS006005",
+   "level": 4
+  },
+  {
+   "code": "TLS006005003",
+   "name": "Bidau Lecidere",
+   "parent": "TLS006005",
+   "level": 4
+  },
+  {
+   "code": "TLS006005004",
+   "name": "Gricenfor",
+   "parent": "TLS006005",
+   "level": 4
+  },
+  {
+   "code": "TLS006005005",
+   "name": "Lahane Oriental",
+   "parent": "TLS006005",
+   "level": 4
+  },
+  {
+   "code": "TLS006005006",
+   "name": "Santa Cruz",
+   "parent": "TLS006005",
+   "level": 4
+  },
+  {
+   "code": "TLS006006001",
+   "name": "Caicoli",
+   "parent": "TLS006006",
+   "level": 4
+  },
+  {
+   "code": "TLS006006002",
+   "name": "Colmera",
+   "parent": "TLS006006",
+   "level": 4
+  },
+  {
+   "code": "TLS006006003",
+   "name": "Dare",
+   "parent": "TLS006006",
+   "level": 4
+  },
+  {
+   "code": "TLS006006004",
+   "name": "Lahane Ocidental",
+   "parent": "TLS006006",
+   "level": 4
+  },
+  {
+   "code": "TLS006006005",
+   "name": "Mascarenhas",
+   "parent": "TLS006006",
+   "level": 4
+  },
+  {
+   "code": "TLS006006006",
+   "name": "Motael",
+   "parent": "TLS006006",
+   "level": 4
+  },
+  {
+   "code": "TLS006006007",
+   "name": "Vila Verde",
+   "parent": "TLS006006",
+   "level": 4
+  },
+  {
+   "code": "TLS007001001",
+   "name": "Atara",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007001002",
+   "name": "Baboi Craic",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007001003",
+   "name": "Baboi Leten",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007001004",
+   "name": "Batu Mano",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007001005",
+   "name": "Lacao",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007001006",
+   "name": "Laclo",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007001007",
+   "name": "Laubono",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007001008",
+   "name": "Leimea Leten",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007001009",
+   "name": "Malabe",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007001010",
+   "name": "Obulo",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007001011",
+   "name": "Paramin",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007001012",
+   "name": "Tiarlelo",
+   "parent": "TLS007001",
+   "level": 4
+  },
+  {
+   "code": "TLS007002001",
+   "name": "Estado",
+   "parent": "TLS007002",
+   "level": 4
+  },
+  {
+   "code": "TLS007002002",
+   "name": "Humboe",
+   "parent": "TLS007002",
+   "level": 4
+  },
+  {
+   "code": "TLS007002003",
+   "name": "Lauala",
+   "parent": "TLS007002",
+   "level": 4
+  },
+  {
+   "code": "TLS007002004",
+   "name": "Leguimea",
+   "parent": "TLS007002",
+   "level": 4
+  },
+  {
+   "code": "TLS007002005",
+   "name": "Mertuto",
+   "parent": "TLS007002",
+   "level": 4
+  },
+  {
+   "code": "TLS007002006",
+   "name": "Poetete",
+   "parent": "TLS007002",
+   "level": 4
+  },
+  {
+   "code": "TLS007002007",
+   "name": "Ponilala",
+   "parent": "TLS007002",
+   "level": 4
+  },
+  {
+   "code": "TLS007002008",
+   "name": "Raimerhei",
+   "parent": "TLS007002",
+   "level": 4
+  },
+  {
+   "code": "TLS007002009",
+   "name": "Riheu",
+   "parent": "TLS007002",
+   "level": 4
+  },
+  {
+   "code": "TLS007002010",
+   "name": "Talimoro",
+   "parent": "TLS007002",
+   "level": 4
+  },
+  {
+   "code": "TLS007003001",
+   "name": "Aculau",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003002",
+   "name": "Ailelo",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003003",
+   "name": "Coliate-Leotelo",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003004",
+   "name": "Fatubessi",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003005",
+   "name": "Fatubolo",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003006",
+   "name": "Hatolia Vila",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003007",
+   "name": "Leimea-Craic",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003008",
+   "name": "Leimea-Sorinbalo",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003009",
+   "name": "Lisapat",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003010",
+   "name": "Manusae",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003011",
+   "name": "Mau-Ubo",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003012",
+   "name": "Samara",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007003013",
+   "name": "Urahou",
+   "parent": "TLS007003",
+   "level": 4
+  },
+  {
+   "code": "TLS007004001",
+   "name": "Catraileten",
+   "parent": "TLS007004",
+   "level": 4
+  },
+  {
+   "code": "TLS007004002",
+   "name": "Ducurai",
+   "parent": "TLS007004",
+   "level": 4
+  },
+  {
+   "code": "TLS007004003",
+   "name": "Eraulo",
+   "parent": "TLS007004",
+   "level": 4
+  },
+  {
+   "code": "TLS007004004",
+   "name": "Goulolo",
+   "parent": "TLS007004",
+   "level": 4
+  },
+  {
+   "code": "TLS007004005",
+   "name": "Hatugau",
+   "parent": "TLS007004",
+   "level": 4
+  },
+  {
+   "code": "TLS007004006",
+   "name": "Haupu",
+   "parent": "TLS007004",
+   "level": 4
+  },
+  {
+   "code": "TLS007004007",
+   "name": "Catrai Caraic",
+   "parent": "TLS007004",
+   "level": 4
+  },
+  {
+   "code": "TLS007004008",
+   "name": "Lauana",
+   "parent": "TLS007004",
+   "level": 4
+  },
+  {
+   "code": "TLS007005001",
+   "name": "Deleso",
+   "parent": "TLS007005",
+   "level": 4
+  },
+  {
+   "code": "TLS007005002",
+   "name": "Fatuquero",
+   "parent": "TLS007005",
+   "level": 4
+  },
+  {
+   "code": "TLS007005003",
+   "name": "Liho",
+   "parent": "TLS007005",
+   "level": 4
+  },
+  {
+   "code": "TLS007005004",
+   "name": "Matata",
+   "parent": "TLS007005",
+   "level": 4
+  },
+  {
+   "code": "TLS007005005",
+   "name": "Railaco Craic",
+   "parent": "TLS007005",
+   "level": 4
+  },
+  {
+   "code": "TLS007005006",
+   "name": "Railaco Leten",
+   "parent": "TLS007005",
+   "level": 4
+  },
+  {
+   "code": "TLS007005007",
+   "name": "Samalete",
+   "parent": "TLS007005",
+   "level": 4
+  },
+  {
+   "code": "TLS007005008",
+   "name": "Taraco",
+   "parent": "TLS007005",
+   "level": 4
+  },
+  {
+   "code": "TLS007005009",
+   "name": "Tocoluli",
+   "parent": "TLS007005",
+   "level": 4
+  },
+  {
+   "code": "TLS008001001",
+   "name": "Fahilebo",
+   "parent": "TLS008001",
+   "level": 4
+  },
+  {
+   "code": "TLS008001002",
+   "name": "Fatumasi",
+   "parent": "TLS008001",
+   "level": 4
+  },
+  {
+   "code": "TLS008001003",
+   "name": "Lauhata",
+   "parent": "TLS008001",
+   "level": 4
+  },
+  {
+   "code": "TLS008001004",
+   "name": "Leorema",
+   "parent": "TLS008001",
+   "level": 4
+  },
+  {
+   "code": "TLS008001005",
+   "name": "Maumeta",
+   "parent": "TLS008001",
+   "level": 4
+  },
+  {
+   "code": "TLS008001006",
+   "name": "Metagou",
+   "parent": "TLS008001",
+   "level": 4
+  },
+  {
+   "code": "TLS008001007",
+   "name": "Motaulun",
+   "parent": "TLS008001",
+   "level": 4
+  },
+  {
+   "code": "TLS008001008",
+   "name": "Tibar",
+   "parent": "TLS008001",
+   "level": 4
+  },
+  {
+   "code": "TLS008001009",
+   "name": "Ulmera",
+   "parent": "TLS008001",
+   "level": 4
+  },
+  {
+   "code": "TLS008002001",
+   "name": "Acumanu",
+   "parent": "TLS008002",
+   "level": 4
+  },
+  {
+   "code": "TLS008002002",
+   "name": "Darulete",
+   "parent": "TLS008002",
+   "level": 4
+  },
+  {
+   "code": "TLS008002003",
+   "name": "Dato",
+   "parent": "TLS008002",
+   "level": 4
+  },
+  {
+   "code": "TLS008002004",
+   "name": "Hatuquessi",
+   "parent": "TLS008002",
+   "level": 4
+  },
+  {
+   "code": "TLS008002005",
+   "name": "Leotala",
+   "parent": "TLS008002",
+   "level": 4
+  },
+  {
+   "code": "TLS008002006",
+   "name": "Loidahar",
+   "parent": "TLS008002",
+   "level": 4
+  },
+  {
+   "code": "TLS008002007",
+   "name": "Luculai",
+   "parent": "TLS008002",
+   "level": 4
+  },
+  {
+   "code": "TLS008003001",
+   "name": "Gugleur",
+   "parent": "TLS008003",
+   "level": 4
+  },
+  {
+   "code": "TLS008003002",
+   "name": "Guico",
+   "parent": "TLS008003",
+   "level": 4
+  },
+  {
+   "code": "TLS008003003",
+   "name": "Lissadila",
+   "parent": "TLS008003",
+   "level": 4
+  },
+  {
+   "code": "TLS008003004",
+   "name": "Maubaralisa",
+   "parent": "TLS008003",
+   "level": 4
+  },
+  {
+   "code": "TLS008003005",
+   "name": "Vatuboro",
+   "parent": "TLS008003",
+   "level": 4
+  },
+  {
+   "code": "TLS008003006",
+   "name": "Vatuvou",
+   "parent": "TLS008003",
+   "level": 4
+  },
+  {
+   "code": "TLS008003007",
+   "name": "Vaviquinia",
+   "parent": "TLS008003",
+   "level": 4
+  },
+  {
+   "code": "TLS009001001",
+   "name": "Aelebere",
+   "parent": "TLS009001",
+   "level": 4
+  },
+  {
+   "code": "TLS009001002",
+   "name": "Caenlio",
+   "parent": "TLS009001",
+   "level": 4
+  },
+  {
+   "code": "TLS009001003",
+   "name": "Fuat",
+   "parent": "TLS009001",
+   "level": 4
+  },
+  {
+   "code": "TLS009001004",
+   "name": "Iliomar 1",
+   "parent": "TLS009001",
+   "level": 4
+  },
+  {
+   "code": "TLS009001005",
+   "name": "Iliomar 2",
+   "parent": "TLS009001",
+   "level": 4
+  },
+  {
+   "code": "TLS009001006",
+   "name": "Tirilolo",
+   "parent": "TLS009001",
+   "level": 4
+  },
+  {
+   "code": "TLS009002001",
+   "name": "Baduro",
+   "parent": "TLS009002",
+   "level": 4
+  },
+  {
+   "code": "TLS009002002",
+   "name": "Com",
+   "parent": "TLS009002",
+   "level": 4
+  },
+  {
+   "code": "TLS009002003",
+   "name": "Daudere",
+   "parent": "TLS009002",
+   "level": 4
+  },
+  {
+   "code": "TLS009002004",
+   "name": "Euquisi",
+   "parent": "TLS009002",
+   "level": 4
+  },
+  {
+   "code": "TLS009002005",
+   "name": "Ililai",
+   "parent": "TLS009002",
+   "level": 4
+  },
+  {
+   "code": "TLS009002006",
+   "name": "Maina 1",
+   "parent": "TLS009002",
+   "level": 4
+  },
+  {
+   "code": "TLS009002007",
+   "name": "Maina 2",
+   "parent": "TLS009002",
+   "level": 4
+  },
+  {
+   "code": "TLS009002008",
+   "name": "Pairara",
+   "parent": "TLS009002",
+   "level": 4
+  },
+  {
+   "code": "TLS009002009",
+   "name": "Parlamento",
+   "parent": "TLS009002",
+   "level": 4
+  },
+  {
+   "code": "TLS009002010",
+   "name": "Serelau",
+   "parent": "TLS009002",
+   "level": 4
+  },
+  {
+   "code": "TLS009003001",
+   "name": "Bauro",
+   "parent": "TLS009003",
+   "level": 4
+  },
+  {
+   "code": "TLS009003002",
+   "name": "Cacavei",
+   "parent": "TLS009003",
+   "level": 4
+  },
+  {
+   "code": "TLS009003003",
+   "name": "Fuiloro",
+   "parent": "TLS009003",
+   "level": 4
+  },
+  {
+   "code": "TLS009003004",
+   "name": "Home",
+   "parent": "TLS009003",
+   "level": 4
+  },
+  {
+   "code": "TLS009003005",
+   "name": "Leuro",
+   "parent": "TLS009003",
+   "level": 4
+  },
+  {
+   "code": "TLS009003006",
+   "name": "Lore 1",
+   "parent": "TLS009003",
+   "level": 4
+  },
+  {
+   "code": "TLS009003007",
+   "name": "Lore 2",
+   "parent": "TLS009003",
+   "level": 4
+  },
+  {
+   "code": "TLS009003008",
+   "name": "Muapitine",
+   "parent": "TLS009003",
+   "level": 4
+  },
+  {
+   "code": "TLS009003009",
+   "name": "Raca",
+   "parent": "TLS009003",
+   "level": 4
+  },
+  {
+   "code": "TLS009003010",
+   "name": "Souro",
+   "parent": "TLS009003",
+   "level": 4
+  },
+  {
+   "code": "TLS009004001",
+   "name": "Afabubu",
+   "parent": "TLS009004",
+   "level": 4
+  },
+  {
+   "code": "TLS009004002",
+   "name": "Baricafa",
+   "parent": "TLS009004",
+   "level": 4
+  },
+  {
+   "code": "TLS009004003",
+   "name": "Cotamutu",
+   "parent": "TLS009004",
+   "level": 4
+  },
+  {
+   "code": "TLS009004004",
+   "name": "Lacawa",
+   "parent": "TLS009004",
+   "level": 4
+  },
+  {
+   "code": "TLS009004005",
+   "name": "Luro",
+   "parent": "TLS009004",
+   "level": 4
+  },
+  {
+   "code": "TLS009004006",
+   "name": "Wairoque",
+   "parent": "TLS009004",
+   "level": 4
+  },
+  {
+   "code": "TLS009005001",
+   "name": "Mehara",
+   "parent": "TLS009005",
+   "level": 4
+  },
+  {
+   "code": "TLS009005002",
+   "name": "Tutuala",
+   "parent": "TLS009005",
+   "level": 4
+  },
+  {
+   "code": "TLS010001001",
+   "name": "Aituha",
+   "parent": "TLS010001",
+   "level": 4
+  },
+  {
+   "code": "TLS010001002",
+   "name": "Dotik",
+   "parent": "TLS010001",
+   "level": 4
+  },
+  {
+   "code": "TLS010001003",
+   "name": "Mahaquidan",
+   "parent": "TLS010001",
+   "level": 4
+  },
+  {
+   "code": "TLS010001004",
+   "name": "Taitudac",
+   "parent": "TLS010001",
+   "level": 4
+  },
+  {
+   "code": "TLS010001005",
+   "name": "Uma Berloic",
+   "parent": "TLS010001",
+   "level": 4
+  },
+  {
+   "code": "TLS010002001",
+   "name": "Bubussuso",
+   "parent": "TLS010002",
+   "level": 4
+  },
+  {
+   "code": "TLS010002002",
+   "name": "Caicassa",
+   "parent": "TLS010002",
+   "level": 4
+  },
+  {
+   "code": "TLS010002003",
+   "name": "Clacuc",
+   "parent": "TLS010002",
+   "level": 4
+  },
+  {
+   "code": "TLS010002004",
+   "name": "Fahinehan",
+   "parent": "TLS010002",
+   "level": 4
+  },
+  {
+   "code": "TLS010002005",
+   "name": "Fatukahi",
+   "parent": "TLS010002",
+   "level": 4
+  },
+  {
+   "code": "TLS010003001",
+   "name": "Babulo",
+   "parent": "TLS010003",
+   "level": 4
+  },
+  {
+   "code": "TLS010003002",
+   "name": "Betano",
+   "parent": "TLS010003",
+   "level": 4
+  },
+  {
+   "code": "TLS010003003",
+   "name": "Dai-Sua",
+   "parent": "TLS010003",
+   "level": 4
+  },
+  {
+   "code": "TLS010003004",
+   "name": "Grotu",
+   "parent": "TLS010003",
+   "level": 4
+  },
+  {
+   "code": "TLS010003005",
+   "name": "Holarua",
+   "parent": "TLS010003",
+   "level": 4
+  },
+  {
+   "code": "TLS010003006",
+   "name": "Letefoho",
+   "parent": "TLS010003",
+   "level": 4
+  },
+  {
+   "code": "TLS010003007",
+   "name": "Rotuto",
+   "parent": "TLS010003",
+   "level": 4
+  },
+  {
+   "code": "TLS010003008",
+   "name": "Tutuluro",
+   "parent": "TLS010003",
+   "level": 4
+  },
+  {
+   "code": "TLS010004001",
+   "name": "Aitemua",
+   "parent": "TLS010004",
+   "level": 4
+  },
+  {
+   "code": "TLS010004002",
+   "name": "Beremana",
+   "parent": "TLS010004",
+   "level": 4
+  },
+  {
+   "code": "TLS010004003",
+   "name": "Caimauc",
+   "parent": "TLS010004",
+   "level": 4
+  },
+  {
+   "code": "TLS010004004",
+   "name": "Fatucalo",
+   "parent": "TLS010004",
+   "level": 4
+  },
+  {
+   "code": "TLS010004005",
+   "name": "Foholau",
+   "parent": "TLS010004",
+   "level": 4
+  },
+  {
+   "code": "TLS010004006",
+   "name": "Lessuata",
+   "parent": "TLS010004",
+   "level": 4
+  },
+  {
+   "code": "TLS010004007",
+   "name": "Liurai",
+   "parent": "TLS010004",
+   "level": 4
+  },
+  {
+   "code": "TLS010004008",
+   "name": "Manumera",
+   "parent": "TLS010004",
+   "level": 4
+  },
+  {
+   "code": "TLS010004009",
+   "name": "Matorec",
+   "parent": "TLS010004",
+   "level": 4
+  },
+  {
+   "code": "TLS010004010",
+   "name": "Mindelo",
+   "parent": "TLS010004",
+   "level": 4
+  },
+  {
+   "code": "TLS010004011",
+   "name": "Orana",
+   "parent": "TLS010004",
+   "level": 4
+  },
+  {
+   "code": "TLS011001001",
+   "name": "Aubeon",
+   "parent": "TLS011001",
+   "level": 4
+  },
+  {
+   "code": "TLS011001002",
+   "name": "Barique",
+   "parent": "TLS011001",
+   "level": 4
+  },
+  {
+   "code": "TLS011001003",
+   "name": "Fatuwaque",
+   "parent": "TLS011001",
+   "level": 4
+  },
+  {
+   "code": "TLS011001004",
+   "name": "Manehat",
+   "parent": "TLS011001",
+   "level": 4
+  },
+  {
+   "code": "TLS011001005",
+   "name": "Uma Boco",
+   "parent": "TLS011001",
+   "level": 4
+  },
+  {
+   "code": "TLS011002001",
+   "name": "Batara",
+   "parent": "TLS011002",
+   "level": 4
+  },
+  {
+   "code": "TLS011002002",
+   "name": "Fatumaquerec",
+   "parent": "TLS011002",
+   "level": 4
+  },
+  {
+   "code": "TLS011002003",
+   "name": "Funar",
+   "parent": "TLS011002",
+   "level": 4
+  },
+  {
+   "code": "TLS011002004",
+   "name": "Manelima",
+   "parent": "TLS011002",
+   "level": 4
+  },
+  {
+   "code": "TLS011002005",
+   "name": "Orlalan",
+   "parent": "TLS011002",
+   "level": 4
+  },
+  {
+   "code": "TLS011002006",
+   "name": "Sananain",
+   "parent": "TLS011002",
+   "level": 4
+  },
+  {
+   "code": "TLS011003001",
+   "name": "Cairui",
+   "parent": "TLS011003",
+   "level": 4
+  },
+  {
+   "code": "TLS011003002",
+   "name": "Haturalan",
+   "parent": "TLS011003",
+   "level": 4
+  },
+  {
+   "code": "TLS011003003",
+   "name": "Lifau",
+   "parent": "TLS011003",
+   "level": 4
+  },
+  {
+   "code": "TLS011004001",
+   "name": "Ailili",
+   "parent": "TLS011004",
+   "level": 4
+  },
+  {
+   "code": "TLS011004002",
+   "name": "Aiteas",
+   "parent": "TLS011004",
+   "level": 4
+  },
+  {
+   "code": "TLS011004003",
+   "name": "Cribas",
+   "parent": "TLS011004",
+   "level": 4
+  },
+  {
+   "code": "TLS011004004",
+   "name": "Iliheu",
+   "parent": "TLS011004",
+   "level": 4
+  },
+  {
+   "code": "TLS011004005",
+   "name": "Ma'Abat",
+   "parent": "TLS011004",
+   "level": 4
+  },
+  {
+   "code": "TLS011004006",
+   "name": "Sau",
+   "parent": "TLS011004",
+   "level": 4
+  },
+  {
+   "code": "TLS011005001",
+   "name": "Fatumaquerec",
+   "parent": "TLS011005",
+   "level": 4
+  },
+  {
+   "code": "TLS011005002",
+   "name": "Leo-Hat",
+   "parent": "TLS011005",
+   "level": 4
+  },
+  {
+   "code": "TLS011005003",
+   "name": "Manlala",
+   "parent": "TLS011005",
+   "level": 4
+  },
+  {
+   "code": "TLS011005004",
+   "name": "Maun-Fahe",
+   "parent": "TLS011005",
+   "level": 4
+  },
+  {
+   "code": "TLS011005005",
+   "name": "Samoro",
+   "parent": "TLS011005",
+   "level": 4
+  },
+  {
+   "code": "TLS011006001",
+   "name": "Hohorai",
+   "parent": "TLS011006",
+   "level": 4
+  },
+  {
+   "code": "TLS011006002",
+   "name": "Lacumesac",
+   "parent": "TLS011006",
+   "level": 4
+  },
+  {
+   "code": "TLS011006003",
+   "name": "Uma Caduak",
+   "parent": "TLS011006",
+   "level": 4
+  },
+  {
+   "code": "TLS011006004",
+   "name": "Uma Naruc",
+   "parent": "TLS011006",
+   "level": 4
+  },
+  {
+   "code": "TLS012001001",
+   "name": "Banafi",
+   "parent": "TLS012001",
+   "level": 4
+  },
+  {
+   "code": "TLS012001002",
+   "name": "Beneufe",
+   "parent": "TLS012001",
+   "level": 4
+  },
+  {
+   "code": "TLS012001003",
+   "name": "Lelaufe",
+   "parent": "TLS012001",
+   "level": 4
+  },
+  {
+   "code": "TLS012001004",
+   "name": "Suniufe",
+   "parent": "TLS012001",
+   "level": 4
+  },
+  {
+   "code": "TLS012001005",
+   "name": "Usitaco",
+   "parent": "TLS012001",
+   "level": 4
+  },
+  {
+   "code": "TLS012002001",
+   "name": "Bobometo",
+   "parent": "TLS012002",
+   "level": 4
+  },
+  {
+   "code": "TLS012002002",
+   "name": "Usitaqueno",
+   "parent": "TLS012002",
+   "level": 4
+  },
+  {
+   "code": "TLS012002003",
+   "name": "Usitasae",
+   "parent": "TLS012002",
+   "level": 4
+  },
+  {
+   "code": "TLS012003001",
+   "name": "Bobocase",
+   "parent": "TLS012003",
+   "level": 4
+  },
+  {
+   "code": "TLS012003002",
+   "name": "Costa",
+   "parent": "TLS012003",
+   "level": 4
+  },
+  {
+   "code": "TLS012003003",
+   "name": "Cunha",
+   "parent": "TLS012003",
+   "level": 4
+  },
+  {
+   "code": "TLS012003004",
+   "name": "Lalisuc",
+   "parent": "TLS012003",
+   "level": 4
+  },
+  {
+   "code": "TLS012003005",
+   "name": "Lifau",
+   "parent": "TLS012003",
+   "level": 4
+  },
+  {
+   "code": "TLS012003006",
+   "name": "Naimeco",
+   "parent": "TLS012003",
+   "level": 4
+  },
+  {
+   "code": "TLS012003007",
+   "name": "Nipane",
+   "parent": "TLS012003",
+   "level": 4
+  },
+  {
+   "code": "TLS012003008",
+   "name": "Taiboco",
+   "parent": "TLS012003",
+   "level": 4
+  },
+  {
+   "code": "TLS012004001",
+   "name": "Abani",
+   "parent": "TLS012004",
+   "level": 4
+  },
+  {
+   "code": "TLS012004002",
+   "name": "Malelat",
+   "parent": "TLS012004",
+   "level": 4
+  },
+  {
+   "code": "TLS013001001",
+   "name": "Ahic",
+   "parent": "TLS013001",
+   "level": 4
+  },
+  {
+   "code": "TLS013001002",
+   "name": "Dilor",
+   "parent": "TLS013001",
+   "level": 4
+  },
+  {
+   "code": "TLS013001003",
+   "name": "Laline",
+   "parent": "TLS013001",
+   "level": 4
+  },
+  {
+   "code": "TLS013001004",
+   "name": "Uma Tolu",
+   "parent": "TLS013001",
+   "level": 4
+  },
+  {
+   "code": "TLS013002001",
+   "name": "Builale",
+   "parent": "TLS013002",
+   "level": 4
+  },
+  {
+   "code": "TLS013002002",
+   "name": "Liaruca",
+   "parent": "TLS013002",
+   "level": 4
+  },
+  {
+   "code": "TLS013002003",
+   "name": "Loi-Huno",
+   "parent": "TLS013002",
+   "level": 4
+  },
+  {
+   "code": "TLS013002004",
+   "name": "Nahareca",
+   "parent": "TLS013002",
+   "level": 4
+  },
+  {
+   "code": "TLS013002005",
+   "name": "Ossorua",
+   "parent": "TLS013002",
+   "level": 4
+  },
+  {
+   "code": "TLS013002006",
+   "name": "Ossu De Cima",
+   "parent": "TLS013002",
+   "level": 4
+  },
+  {
+   "code": "TLS013002007",
+   "name": "Uabubo",
+   "parent": "TLS013002",
+   "level": 4
+  },
+  {
+   "code": "TLS013002008",
+   "name": "Uaguia",
+   "parent": "TLS013002",
+   "level": 4
+  },
+  {
+   "code": "TLS013002009",
+   "name": "Uaibobo",
+   "parent": "TLS013002",
+   "level": 4
+  },
+  {
+   "code": "TLS013003001",
+   "name": "Afaloicai",
+   "parent": "TLS013003",
+   "level": 4
+  },
+  {
+   "code": "TLS013003002",
+   "name": "Babulo",
+   "parent": "TLS013003",
+   "level": 4
+  },
+  {
+   "code": "TLS013003003",
+   "name": "Makadique",
+   "parent": "TLS013003",
+   "level": 4
+  },
+  {
+   "code": "TLS013003004",
+   "name": "Matahoi",
+   "parent": "TLS013003",
+   "level": 4
+  },
+  {
+   "code": "TLS013003005",
+   "name": "Uaitame",
+   "parent": "TLS013003",
+   "level": 4
+  },
+  {
+   "code": "TLS013003006",
+   "name": "Vessoru",
+   "parent": "TLS013003",
+   "level": 4
+  },
+  {
+   "code": "TLS013004001",
+   "name": "Afaloicai",
+   "parent": "TLS013004",
+   "level": 4
+  },
+  {
+   "code": "TLS013004002",
+   "name": "Bahatata",
+   "parent": "TLS013004",
+   "level": 4
+  },
+  {
+   "code": "TLS013004003",
+   "name": "Irabin De Baixo",
+   "parent": "TLS013004",
+   "level": 4
+  },
+  {
+   "code": "TLS013004004",
+   "name": "Irabin De Cima",
+   "parent": "TLS013004",
+   "level": 4
+  },
+  {
+   "code": "TLS013004005",
+   "name": "Loi Ulo",
+   "parent": "TLS013004",
+   "level": 4
+  },
+  {
+   "code": "TLS013004006",
+   "name": "Uani Uma",
+   "parent": "TLS013004",
+   "level": 4
+  },
+  {
+   "code": "TLS013005001",
+   "name": "Bahalarauain",
+   "parent": "TLS013005",
+   "level": 4
+  },
+  {
+   "code": "TLS013005002",
+   "name": "Bibileo",
+   "parent": "TLS013005",
+   "level": 4
+  },
+  {
+   "code": "TLS013005003",
+   "name": "Caraubalo",
+   "parent": "TLS013005",
+   "level": 4
+  },
+  {
+   "code": "TLS013005004",
+   "name": "Fatudere",
+   "parent": "TLS013005",
+   "level": 4
+  },
+  {
+   "code": "TLS013005005",
+   "name": "Luca",
+   "parent": "TLS013005",
+   "level": 4
+  },
+  {
+   "code": "TLS013005006",
+   "name": "Maluru",
+   "parent": "TLS013005",
+   "level": 4
+  },
+  {
+   "code": "TLS013005007",
+   "name": "Uai-Mori",
+   "parent": "TLS013005",
+   "level": 4
+  },
+  {
+   "code": "TLS013005008",
+   "name": "Uma Quic",
+   "parent": "TLS013005",
+   "level": 4
+  },
+  {
+   "code": "TLS013005009",
+   "name": "Uma Uain Craic",
+   "parent": "TLS013005",
+   "level": 4
+  },
+  {
+   "code": "TLS013005010",
+   "name": "Uma Uain Leten",
+   "parent": "TLS013005",
+   "level": 4
+  }
+ ]
+}

@@ -896,5 +896,11 @@
   "Elected": "Eleitu",
   "In the second round": "Iha volta daruak",
   "Lost the second round": "Lakon iha volta daruak",
-  "Not elected": "La eleitu"
+  "Not elected": "La eleitu",
+  "The administrative areas of Timor-Leste can be loaded": "Área administrativa Timor-Leste nian bele karrega",
+  "The application includes {0} municipalities, {1} administrative posts and {2} sucos; {3} of them are not here yet. Loading adds the missing areas and corrects the names of existing codes; it deletes nothing.": "Aplikasaun iha munisípiu {0}, postu administrativu {1} no suku {2}; {3} husi sira seidauk iha ne'e. Karrega sei aumenta área ne'ebé falta no koriji naran kódigu ne'ebé iha ona; la hamoos buat ida.",
+  "Load administrative areas": "Karrega área administrativa",
+  "Nothing to import: every administrative area is already there.": "La iha buat atu importa: área administrativa hotu iha ona.",
+  "Administrative areas imported: {0} added, {1} names corrected.": "Área administrativa importa ona: {0} aumenta, naran {1} koriji.",
+  "{0} areas were left unchanged because they are placed differently here: check them before using them.": "Área {0} la muda tanba iha ne'e sira tuur iha fatin seluk: haree uluk molok uza."
 }

@@ -66,6 +66,10 @@ Only approved and locked sheets are published; stations still being checked show
 
 Admins configure roles under *Elections → Users and roles* (suggested: Clerk = enter, Verifier = verify, Municipal supervisor = verify + approve, National tabulation = approve + lock + correct) and limit staff to municipalities under *User municipalities*.
 
+### Administrative areas
+
+The 13 municipalities, 65 administrative posts and 442 sucos of Timor-Leste ship with the application (`VotingApp.Application/Geography/Data/tl-areas.json`, built from an `area` table export by `ops/areas/build_areas.py`). Staff with *Manage administrative areas* load them from the Areas page: missing areas are added and names of existing codes corrected; nothing is deleted, and running it again changes nothing. Codes are hierarchical (municipality `TLS001`, post `TLS001001`, suco `TLS001001001`) and match the results map and the published results.
+
 ### Historical results (2017–2023)
 
 The published results of the 2017 presidential, 2017 parliamentary, 2018 early parliamentary, 2022 presidential (both rounds) and 2023 parliamentary elections ship with the app. An election manager imports them under *Elections → Historical results*. They become read-only elections marked "Historical record". Each round has its source and a note, and results are shown per municipality and country abroad where the CNE published them (national totals only for 2017 presidential). Polling station figures were not published and are never invented. Their CSV has one row per published unit. See [ops/historical/README.md](ops/historical/README.md) for the sources and how to rebuild and check the datasets.

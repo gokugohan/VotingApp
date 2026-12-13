@@ -1,6 +1,15 @@
 @model IndexAreaModel
+@using VotingApp.Application.Security
+@using VotingApp.Application.Geography
+@using VotingApp.Domain.Entities
+@using Microsoft.AspNetCore.Authorization
+@inject IAuthorizationService Authz
 @{
     ViewData["Title"] = T["Areas"];
+    var canManage = User.Identity?.IsAuthenticated == true && (await Authz.AuthorizeAsync(User, Permissions.ManageAreas)).Succeeded;
+    var dataset = canManage ? AreaImporter.Dataset() : null;
+    var present = Model.Municipalities.Concat(Model.AdministrativePosts).Concat(Model.Villages).Select(a => a.Id).ToHashSet();
+    var missing = dataset?.Areas.Count(a => !present.Contains(a.Code)) ?? 0;
     var posts = Model.AdministrativePosts.ToLookup(p => p.ParentId);
     var villages = Model.Villages.ToLookup(v => v.ParentId);
 }
@@ -8,6 +17,19 @@
     <h1>@T["Administrative areas"]</h1>
     <p>@T["{0} municipalities, {1} administrative posts and {2} villages (sucos).", Model.Municipalities.Count, Model.AdministrativePosts.Count, Model.Villages.Count]</p>
 </div>
+
+@if (canManage && missing > 0)
+{
+    <div class="alert alert-info">
+        <div>
+            <p><strong>@T["The administrative areas of Timor-Leste can be loaded"]</strong></p>
+            <p>@T["The application includes {0} municipalities, {1} administrative posts and {2} sucos; {3} of them are not here yet. Loading adds the missing areas and corrects the names of existing codes; it deletes nothing.", dataset.Areas.Count(a => a.Level == AreaHierarchy.Municipality), dataset.Areas.Count(a => a.Level == AreaHierarchy.AdministrativePost), dataset.Areas.Count(a => a.Level == AreaHierarchy.Village), missing]</p>
+            <form method="post" asp-action="Import">
+                <button type="submit" class="btn btn-primary">@Icon.Render("download") @T["Load administrative areas"]</button>
+            </form>
+        </div>
+    </div>
+}
 
 <div class="field" style="max-width:24rem">
     <label for="area-search">@T["Find an area"]</label>
