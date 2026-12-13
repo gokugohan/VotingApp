@@ -8,4 +8,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.Extensions.Caching.Memory" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Published results of past elections, with their sources (see ops/historical). -->
+    <EmbeddedResource Include="Elections\Historical\Data\*.json" />
+  </ItemGroup>
 </Project>

@@ -21,6 +21,9 @@ namespace VotingApp.Infrastructure.Persistence.Configurations
                 e.Property(x => x.ThresholdPercent).HasPrecision(5, 2);
                 e.HasMany(x => x.Rounds).WithOne(r => r.Election).HasForeignKey(r => r.ElectionId).OnDelete(DeleteBehavior.Cascade);
                 e.HasMany(x => x.Contestants).WithOne(c => c.Election).HasForeignKey(c => c.ElectionId).OnDelete(DeleteBehavior.Cascade);
+                e.Property(x => x.ImportKey).HasMaxLength(100);
+                e.HasIndex(x => x.ImportKey).IsUnique().HasFilter("[ImportKey] IS NOT NULL");
+                e.Ignore(x => x.IsImported);
             });
 
             builder.Entity<ElectionRound>(e =>
@@ -28,6 +31,9 @@ namespace VotingApp.Infrastructure.Persistence.Configurations
                 e.Property(x => x.VotingDate).HasColumnType("date");
                 e.HasIndex(x => new { x.ElectionId, x.Number }).IsUnique();
                 e.HasMany(x => x.ResultSheets).WithOne(s => s.ElectionRound).HasForeignKey(s => s.ElectionRoundId).OnDelete(DeleteBehavior.Cascade);
+                e.Property(x => x.SourceName).HasMaxLength(300);
+                e.Property(x => x.SourceUrl).HasMaxLength(500);
+                e.Property(x => x.SourceNote).HasMaxLength(2000);
             });
 
             builder.Entity<Contestant>(e =>
@@ -75,6 +81,21 @@ namespace VotingApp.Infrastructure.Persistence.Configurations
                 e.HasMany(x => x.Corrections).WithOne(c => c.ResultSheet).HasForeignKey(c => c.ResultSheetId).OnDelete(DeleteBehavior.Restrict);
                 e.Ignore(x => x.IsAnnulled);
                 e.Ignore(x => x.IsCounted);
+            });
+
+            builder.Entity<ImportedResult>(e =>
+            {
+                e.Property(x => x.UnitCode).IsRequired().HasMaxLength(20);
+                e.Property(x => x.UnitName).IsRequired().HasMaxLength(100);
+                e.HasIndex(x => new { x.ElectionRoundId, x.UnitCode }).IsUnique();
+                e.HasOne(x => x.ElectionRound).WithMany(r => r.ImportedResults).HasForeignKey(x => x.ElectionRoundId).OnDelete(DeleteBehavior.Cascade);
+                e.HasMany(x => x.Entries).WithOne(en => en.ImportedResult).HasForeignKey(en => en.ImportedResultId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<ImportedResultEntry>(e =>
+            {
+                e.HasIndex(x => new { x.ImportedResultId, x.ContestantId }).IsUnique();
+                e.HasOne(x => x.Contestant).WithMany().HasForeignKey(x => x.ContestantId).OnDelete(DeleteBehavior.Restrict);
             });
 
             builder.Entity<ResultSheetCorrection>(e =>

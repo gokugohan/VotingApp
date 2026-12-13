@@ -22,8 +22,12 @@ namespace VotingApp.Application.Elections
         int PollingStations,
         int SheetsCounted,
         long ValidVotes,
-        IReadOnlyDictionary<Guid, long> Votes)
+        IReadOnlyDictionary<Guid, long> Votes,
+        UnitFigures Published = null)
     {
+        /// <summary>Imported historical results: the unit's figures as published (no polling station detail).</summary>
+        public bool IsImported => Published != null;
+
         public decimal ReportingPercent => PollingStations == 0 ? 0 : Math.Round(SheetsCounted * 100m / PollingStations, 1);
 
         /// <summary>The contestant with the most votes, or null if none or tied.</summary>
@@ -36,6 +40,15 @@ namespace VotingApp.Application.Elections
                 return top[0].Key;
             }
         }
+    }
+
+    /// <summary>Published figures of a reporting unit in an imported round; null where the source gave none.</summary>
+    public sealed record UnitFigures(
+        ReportingUnitKind Kind, int? RegisteredVoters, int? VotesCast, int? BlankVotes, int? InvalidVotes,
+        int? RejectedVotes, int? AbandonedVotes, int? PollingCentres, int? PollingStations)
+    {
+        public decimal? TurnoutPercent => RegisteredVoters > 0 && VotesCast.HasValue
+            ? Math.Round(VotesCast.Value * 100m / RegisteredVoters.Value, 2) : null;
     }
 
     public sealed record PublishedRound(Guid RoundId, Guid ElectionId, string ElectionName, int RoundNumber, ElectionStatus Status, DateTime VotingDate)
@@ -147,9 +160,12 @@ namespace VotingApp.Application.Elections
 
         private async Task<RoundBreakdown> BuildBreakdownAsync(Guid roundId, CancellationToken ct)
         {
-            if (!await db.ElectionRounds.AnyAsync(r => r.Id == roundId, ct)) return null;
+            var source = await db.ElectionRounds.Where(r => r.Id == roundId).Select(r => (ResultsSource?)r.Source).FirstOrDefaultAsync(ct);
+            if (source == null) return null;
 
             var ballot = await GetBallotAsync(roundId, ct);
+            if (source == ResultsSource.Imported) return new RoundBreakdown(roundId, ballot, await ImportedUnitsAsync(roundId, ballot, ct));
+
             var roster = await rosters.GetForRoundAsync(roundId, ct);
             var sheets = await GetSheetIndexAsync(roundId);
 
@@ -168,6 +184,27 @@ namespace VotingApp.Application.Elections
                 .ToList();
 
             return new RoundBreakdown(roundId, ballot, rows);
+        }
+
+        /// <summary>
+        /// Municipalities, then countries abroad, of an imported round, as published. Empty when only national
+        /// figures were published.
+        /// </summary>
+        private async Task<List<MunicipalityResult>> ImportedUnitsAsync(Guid roundId, IReadOnlyList<BallotContestant> ballot, CancellationToken ct)
+        {
+            var units = await db.ImportedResults.AsNoTracking().Include(u => u.Entries)
+                .Where(u => u.ElectionRoundId == roundId && u.Kind != ReportingUnitKind.National)
+                .ToListAsync(ct);
+            return units
+                .OrderBy(u => u.Kind).ThenBy(u => u.UnitName, StringComparer.Ordinal)
+                .Select(u =>
+                {
+                    var votes = ballot.ToDictionary(c => c.Id, c => (long)(u.Entries.FirstOrDefault(e => e.ContestantId == c.Id)?.Votes ?? 0));
+                    return new MunicipalityResult(u.UnitCode, u.UnitName, MapKeys.ForMunicipality(u.UnitCode), 1, 1, votes.Values.Sum(), votes,
+                        new UnitFigures(u.Kind, u.RegisteredVoters, u.VotesCast, u.BlankVotes, u.InvalidVotes, u.RejectedVotes,
+                            u.AbandonedVotes, u.PollingCentres, u.PollingStations));
+                })
+                .ToList();
         }
 
         /// <summary>
@@ -226,6 +263,8 @@ namespace VotingApp.Application.Elections
         private async Task<string> BuildCsvAsync(Guid roundId, CancellationToken ct)
         {
             var ballot = await GetBallotAsync(roundId, ct);
+            var round = await db.ElectionRounds.AsNoTracking().FirstOrDefaultAsync(r => r.Id == roundId, ct);
+            if (round?.Source == ResultsSource.Imported) return await BuildImportedCsvAsync(round, ballot, ct);
             var roster = await rosters.GetForRoundAsync(roundId, ct);
             var sheets = await GetSheetIndexAsync(roundId);
 
@@ -257,6 +296,43 @@ namespace VotingApp.Application.Elections
                     N(s.BlankVotes), N(s.InvalidVotes),
                 };
                 row.AddRange(ballot.Select(c => s.Votes.TryGetValue(c.Id, out var v) ? N(v) : "0"));
+                csv.AppendLine(string.Join(",", row.Select(Escape)));
+            }
+            return csv.ToString();
+        }
+
+        /// <summary>
+        /// Open data of an imported round: one row per published unit (the national row first), as published.
+        /// Empty cells are figures the source did not publish.
+        /// </summary>
+        private async Task<string> BuildImportedCsvAsync(ElectionRound round, IReadOnlyList<BallotContestant> ballot, CancellationToken ct)
+        {
+            var units = await db.ImportedResults.AsNoTracking().Include(u => u.Entries)
+                .Where(u => u.ElectionRoundId == round.Id)
+                .ToListAsync(ct);
+            var detail = units.Any(u => u.Kind != ReportingUnitKind.National);
+
+            var csv = new StringBuilder();
+            var header = new List<string>
+            {
+                "unit_code", "unit", "level", "registered_voters", "votes_cast", "blank_votes", "invalid_votes",
+                "blank_or_invalid_votes", "rejected_votes", "abandoned_votes", "polling_centres", "polling_stations",
+            };
+            header.AddRange(ballot.Select(c => c.Name));
+            csv.AppendLine(string.Join(",", header.Select(Escape)));
+            foreach (var u in units.OrderBy(u => u.Kind).ThenBy(u => u.SortOrder))
+            {
+                var row = new List<string>
+                {
+                    u.UnitCode, u.UnitName, u.Kind.ToString(), N(u.RegisteredVoters), N(u.VotesCast), N(u.BlankVotes), N(u.InvalidVotes),
+                    N(u.BlankOrInvalidVotes), N(u.RejectedVotes), N(u.AbandonedVotes), N(u.PollingCentres), N(u.PollingStations),
+                };
+                // Where units below the national level were published, the national row carries totals only.
+                var votes = u.Kind == ReportingUnitKind.National && detail
+                    ? units.Where(x => x.Kind != ReportingUnitKind.National).SelectMany(x => x.Entries)
+                        .GroupBy(e => e.ContestantId).ToDictionary(g => g.Key, g => g.Sum(e => e.Votes))
+                    : u.Entries.ToDictionary(e => e.ContestantId, e => e.Votes);
+                row.AddRange(ballot.Select(c => votes.TryGetValue(c.Id, out var v) ? N(v) : string.Empty));
                 csv.AppendLine(string.Join(",", row.Select(Escape)));
             }
             return csv.ToString();

@@ -214,6 +214,10 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("ElectionDate")
                         .HasColumnType("date");
 
+                    b.Property<string>("ImportKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -238,6 +242,10 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ImportKey")
+                        .IsUnique()
+                        .HasFilter("[ImportKey] IS NOT NULL");
+
                     b.ToTable("Elections");
                 });
 
@@ -252,6 +260,21 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("Number")
                         .HasColumnType("int");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SourceName")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("SourceNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -321,6 +344,91 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("ElectionStations");
+                });
+
+            modelBuilder.Entity("VotingApp.Domain.Elections.ImportedResult", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("AbandonedVotes")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BlankOrInvalidVotes")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("BlankVotes")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("ElectionRoundId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("InvalidVotes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PollingCentres")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PollingStations")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RegisteredVoters")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RejectedVotes")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UnitCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("UnitName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("VotesCast")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ElectionRoundId", "UnitCode")
+                        .IsUnique();
+
+                    b.ToTable("ImportedResults");
+                });
+
+            modelBuilder.Entity("VotingApp.Domain.Elections.ImportedResultEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ContestantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ImportedResultId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Votes")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContestantId");
+
+                    b.HasIndex("ImportedResultId", "ContestantId")
+                        .IsUnique();
+
+                    b.ToTable("ImportedResultEntries");
                 });
 
             modelBuilder.Entity("VotingApp.Domain.Elections.Party", b =>
@@ -970,6 +1078,36 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
                     b.Navigation("Election");
                 });
 
+            modelBuilder.Entity("VotingApp.Domain.Elections.ImportedResult", b =>
+                {
+                    b.HasOne("VotingApp.Domain.Elections.ElectionRound", "ElectionRound")
+                        .WithMany("ImportedResults")
+                        .HasForeignKey("ElectionRoundId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ElectionRound");
+                });
+
+            modelBuilder.Entity("VotingApp.Domain.Elections.ImportedResultEntry", b =>
+                {
+                    b.HasOne("VotingApp.Domain.Elections.Contestant", "Contestant")
+                        .WithMany()
+                        .HasForeignKey("ContestantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VotingApp.Domain.Elections.ImportedResult", "ImportedResult")
+                        .WithMany("Entries")
+                        .HasForeignKey("ImportedResultId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Contestant");
+
+                    b.Navigation("ImportedResult");
+                });
+
             modelBuilder.Entity("VotingApp.Domain.Elections.PartyListCandidate", b =>
                 {
                     b.HasOne("VotingApp.Domain.Elections.Contestant", "Contestant")
@@ -1114,7 +1252,14 @@ namespace VotingApp.Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("Contestants");
 
+                    b.Navigation("ImportedResults");
+
                     b.Navigation("ResultSheets");
+                });
+
+            modelBuilder.Entity("VotingApp.Domain.Elections.ImportedResult", b =>
+                {
+                    b.Navigation("Entries");
                 });
 
             modelBuilder.Entity("VotingApp.Domain.Elections.ResultSheet", b =>

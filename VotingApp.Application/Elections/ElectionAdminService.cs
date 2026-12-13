@@ -196,6 +196,8 @@ namespace VotingApp.Application.Elections
         {
             var election = await db.Elections.Include(e => e.Rounds).FirstOrDefaultAsync(e => e.Id == electionId, ct);
             if (election == null) return OperationResult<Guid>.NotFound("Election not found.");
+            if (election.IsImported)
+                return OperationResult<Guid>.Fail(FailureKind.Conflict, "Imported historical results cannot be changed.");
             if (election.Type != ElectionType.Presidential)
                 return OperationResult<Guid>.Fail(FailureKind.Validation, "Only presidential elections have a runoff.");
             if (election.Rounds.Any(r => r.Number == 2))

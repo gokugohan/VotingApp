@@ -1,0 +1,23 @@
+@model ImportedFigures
+@* Where an imported round's figures come from, and what to know about them. *@
+<aside class="alert alert-info" aria-label="@T["Source"]">
+    @Icon.Render("info")
+    <div class="stack">
+        <div>
+            <strong>@T["Source:"]</strong>
+            @if (string.IsNullOrEmpty(Model.SourceUrl))
+            {
+                <span>@Model.SourceName</span>
+            }
+            else
+            {
+                <a href="@Model.SourceUrl" target="_blank" rel="noopener noreferrer">@Model.SourceName @Icon.Render("external")<span class="visually-hidden"> @T["(opens in a new tab)"]</span></a>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(Model.SourceNote))
+        {
+            @* The note is part of the published dataset and is shown in English, as written. *@
+            <div class="small" lang="en">@Model.SourceNote</div>
+        }
+    </div>
+</aside>

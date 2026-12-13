@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Text;
@@ -46,7 +47,7 @@ namespace VotingApp.Controllers
         {
             var summary = await results.GetSummaryAsync(roundId, ResultSheetStatus.Approved);
             if (summary == null) return null;
-            var elected = summary.Parliamentary == null || summary.SheetsCounted == 0 ? null
+            var elected = summary.Parliamentary == null || summary.SheetsCounted == 0 || summary.IsImported ? null
                 : await lists.GetElectedForRoundAsync(roundId, summary.Contestants.Select(c => (c.ContestantId, c.Name, c.Seats ?? 0)).ToList());
             return new RoundResultsPage
             {
@@ -65,6 +66,14 @@ namespace VotingApp.Controllers
         {
             var ct = HttpContext.RequestAborted;
             var summary = await results.GetSummaryAsync(roundId, ResultSheetStatus.Approved, ct);
+            if (summary?.IsImported == true)
+            {
+                // Historical results: a municipality or a country abroad as published; no polling stations.
+                var published = await publicResults.GetBreakdownAsync(roundId, ct);
+                var unit = published.Municipalities.FirstOrDefault(m => m.MunicipalityId == id);
+                if (unit == null) return NotFound();
+                return View(new MunicipalityResultsPage { Summary = summary, Ballot = published.Ballot, Municipality = unit, Stations = new List<StationResult>() });
+            }
             var municipality = string.IsNullOrEmpty(id) ? null : await areas.GetAsync(id, ct);
             if (summary == null || municipality == null || municipality.Level != Domain.Entities.AreaHierarchy.Municipality) return NotFound();
 

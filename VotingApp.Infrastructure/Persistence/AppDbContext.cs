@@ -40,6 +40,8 @@ namespace VotingApp.Infrastructure.Persistence
         public DbSet<ResultSheet> ResultSheets { get; set; }
         public DbSet<ResultSheetEntry> ResultSheetEntries { get; set; }
         public DbSet<ResultSheetCorrection> ResultSheetCorrections { get; set; }
+        public DbSet<ImportedResult> ImportedResults { get; set; }
+        public DbSet<ImportedResultEntry> ImportedResultEntries { get; set; }
         public DbSet<UserAreaAssignment> UserAreaAssignments { get; set; }
         public DbSet<ElectionStation> ElectionStations { get; set; }
         public DbSet<Party> Parties { get; set; }

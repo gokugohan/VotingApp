@@ -6,6 +6,8 @@
     var names = Model.Ballot.ToDictionary(c => c.Id, c => c.Name);
     var ranked = Model.Ballot.OrderByDescending(c => m.Votes[c.Id]).ToList();
     string Short(BallotContestant c) => string.IsNullOrEmpty(c.Acronym) ? c.Name : c.Acronym;
+    var f = m.Published;
+    string N(int? v) => v.HasValue ? v.Value.ToString("N0") : "-";
 }
 
 <nav class="breadcrumbs" aria-label="@T["Breadcrumb"]">
@@ -14,17 +16,52 @@
     <span>@m.Name</span>
 </nav>
 
-<div data-live="@Url.Action("Signature", new { id = s.RoundId })" data-live-signature="@ViewData["Signature"]" class="stack-lg">
+<div data-live="@(f == null ? Url.Action("Signature", new { id = s.RoundId }) : null)" data-live-signature="@ViewData["Signature"]" class="stack-lg">
     <div class="page-header" style="margin-bottom:0">
-        <div class="eyebrow">@T["Municipality"]</div>
+        <div class="eyebrow">@(f?.Kind == ReportingUnitKind.Abroad ? T["Voting abroad"] : T["Municipality"])</div>
         <h1>@m.Name</h1>
+        @if (f != null)
+        {
+            <div class="cluster small">
+                <span class="badge">@Icon.Render("file") @T["Historical record"]</span>
+                <span class="muted">@s.ElectionName</span>
+            </div>
+        }
+        else
+        {
         <div class="cluster small">
             <span class="badge badge-warn">@Icon.Render("info") @T["Provisional"]</span>
             <span class="muted">@T["Only approved polling station sheets are shown."]</span>
             <span class="muted" data-live-status data-live-updated="@T["Results updated {0}"]" aria-live="polite"></span>
         </div>
+        }
     </div>
 
+    @if (f != null)
+    {
+        <section class="grid grid-4" aria-label="@T["Key figures"]">
+            <div class="card stat">
+                <div class="label">@T["Turnout"]</div>
+                <div class="value">@(f.TurnoutPercent.HasValue ? f.TurnoutPercent.Value.ToString("0.0") + "%" : "-")</div>
+                <div class="sub">@T["{0} of {1} registered voters", N(f.VotesCast), N(f.RegisteredVoters)]</div>
+            </div>
+            <div class="card stat">
+                <div class="label">@T["Valid votes"]</div>
+                <div class="value">@m.ValidVotes.ToString("N0")</div>
+                <div class="sub">@T["Blank {0} · invalid {1}", N(f.BlankVotes), N(f.InvalidVotes)]</div>
+            </div>
+            <div class="card stat" style="grid-column: span 2">
+                <div class="label">@T["Leading"]</div>
+                <div class="value" style="font-size:1.35rem">@(m.LeaderId.HasValue ? names[m.LeaderId.Value] : T["Tie"])</div>
+                @if (m.LeaderId.HasValue && m.ValidVotes > 0)
+                {
+                    <div class="sub">@T["{0}% of valid votes", (m.Votes[m.LeaderId.Value] * 100m / m.ValidVotes).ToString("0.0")]</div>
+                }
+            </div>
+        </section>
+    }
+    else
+    {
     <section class="grid grid-4" aria-label="@T["Key figures"]">
         <div class="card stat">
             <div class="label">@T["Stations reporting"]</div>
@@ -45,6 +82,7 @@
             }
         </div>
     </section>
+    }
 
     <section class="card" aria-labelledby="totals-heading">
         <div class="card-header"><h2 id="totals-heading">@T["Votes in {0}", m.Name]</h2></div>
@@ -66,6 +104,25 @@
         </div>
     </section>
 
+    @if (f != null)
+    {
+        <section class="card" aria-labelledby="stations-heading">
+            <div class="card-header">
+                <h2 id="stations-heading">@T["Polling stations"]</h2>
+                <a class="btn btn-secondary btn-sm no-print" asp-action="Csv" asp-route-id="@s.RoundId">@Icon.Render("download") @T["CSV as published"]</a>
+            </div>
+            <div class="card-body">
+                <p>@T["Results for each polling station were not published for this election, so they are not shown here."]</p>
+                @if (f.PollingCentres.HasValue || f.PollingStations.HasValue)
+                {
+                    <p class="muted small">@T["Polling centres: {0} · polling stations: {1}", N(f.PollingCentres), N(f.PollingStations)]</p>
+                }
+                <p class="muted small">@T["Rejected ballots: {0} · abandoned ballots: {1}", N(f.RejectedVotes), N(f.AbandonedVotes)]</p>
+            </div>
+        </section>
+    }
+    else
+    {
     <section class="card" aria-labelledby="stations-heading">
         <div class="card-header">
             <h2 id="stations-heading">@T["Polling stations"]</h2>
@@ -135,4 +192,5 @@
             </table>
         </div>
     </section>
+    }
 </div>

@@ -1,0 +1,59 @@
+@model IReadOnlyList<(VotingApp.Application.Elections.Historical.HistoricalElection Dataset, Guid? ElectionId)>
+@{
+    ViewData["Title"] = T["Historical results"];
+    var pending = Model.Count(m => m.ElectionId == null);
+    string Level(VotingApp.Application.Elections.Historical.HistoricalRound r) =>
+        r.Units.Any(u => u.Kind != ReportingUnitKind.National) ? T["Per municipality and country abroad"] : T["National totals only"];
+}
+<div class="page-header spread">
+    <div>
+        <h1>@T["Historical results"]</h1>
+        <p>@T["Published results of past elections in Timor-Leste, imported as a read-only record with their source. Polling station results were not published and are not invented."]</p>
+    </div>
+    @if (pending > 0)
+    {
+        <form asp-action="ImportHistory" method="post">
+            <button type="submit" class="btn btn-primary">@Icon.Render("plus") @T["Import {0} elections", pending]</button>
+        </form>
+    }
+</div>
+<div class="card">
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">@T["Election"]</th>
+                    <th scope="col">@T["Date"]</th>
+                    <th scope="col">@T["Level of detail"]</th>
+                    <th scope="col">@T["Source"]</th>
+                    <th scope="col">@T["Status"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var (d, electionId) in Model)
+                {
+                    @foreach (var r in d.Rounds.OrderBy(r => r.Number))
+                    {
+                        <tr>
+                            <th scope="row">@d.Name@(d.Rounds.Count > 1 ? (r.Number == 1 ? " · " + T["First round"] : " · " + T["Runoff"]) : "")</th>
+                            <td class="nowrap">@T.ShortDate(r.Date)</td>
+                            <td>@Level(r)</td>
+                            <td class="small"><a href="@r.SourceUrl" rel="noopener noreferrer" target="_blank">@r.SourceName</a></td>
+                            <td>
+                                @if (electionId == null)
+                                {
+                                    <span class="badge">@T["Not imported"]</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-ok">@T["Imported"]</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="muted small" style="margin-top:1rem">@T["Figures are as published by the National Election Commission (CNE). Each round's results page shows its source and what to know about it."]</p>

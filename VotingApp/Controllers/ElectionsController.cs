@@ -47,6 +47,26 @@ namespace VotingApp.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Index() => View(await elections.ListAsync(HttpContext.RequestAborted));
 
+        /// <summary>Published results of past elections shipped with the application, and whether each is imported.</summary>
+        [Authorize(Policy = Permissions.ManageElections)]
+        public async Task<IActionResult> History([FromServices] Application.Elections.Historical.HistoricalResultsImporter importer) =>
+            View(await importer.ListAsync(HttpContext.RequestAborted));
+
+        /// <summary>Imports every historical dataset not yet imported, read-only. Safe to repeat.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Policy = Permissions.ManageElections)]
+        public async Task<IActionResult> ImportHistory([FromServices] Application.Elections.Historical.HistoricalResultsImporter importer)
+        {
+            var outcomes = await importer.ImportAllAsync(HttpContext.RequestAborted);
+            var count = outcomes.Count(o => o.Imported);
+            var blocked = string.Join(", ", outcomes.Where(o => !o.Imported && o.Reason != "Already imported.").Select(o => o.Name));
+            if (blocked.Length > 0)
+                Flash($"Not imported because an election with the same name already exists: {blocked}", error: true);
+            Flash(count == 0 ? "Nothing to import: every historical election is already there." : $"Historical elections imported: {count}.");
+            return RedirectToAction(nameof(History));
+        }
+
         [Authorize(Policy = Permissions.ManageElections)]
         public IActionResult Create() => View(new CreateElectionModel());
 

@@ -1,0 +1,380 @@
+{
+ "key": "tl-2018-parliamentary-early",
+ "name": "Early Parliamentary Election 2018",
+ "type": "Parliamentary",
+ "date": "2018-05-12",
+ "seats": 65,
+ "thresholdPercent": 4,
+ "rounds": [
+  {
+   "number": 1,
+   "date": "2018-05-12",
+   "sourceName": "CNE, Apuramento Eleisaun Parlamentar 2018, Resultado Provizoriu",
+   "sourceUrl": "https://web.archive.org/web/20180527041924/http://www.cne.tl/apuramento.2018/public.php",
+   "sourceNote": "Figures as published by the National Election Commission (CNE) in its national tabulation, marked 'Resultado Provizoriu'. The final results validated by the court may differ slightly. Results were published per municipality and per country abroad; polling station results were not published.",
+   "contestants": [
+    {
+     "ballot": 1,
+     "name": "PEP",
+     "acronym": "PEP",
+     "type": "Party",
+     "party": "PEP"
+    },
+    {
+     "ballot": 2,
+     "name": "PD",
+     "acronym": "PD",
+     "type": "Party",
+     "party": "PD"
+    },
+    {
+     "ballot": 3,
+     "name": "PR",
+     "acronym": "PR",
+     "type": "Party",
+     "party": "PR"
+    },
+    {
+     "ballot": 4,
+     "name": "FRETILIN",
+     "acronym": "FRETILIN",
+     "type": "Party",
+     "party": "FRETILIN"
+    },
+    {
+     "ballot": 5,
+     "name": "MSD",
+     "acronym": "MSD",
+     "type": "Party",
+     "party": "MSD"
+    },
+    {
+     "ballot": 6,
+     "name": "MDN",
+     "acronym": "MDN",
+     "type": "Party",
+     "party": "MDN"
+    },
+    {
+     "ballot": 7,
+     "name": "FDD",
+     "acronym": "FDD",
+     "type": "Coalition",
+     "party": "FDD"
+    },
+    {
+     "ballot": 8,
+     "name": "AMP",
+     "acronym": "AMP",
+     "type": "Coalition",
+     "party": "AMP"
+    }
+   ],
+   "units": [
+    {
+     "code": "TL",
+     "name": "Timor-Leste",
+     "kind": "National",
+     "sortOrder": 0,
+     "registered": 784286,
+     "votesCast": 635116,
+     "blank": 2998,
+     "invalid": 7544,
+     "rejected": 20,
+     "abandoned": 29,
+     "votes": {},
+     "pollingCentres": 885
+    },
+    {
+     "code": "TLS002",
+     "name": "Aileu",
+     "kind": "Municipality",
+     "sortOrder": 1,
+     "votes": {
+      "1": 222,
+      "2": 1118,
+      "3": 133,
+      "4": 6975,
+      "5": 92,
+      "6": 386,
+      "7": 1862,
+      "8": 15933
+     },
+     "pollingCentres": 55
+    },
+    {
+     "code": "TLS001",
+     "name": "Ainaro",
+     "kind": "Municipality",
+     "sortOrder": 2,
+     "votes": {
+      "1": 386,
+      "2": 3255,
+      "3": 265,
+      "4": 5939,
+      "5": 160,
+      "6": 703,
+      "7": 3540,
+      "8": 19026
+     },
+     "pollingCentres": 50
+    },
+    {
+     "code": "TLS003",
+     "name": "Baucau",
+     "kind": "Municipality",
+     "sortOrder": 3,
+     "votes": {
+      "1": 406,
+      "2": 2532,
+      "3": 432,
+      "4": 35612,
+      "5": 393,
+      "6": 216,
+      "7": 2031,
+      "8": 27027
+     },
+     "pollingCentres": 98
+    },
+    {
+     "code": "TLS004",
+     "name": "Bobonaro",
+     "kind": "Municipality",
+     "sortOrder": 4,
+     "votes": {
+      "1": 528,
+      "2": 7797,
+      "3": 470,
+      "4": 14185,
+      "5": 264,
+      "6": 308,
+      "7": 2414,
+      "8": 26900
+     },
+     "pollingCentres": 85
+    },
+    {
+     "code": "TLS005",
+     "name": "Covalima",
+     "kind": "Municipality",
+     "sortOrder": 5,
+     "votes": {
+      "1": 271,
+      "2": 6332,
+      "3": 252,
+      "4": 8896,
+      "5": 104,
+      "6": 202,
+      "7": 1890,
+      "8": 17536
+     },
+     "pollingCentres": 61
+    },
+    {
+     "code": "TLS006",
+     "name": "Dili",
+     "kind": "Municipality",
+     "sortOrder": 6,
+     "votes": {
+      "1": 600,
+      "2": 5881,
+      "3": 405,
+      "4": 45206,
+      "5": 496,
+      "6": 546,
+      "7": 4847,
+      "8": 71763
+     },
+     "pollingCentres": 83
+    },
+    {
+     "code": "TLS007",
+     "name": "Ermera",
+     "kind": "Municipality",
+     "sortOrder": 7,
+     "votes": {
+      "1": 777,
+      "2": 6843,
+      "3": 583,
+      "4": 14988,
+      "5": 379,
+      "6": 1000,
+      "7": 4725,
+      "8": 34686
+     },
+     "pollingCentres": 85
+    },
+    {
+     "code": "TLS009",
+     "name": "Lautém",
+     "kind": "Municipality",
+     "sortOrder": 8,
+     "votes": {
+      "1": 187,
+      "2": 5057,
+      "3": 207,
+      "4": 15394,
+      "5": 146,
+      "6": 86,
+      "7": 946,
+      "8": 12344
+     },
+     "pollingCentres": 67
+    },
+    {
+     "code": "TLS008",
+     "name": "Liquiçá",
+     "kind": "Municipality",
+     "sortOrder": 9,
+     "votes": {
+      "1": 381,
+      "2": 3935,
+      "3": 390,
+      "4": 10834,
+      "5": 350,
+      "6": 346,
+      "7": 3320,
+      "8": 17663
+     },
+     "pollingCentres": 56
+    },
+    {
+     "code": "TLS011",
+     "name": "Manatuto",
+     "kind": "Municipality",
+     "sortOrder": 10,
+     "votes": {
+      "1": 369,
+      "2": 1718,
+      "3": 155,
+      "4": 5737,
+      "5": 251,
+      "6": 125,
+      "7": 1767,
+      "8": 16299
+     },
+     "pollingCentres": 55
+    },
+    {
+     "code": "TLS010",
+     "name": "Manufahi",
+     "kind": "Municipality",
+     "sortOrder": 11,
+     "votes": {
+      "1": 314,
+      "2": 2034,
+      "3": 173,
+      "4": 8900,
+      "5": 124,
+      "6": 150,
+      "7": 2800,
+      "8": 14899
+     },
+     "pollingCentres": 70
+    },
+    {
+     "code": "TLS012",
+     "name": "Oe-Cusse Ambeno (RAEOA)",
+     "kind": "Municipality",
+     "sortOrder": 12,
+     "votes": {
+      "1": 340,
+      "2": 2065,
+      "3": 178,
+      "4": 10831,
+      "5": 103,
+      "6": 153,
+      "7": 2022,
+      "8": 22455
+     },
+     "pollingCentres": 41
+    },
+    {
+     "code": "TLS013",
+     "name": "Viqueque",
+     "kind": "Municipality",
+     "sortOrder": 13,
+     "votes": {
+      "1": 269,
+      "2": 1655,
+      "3": 466,
+      "4": 27322,
+      "5": 306,
+      "6": 265,
+      "7": 2023,
+      "8": 11450
+     },
+     "pollingCentres": 70
+    },
+    {
+     "code": "ABR-AU",
+     "name": "Australia",
+     "kind": "Abroad",
+     "sortOrder": 14,
+     "votes": {
+      "1": 4,
+      "2": 25,
+      "3": 14,
+      "4": 441,
+      "5": 7,
+      "6": 3,
+      "7": 36,
+      "8": 314
+     },
+     "pollingCentres": 3
+    },
+    {
+     "code": "ABR-KR",
+     "name": "South Korea",
+     "kind": "Abroad",
+     "sortOrder": 15,
+     "votes": {
+      "1": 0,
+      "2": 25,
+      "3": 0,
+      "4": 116,
+      "5": 0,
+      "6": 0,
+      "7": 23,
+      "8": 199
+     },
+     "pollingCentres": 1
+    },
+    {
+     "code": "ABR-PT",
+     "name": "Portugal",
+     "kind": "Abroad",
+     "sortOrder": 16,
+     "votes": {
+      "1": 4,
+      "2": 38,
+      "3": 1,
+      "4": 289,
+      "5": 9,
+      "6": 1,
+      "7": 33,
+      "8": 140
+     },
+     "pollingCentres": 2
+    },
+    {
+     "code": "ABR-GB",
+     "name": "United Kingdom",
+     "kind": "Abroad",
+     "sortOrder": 17,
+     "votes": {
+      "1": 2,
+      "2": 60,
+      "3": 1,
+      "4": 1659,
+      "5": 4,
+      "6": 4,
+      "7": 22,
+      "8": 1029
+     },
+     "pollingCentres": 3
+    }
+   ]
+  }
+ ]
+}

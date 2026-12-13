@@ -1,0 +1,86 @@
+{
+ "key": "tl-2017-presidential",
+ "name": "Presidential Election 2017",
+ "type": "Presidential",
+ "date": "2017-03-20",
+ "rounds": [
+  {
+   "number": 1,
+   "date": "2017-03-20",
+   "sourceName": "Wikipedia, '2017 East Timorese presidential election', results table (source: CNE)",
+   "sourceUrl": "https://en.wikipedia.org/wiki/2017_East_Timorese_presidential_election",
+   "sourceNote": "National totals only: the CNE results per municipality for this election could not be found. Blank and invalid votes are published as one figure. The ballot order is not given in the source; candidates are listed by votes. A candidate won more than half of the valid votes, so there was no second round.",
+   "contestants": [
+    {
+     "ballot": 1,
+     "name": "Francisco Guterres",
+     "type": "Candidate",
+     "candidate": "Francisco Guterres Lú-Olo"
+    },
+    {
+     "ballot": 2,
+     "name": "António da Conceição",
+     "type": "Candidate",
+     "candidate": "António da Conceição"
+    },
+    {
+     "ballot": 3,
+     "name": "José Luís Guterres",
+     "type": "Candidate",
+     "candidate": "José Luís Guterres"
+    },
+    {
+     "ballot": 4,
+     "name": "José Neves",
+     "type": "Candidate",
+     "candidate": "José Neves"
+    },
+    {
+     "ballot": 5,
+     "name": "Luís Tilman",
+     "type": "Candidate",
+     "candidate": "Luís Tilman"
+    },
+    {
+     "ballot": 6,
+     "name": "Antonio Maher Lopes",
+     "type": "Candidate",
+     "candidate": "Antonio Maher Lopes"
+    },
+    {
+     "ballot": 7,
+     "name": "Ângela Freitas",
+     "type": "Candidate",
+     "candidate": "Maria Ângela Freitas da Silva"
+    },
+    {
+     "ballot": 8,
+     "name": "Amorim Vieira",
+     "type": "Candidate",
+     "candidate": "Amorim Vieira"
+    }
+   ],
+   "units": [
+    {
+     "code": "TL",
+     "name": "Timor-Leste",
+     "kind": "National",
+     "sortOrder": 0,
+     "registered": 743150,
+     "votesCast": 528813,
+     "blankOrInvalid": 11932,
+     "votes": {
+      "1": 295048,
+      "2": 167794,
+      "3": 13513,
+      "4": 11663,
+      "5": 11125,
+      "6": 9102,
+      "7": 4353,
+      "8": 4283
+     }
+    }
+   ]
+  }
+ ]
+}

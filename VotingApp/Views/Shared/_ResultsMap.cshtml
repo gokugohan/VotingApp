@@ -25,11 +25,13 @@
     }
     string Describe(MunicipalityResult m)
     {
-        if (m == null) return T["no data"];
+        if (m == null) return s.IsImported ? T["not published"] : T["no data"];
         if (m.ValidVotes == 0) return T["no results yet"];
         var detail = shareMode
             ? $"{names[Model.MapContestantId.Value]} {Share(m):0.0}%"
             : (m.LeaderId.HasValue ? T["leading: {0}", names[m.LeaderId.Value]] : T["tie"]);
+        if (m.Published != null)
+            return m.Published.TurnoutPercent.HasValue ? detail + ", " + T["turnout {0}%", m.Published.TurnoutPercent.Value.ToString("0.0")] : detail;
         return detail + ", " + T["{0}% of stations reporting", m.ReportingPercent.ToString("0.#")];
     }
 }
@@ -69,5 +71,5 @@
             <span class="key"><span class="swatch s-other"></span> @T["Other:"] @string.Join(", ", leaders.Where(id => slots[id] == "other").Select(id => names[id]))</span>
         }
     }
-    <span class="key"><span class="swatch s-none"></span> @T["No results yet"]</span>
+    <span class="key"><span class="swatch s-none"></span> @(s.IsImported ? T["Not published"] : T["No results yet"])</span>
 </div>

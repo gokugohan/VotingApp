@@ -22,6 +22,12 @@ namespace VotingApp.Domain.Elections
         public string Notes { get; set; }
         public DateTime CreatedAt { get; set; }
 
+        /// <summary>Set for an election imported from published historical results (e.g. "tl-2017-parliamentary"); makes the import repeatable.</summary>
+        public string ImportKey { get; set; }
+
+        /// <summary>Imported elections are a historical record: they cannot be edited.</summary>
+        public bool IsImported => ImportKey != null;
+
         public ICollection<ElectionRound> Rounds { get; set; } = new List<ElectionRound>();
         public ICollection<Contestant> Contestants { get; set; } = new List<Contestant>();
     }
@@ -41,6 +47,16 @@ namespace VotingApp.Domain.Elections
         /// <summary>Contestants on this round's ballot (a runoff only has the top two).</summary>
         public ICollection<RoundContestant> Contestants { get; set; } = new List<RoundContestant>();
         public ICollection<ResultSheet> ResultSheets { get; set; } = new List<ResultSheet>();
+
+        /// <summary>Result sheets entered in this system, or results imported from a published source.</summary>
+        public ResultsSource Source { get; set; }
+
+        /// <summary>Imported rounds: the publication the figures come from, a link to it, and what to know about it.</summary>
+        public string SourceName { get; set; }
+        public string SourceUrl { get; set; }
+        public string SourceNote { get; set; }
+
+        public ICollection<ImportedResult> ImportedResults { get; set; } = new List<ImportedResult>();
     }
 
     /// <summary>A presidential candidate, party list or coalition list standing in an election.</summary>

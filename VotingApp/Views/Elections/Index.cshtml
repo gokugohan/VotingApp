@@ -23,7 +23,10 @@
     </div>
     @if (canManage)
     {
-        <a asp-action="Create" class="btn btn-primary">@Icon.Render("plus") @T["New election"]</a>
+        <div class="cluster">
+            <a asp-action="History" class="btn btn-secondary">@T["Historical results"]</a>
+            <a asp-action="Create" class="btn btn-primary">@Icon.Render("plus") @T["New election"]</a>
+        </div>
     }
 </div>
 
@@ -40,7 +43,14 @@ else
                 <div class="card-body stack">
                     <div class="spread">
                         <span class="eyebrow muted small" style="text-transform:uppercase;letter-spacing:.06em;font-weight:600">@(e.Type == ElectionType.Presidential ? T["Presidential"] : T["Parliamentary"]) · @T.Date(e.ElectionDate)</span>
-                        <span class="badge @StatusBadge(e.Status)">@T[e.Status.ToString()]</span>
+                        @if (e.IsImported)
+                        {
+                            <span class="badge">@T["Historical record"]</span>
+                        }
+                        else
+                        {
+                            <span class="badge @StatusBadge(e.Status)">@T[e.Status.ToString()]</span>
+                        }
                     </div>
                     <h2 style="margin:0">@e.Name</h2>
                     <ul style="list-style:none;margin:0;padding:0" class="stack">
@@ -49,14 +59,14 @@ else
                             <li class="spread" style="border-top:1px solid var(--border);padding-top:.75rem">
                                 <span>
                                     <strong>@(e.Rounds.Count > 1 ? (r.Number == 1 ? T["First round"] : T["Runoff"]) : T["Results"])</strong>
-                                    <span class="muted small"> · @T.ShortDate(r.VotingDate) · @T[r.Status.ToString()]</span>
+                                    <span class="muted small"> · @T.ShortDate(r.VotingDate)@(e.IsImported ? "" : " · " + T[r.Status.ToString()])</span>
                                 </span>
                                 <span class="cluster">
                                     @if (r.Status >= ElectionStatus.Counting)
                                     {
                                         <a class="btn btn-secondary btn-sm" asp-controller="Results" asp-action="Round" asp-route-id="@r.Id">@Icon.Render("chart") @T["Results"]</a>
                                     }
-                                    @if (canWorkResults)
+                                    @if (canWorkResults && !e.IsImported)
                                     {
                                         <a class="btn btn-ghost btn-sm" asp-controller="ResultSheets" asp-action="Index" asp-route-roundId="@r.Id">@Icon.Render("file") @T["Result sheets"]</a>
                                     }
@@ -65,7 +75,7 @@ else
                         }
                     </ul>
                 </div>
-                @if (canManage)
+                @if (canManage && !e.IsImported)
                 {
                     <div class="card-footer"><a asp-action="Details" asp-route-id="@e.Id">@T["Manage election"] @Icon.Render("chevron-right")</a></div>
                 }

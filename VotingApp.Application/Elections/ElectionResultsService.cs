@@ -29,9 +29,28 @@ namespace VotingApp.Application.Elections
         IReadOnlyList<ContestantTotal> Contestants,
         PresidentialResult Presidential,
         ParliamentaryResult Parliamentary,
-        DateTime GeneratedAtUtc)
+        DateTime GeneratedAtUtc,
+        ImportedFigures Imported = null)
     {
         public decimal ReportingPercent => PollingStations == 0 ? 0 : Math.Round(SheetsCounted * 100m / PollingStations, 1);
+
+        /// <summary>Historical results imported from a published source, not counted from result sheets here.</summary>
+        public bool IsImported => Imported != null;
+    }
+
+    /// <summary>
+    /// National figures of an imported round as the source published them, with the source. Null means not
+    /// published. <see cref="BlankOrInvalid"/> is set when blank and invalid votes were published together.
+    /// </summary>
+    public sealed record ImportedFigures(
+        string SourceName, string SourceUrl, string SourceNote, DateTime VotingDate,
+        int? RegisteredVoters, int? VotesCast, int? BlankOrInvalid, int? Rejected, int? Abandoned,
+        int? PollingCentres, int? PollingStations,
+        /// <summary>Most detailed level published: National, or Municipality (municipalities and countries abroad).</summary>
+        ReportingUnitKind DetailLevel)
+    {
+        public decimal? TurnoutPercent => RegisteredVoters > 0 && VotesCast.HasValue
+            ? Math.Round(VotesCast.Value * 100m / RegisteredVoters.Value, 2) : null;
     }
 
     /// <summary>
@@ -78,6 +97,7 @@ namespace VotingApp.Application.Elections
                 .Include(r => r.Contestants).ThenInclude(rc => rc.Contestant)
                 .FirstOrDefaultAsync(r => r.Id == roundId, ct);
             if (round == null) return null;
+            if (round.Source == ResultsSource.Imported) return await BuildImportedAsync(round, minimumStatus, ct);
 
             var byStatus = await db.ResultSheets.AsNoTracking()
                 .Where(s => s.ElectionRoundId == roundId)
@@ -97,6 +117,42 @@ namespace VotingApp.Application.Elections
                 .ToDictionaryAsync(x => x.ContestantId, x => x.Votes, ct);
 
             var ballot = round.Contestants.OrderBy(rc => rc.BallotPosition).Select(rc => rc.Contestant).ToList();
+            return Summarize(round, minimumStatus, (await rosters.GetForRoundAsync(roundId, ct)).Stations.Count, sheetsCounted,
+                byStatus.ToDictionary(x => x.Status.ToString(), x => x.Count), ballot, votes, blank, invalid, null);
+        }
+
+        /// <summary>
+        /// An imported round: the published unit results. Votes are summed over municipalities and countries
+        /// abroad where those were published, otherwise taken from the national figures.
+        /// </summary>
+        private async Task<RoundSummary> BuildImportedAsync(ElectionRound round, ResultSheetStatus minimumStatus, CancellationToken ct)
+        {
+            var units = await db.ImportedResults.AsNoTracking().Include(u => u.Entries)
+                .Where(u => u.ElectionRoundId == round.Id).ToListAsync(ct);
+            var national = units.FirstOrDefault(u => u.Kind == ReportingUnitKind.National);
+            var detail = units.Where(u => u.Kind != ReportingUnitKind.National).ToList();
+            var source = detail.Count > 0 ? detail : units.Where(u => u.Kind == ReportingUnitKind.National).ToList();
+
+            var votes = source.SelectMany(u => u.Entries).GroupBy(e => e.ContestantId)
+                .ToDictionary(g => g.Key, g => g.Sum(e => (long)e.Votes));
+            long Sum(Func<ImportedResult, int?> field) => national != null && field(national).HasValue
+                ? field(national).Value : source.Sum(u => (long)(field(u) ?? 0));
+
+            var figures = new ImportedFigures(round.SourceName, round.SourceUrl, round.SourceNote, round.VotingDate,
+                national?.RegisteredVoters, national?.VotesCast, national?.BlankOrInvalidVotes, national?.RejectedVotes,
+                national?.AbandonedVotes, national?.PollingCentres, national?.PollingStations,
+                detail.Count > 0 ? ReportingUnitKind.Municipality : ReportingUnitKind.National);
+
+            // Every published unit is complete: report as all units counted.
+            var ballot = round.Contestants.OrderBy(rc => rc.BallotPosition).Select(rc => rc.Contestant).ToList();
+            return Summarize(round, minimumStatus, source.Count, source.Count, new Dictionary<string, int>(), ballot, votes,
+                Sum(u => u.BlankVotes), Sum(u => u.InvalidVotes), figures);
+        }
+
+        private RoundSummary Summarize(ElectionRound round, ResultSheetStatus minimumStatus, int stations, int sheetsCounted,
+            IReadOnlyDictionary<string, int> byStatus, IReadOnlyList<Contestant> ballot, IReadOnlyDictionary<Guid, long> votes,
+            long blank, long invalid, ImportedFigures imported)
+        {
             var contestantVotes = ballot.Select(c => new ContestantVotes(c.Id, votes.TryGetValue(c.Id, out var v) ? v : 0)).ToList();
             long valid = contestantVotes.Sum(v => v.Votes);
 
@@ -127,11 +183,9 @@ namespace VotingApp.Application.Elections
 
             return new RoundSummary(
                 round.Id, round.ElectionId, round.Election.Name, round.Election.Type, round.Number, round.Status, minimumStatus,
-                (await rosters.GetForRoundAsync(roundId, ct)).Stations.Count,
-                sheetsCounted,
-                byStatus.ToDictionary(x => x.Status.ToString(), x => x.Count),
+                stations, sheetsCounted, byStatus,
                 valid, blank, invalid,
-                contestants, presidentialResult, parliamentaryResult, DateTime.UtcNow);
+                contestants, presidentialResult, parliamentaryResult, DateTime.UtcNow, imported);
         }
     }
 }

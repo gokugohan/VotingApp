@@ -108,6 +108,8 @@ namespace VotingApp.Application.Elections
             var summary = await results.GetSummaryAsync(roundId, ResultSheetStatus.Approved, ct);
             var breakdown = await publicResults.GetBreakdownAsync(roundId, ct);
             if (summary == null || breakdown == null) return null;
+            // A historical round's record is the publication it was imported from, not a document signed here.
+            if (summary.IsImported) return null;
 
             var municipality = municipalityId == null ? null : breakdown.Municipalities.FirstOrDefault(m => m.MunicipalityId == municipalityId);
             if (municipalityId != null && municipality == null) return null;

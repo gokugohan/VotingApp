@@ -8,16 +8,25 @@
     var isFinal = s.RoundStatus == ElectionStatus.Certified;
     var typeLabel = s.Type == ElectionType.Presidential ? T["Presidential election"] : T["Parliamentary election"];
     ViewData["Comparison"] = Model.Comparison;
+    var h = s.Imported;
+    string N(long? v) => v.HasValue ? v.Value.ToString("N0") : "-";
+    // Units abroad are counted with the country; the table names them as such.
+    var abroad = b.Municipalities.Any(m => m.Published?.Kind == ReportingUnitKind.Abroad);
 }
 
-<div data-live="@Url.Action("Signature", "Results", new { id = s.RoundId })" data-live-signature="@Model.Signature" class="stack-lg">
+<div data-live="@(h == null ? Url.Action("Signature", "Results", new { id = s.RoundId }) : null)" data-live-signature="@(h == null ? Model.Signature : null)" class="stack-lg">
 
     <div class="page-header spread" style="margin-bottom:0">
         <div>
             <div class="eyebrow">@typeLabel@(s.RoundNumber > 1 ? " · " + T["Runoff"] : "")</div>
             <h1>@s.ElectionName</h1>
             <div class="cluster small">
-                @if (isFinal)
+                @if (h != null)
+                {
+                    <span class="badge">@Icon.Render("file") @T["Historical record"]</span>
+                    <span class="muted">@T["Voting day {0}", T.Date(h.VotingDate)]</span>
+                }
+                else if (isFinal)
                 {
                     <span class="badge badge-ok">@Icon.Render("check-circle") @T["Certified"]</span>
                 }
@@ -26,8 +35,11 @@
                     <span class="badge badge-warn">@Icon.Render("info") @T["Provisional"]</span>
                     <span class="live"><span class="pulse" aria-hidden="true"></span> @T["Live"]</span>
                 }
-                <span class="muted">@T["Updated {0} UTC", s.GeneratedAtUtc.ToString("HH:mm")]</span>
-                <span class="muted" data-live-status data-live-updated="@T["Results updated {0}"]" aria-live="polite"></span>
+                @if (h == null)
+                {
+                    <span class="muted">@T["Updated {0} UTC", s.GeneratedAtUtc.ToString("HH:mm")]</span>
+                    <span class="muted" data-live-status data-live-updated="@T["Results updated {0}"]" aria-live="polite"></span>
+                }
             </div>
         </div>
         @if (Model.Rounds != null && Model.Rounds.Count > 1)
@@ -48,6 +60,54 @@
     </div>
 
     @* ---------- Headline numbers ---------- *@
+    @if (h != null)
+    {
+        <partial name="_SourceNotice" model="h" />
+        <section class="grid grid-4" aria-label="@T["Key figures"]">
+            <div class="card stat">
+                <div class="label">@T["Turnout"]</div>
+                <div class="value">@(h.TurnoutPercent.HasValue ? h.TurnoutPercent.Value.ToString("0.0") + "%" : "-")</div>
+                <div class="sub">@T["{0} of {1} registered voters", N(h.VotesCast), N(h.RegisteredVoters)]</div>
+            </div>
+            <div class="card stat">
+                <div class="label">@T["Valid votes"]</div>
+                <div class="value">@s.ValidVotes.ToString("N0")</div>
+            </div>
+            @if (h.BlankOrInvalid.HasValue)
+            {
+                <div class="card stat">
+                    <div class="label">@T["Blank and invalid votes"]</div>
+                    <div class="value">@N(h.BlankOrInvalid)</div>
+                    <div class="sub">@T["published as one figure"]</div>
+                </div>
+            }
+            else
+            {
+                <div class="card stat">
+                    <div class="label">@T["Blank votes"]</div>
+                    <div class="value">@s.BlankVotes.ToString("N0")</div>
+                </div>
+            }
+            <div class="card stat">
+                @if (h.BlankOrInvalid.HasValue)
+                {
+                    <div class="label">@T["Polling centres"]</div>
+                    <div class="value">@N(h.PollingCentres)</div>
+                }
+                else
+                {
+                    <div class="label">@T["Invalid votes"]</div>
+                    <div class="value">@s.InvalidVotes.ToString("N0")</div>
+                    @if (h.Rejected.HasValue || h.Abandoned.HasValue)
+                    {
+                        <div class="sub">@T["Also {0} rejected and {1} abandoned ballots", N(h.Rejected), N(h.Abandoned)]</div>
+                    }
+                }
+            </div>
+        </section>
+    }
+    else
+    {
     <section class="grid grid-4" aria-label="@T["Key figures"]">
         <div class="card stat">
             <div class="label">@T["Stations reporting"]</div>
@@ -69,6 +129,7 @@
             <div class="value">@s.InvalidVotes.ToString("N0")</div>
         </div>
     </section>
+    }
 
     @* ---------- Outcome ---------- *@
     @if (!hasResults)
@@ -83,6 +144,12 @@
             <div>
                 @switch (p.Outcome)
                 {
+                    case PresidentialOutcome.Elected when h != null:
+                        <span>@T.Html("<strong>{0}</strong> won more than half of the valid votes.", Name(p.WinnerId))</span>
+                        break;
+                    case PresidentialOutcome.Runoff when h != null:
+                        <span>@T.Html("No candidate won more than half of the valid votes. The runoff was between <strong>{0}</strong> and <strong>{1}</strong>.", Name(p.RunoffContestantIds[0]), Name(p.RunoffContestantIds[1]))</span>
+                        break;
                     case PresidentialOutcome.Elected:
                         <span>@T.Html("<strong>{0}</strong> has more than half of the valid votes counted so far.", Name(p.WinnerId))</span>
                         break;
@@ -94,7 +161,7 @@
                         <span>@T["A tie between {0} decides the outcome and must be resolved under the law.", string.Join(", ", p.TiedContestantIds.Select(id => Name(id)))]</span>
                         break;
                 }
-                @if (!isFinal)
+                @if (!isFinal && h == null)
                 {
                     <span class="muted"> @T["Counting continues; this can change."]</span>
                 }
@@ -107,7 +174,14 @@
         <div class="alert alert-info" role="status">
             @Icon.Render("info")
             <div>
-                @T.Html("Projected allocation of <strong>{0} seats</strong> (D'Hondt method, {1}% threshold) from the votes counted so far.", pr.TotalSeats, pr.ThresholdPercent.ToString("0.##"))
+                @if (h != null)
+                {
+                    @T.Html("Allocation of <strong>{0} seats</strong> (D'Hondt method, {1}% threshold) calculated from the published votes.", pr.TotalSeats, pr.ThresholdPercent.ToString("0.##"))
+                }
+                else
+                {
+                    @T.Html("Projected allocation of <strong>{0} seats</strong> (D'Hondt method, {1}% threshold) from the votes counted so far.", pr.TotalSeats, pr.ThresholdPercent.ToString("0.##"))
+                }
                 @if (pr.LastSeatWinnerId.HasValue)
                 {
                     <span>@T.Html("The last seat goes to <strong>{0}</strong>; next in line: <strong>{1}</strong>.", Name(pr.LastSeatWinnerId), Name(pr.NextInLineId))@(pr.LastSeatDecidedByTie ? " " + T["(The last seat was decided by a tie-break.)"] : "")</span>
@@ -147,7 +221,14 @@
                 </form>
             </div>
             <div class="card-body">
-                <partial name="_ResultsMap" model="Model" />
+                @if (h != null && h.DetailLevel == ReportingUnitKind.National)
+                {
+                    <div class="empty">@T["Results by municipality were not found for this election; only national totals are shown."]</div>
+                }
+                else
+                {
+                    <partial name="_ResultsMap" model="Model" />
+                }
             </div>
         </section>
     </div>
@@ -187,14 +268,60 @@
     @* ---------- Table by municipality (also the accessible alternative to the map) ---------- *@
     <section class="card" aria-labelledby="municipality-table-heading">
         <div class="card-header">
-            <h2 id="municipality-table-heading">@T["Municipality results"]</h2>
+            <h2 id="municipality-table-heading">@(abroad ? T["Results by municipality and abroad"] : T["Municipality results"])</h2>
             <div class="cluster no-print">
-                <a class="btn btn-secondary btn-sm" asp-controller="Results" asp-action="Official" asp-route-id="@s.RoundId">@Icon.Render("file") @T["Results record"]</a>
-                <a class="btn btn-secondary btn-sm" asp-controller="Results" asp-action="Csv" asp-route-id="@s.RoundId">@Icon.Render("download") @T["CSV by polling station"]</a>
+                @if (h == null)
+                {
+                    <a class="btn btn-secondary btn-sm" asp-controller="Results" asp-action="Official" asp-route-id="@s.RoundId">@Icon.Render("file") @T["Results record"]</a>
+                    <a class="btn btn-secondary btn-sm" asp-controller="Results" asp-action="Csv" asp-route-id="@s.RoundId">@Icon.Render("download") @T["CSV by polling station"]</a>
+                }
+                else
+                {
+                    <a class="btn btn-secondary btn-sm" asp-controller="Results" asp-action="Csv" asp-route-id="@s.RoundId">@Icon.Render("download") @T["CSV as published"]</a>
+                }
                 <a class="btn btn-ghost btn-sm" asp-controller="Results" asp-action="Municipalities" asp-route-id="@s.RoundId">JSON</a>
                 <a class="btn btn-ghost btn-sm" asp-controller="Results" asp-action="Summary" asp-route-id="@s.RoundId">@T["Summary JSON"]</a>
             </div>
         </div>
+        @if (h != null)
+        {
+        <div class="table-wrap">
+            <table class="table">
+                <caption class="visually-hidden">@T["Published figures and leading contestant per municipality and country abroad"]</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">@T["Municipality or country"]</th>
+                        <th scope="col" class="num">@T["Registered voters"]</th>
+                        <th scope="col" class="num">@T["Turnout"]</th>
+                        <th scope="col">@T["Leading"]</th>
+                        <th scope="col" class="num">@T["Valid votes"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in b.Municipalities)
+                    {
+                        var f = m.Published;
+                        <tr>
+                            <th scope="row">
+                                <a asp-controller="Results" asp-action="Municipality" asp-route-roundId="@s.RoundId" asp-route-id="@m.MunicipalityId">@m.Name</a>
+                                @if (f.Kind == ReportingUnitKind.Abroad) { <span class="muted small">· @T["abroad"]</span> }
+                            </th>
+                            <td class="num">@N(f.RegisteredVoters)</td>
+                            <td class="num">@(f.TurnoutPercent.HasValue ? f.TurnoutPercent.Value.ToString("0.0") + "%" : "-")</td>
+                            <td>@(m.LeaderId.HasValue ? Name(m.LeaderId) : (m.ValidVotes > 0 ? T["Tie"] : "-"))</td>
+                            <td class="num">@m.ValidVotes.ToString("N0")</td>
+                        </tr>
+                    }
+                    @if (b.Municipalities.Count == 0)
+                    {
+                        <tr><td colspan="5" class="empty">@T["Results by municipality were not found for this election; only national totals are shown."]</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        }
+        else
+        {
         <div class="table-wrap">
             <table class="table">
                 <caption class="visually-hidden">@T["Votes counted, stations reporting and leading contestant per municipality"]</caption>
@@ -226,5 +353,6 @@
                 </tbody>
             </table>
         </div>
+        }
     </section>
 </div>
